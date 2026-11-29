@@ -218,7 +218,8 @@ public class CandidateService {
 		dto.setRegistraionId(campPrefix + streetId + generateRegSequenceBasedOnCamp(dto.getCampId()));
 		dto.setGender(normalizeGender(dto.getGender()));
 	}
-    // Real method for patient reg
+
+	// Real method for patient reg
 	@org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
 	public CandidateDTO save(CandidateDTO candidateDTO) {
 		CandidateDTO result;
@@ -275,6 +276,9 @@ public class CandidateService {
 							|| (candidateDTO.getRevisitStatus() != null && candidateDTO.getRevisitStatus() == 1)) {
 						buildAndSaveCandidateTestsByCamp(candidateDTO.getId(), candidateDTO, null);
 
+					}
+					if (Boolean.TRUE.equals(candidateDTO.getDuplicate())) {
+						buildAndSaveCandidateTestsByCamp(candidateDTO.getId(), candidateDTO, null);
 					}
 					candidateRepository.markAsActive(candidateDTO.getId(), candidateDTO.getName(),
 							candidateDTO.getMobileNo(), candidateDTO.getGender(), candidateDTO.getAge(),
