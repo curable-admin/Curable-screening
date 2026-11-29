@@ -562,9 +562,6 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
       id: isExistingPatient ? navCandidateId : null,
       type: isFromDuplicate ? 1 : (isExistingPatient ? 2 : 1),
       screenId: isFromDuplicate ? 1 : (isExistingPatient ? 2 : 1),
-      // duplicate flag: true only when the patient was picked from the duplicate
-      // popup; false for a brand-new patient on this number.
-      duplicate: isFromDuplicate ? true : false,
       revisitStatus:searchflow && enrolled ? 1 : 0
     };
     console.log(payload,"payload")
