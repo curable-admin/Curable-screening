@@ -131,4 +131,22 @@ public interface CandidateRepository extends JpaRepository<Candidate, Long>, Que
 	@Query(value = "call clinicalReportV1(:campIds,:cIds)", nativeQuery = true)
 	List<ClinicalReportDTO> clinicalReportForConsolidation(String campIds, String cIds);
 
+	@Query("SELECT new com.curable.service.dto.CandidateDTO("
+        + "c.id, c.registraionId, c.optionalId, c.name, c.gender, c.age, "
+        + "c.mobileNo, c.dob, c.streetId, c.hospital.id, c.enrolled, "
+        + "c.revisitStatus, c.createdDate, "
+        + "CASE WHEN COUNT(ccm.id) = 0 THEN false  WHEN SUM(CASE WHEN ccm.camp.id = :campId THEN 1 ELSE 0 END) > 0 "
+        + "THEN false ELSE true END) "
+        + "FROM Candidate c "
+        + "LEFT JOIN CandidateCampMapping ccm ON ccm.candidate.id = c.id "
+        + "WHERE c.mobileNo = :mobileNo "
+        + "AND c.hospital.id = :hospitalId "
+        + "AND c.isRecordDeleted = false "
+        + "GROUP BY c.id, c.registraionId, c.optionalId, c.name, c.gender, "
+        + "c.age, c.mobileNo, c.dob, c.streetId, c.hospital.id, "
+        + "c.enrolled, c.revisitStatus, c.createdDate")
+CandidateDTO findCandidateByMobileNoAndHospitalId(
+        @Param("mobileNo") String mobileNo,
+        @Param("hospitalId") Long hospitalId,
+        @Param("campId") Long campId);
 }

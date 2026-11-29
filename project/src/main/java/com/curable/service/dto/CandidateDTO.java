@@ -54,6 +54,7 @@ public class CandidateDTO implements Serializable {
 	private Integer revisitStatus;
 	private String lastVistCompletedDate;
 	private String createdDate;
+	private Boolean duplicate;
 
 	public String getLastVistCompletedDate() {
 		return lastVistCompletedDate;
@@ -93,6 +94,14 @@ public class CandidateDTO implements Serializable {
 
 	public void setEnrolled(Boolean enrolled) {
 		this.enrolled = enrolled;
+	}
+
+	public Boolean getDuplicate() {
+		return duplicate;
+	}
+
+	public void setDuplicate(Boolean duplicate) {
+		this.duplicate = duplicate;
 	}
 
 	private String relation;
@@ -182,6 +191,27 @@ public class CandidateDTO implements Serializable {
 		this.tobaccoHabbits = tobaccoHabbits;
 		this.parentCandidateId = parentCandidateId;
 		this.relation = relation;
+	}
+
+	// Constructor for duplicate check API
+	public CandidateDTO(Long id, String registraionId, Long optionalId, String name, Gender gender,
+			Integer age, String mobileNo, LocalDate dob, Integer streetId, Long hospitalId, Boolean enrolled,
+			Integer revisitStatus, Instant createdDate, Boolean duplicate) {
+		super();
+		this.id = id;
+		this.registraionId = registraionId;
+		this.optionalId = optionalId;
+		this.name = name;
+		this.gender = gender;
+		this.age = age;
+		this.mobileNo = mobileNo;
+		this.dob = dob;
+		this.streetId = streetId;
+		this.hospitalId = hospitalId;
+		this.enrolled = enrolled;
+		this.revisitStatus = revisitStatus;
+		this.createdDate = createdDate != null ? createdDate.toString() : null;
+		this.duplicate = duplicate;
 	}
 
 	public Long getHospitalId() {

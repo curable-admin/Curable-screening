@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.curable.service.CandidateService;
@@ -73,5 +74,13 @@ public class CandidateController {
 	@PostMapping("/createRevisit")
 	public int createRevisits(@RequestBody CandidateDTO candidateDTO) {
 		return service.createRevisit(candidateDTO);
+	}
+
+	@GetMapping("/candidate/checkDuplicate")
+	public CandidateDTO checkDuplicateCandidate(
+			@RequestParam String mobileNo,
+			@RequestParam Long hospitalId,
+			@RequestParam Long campId) {
+		return service.findCandidateByMobileNoAndHospitalId(mobileNo, hospitalId, campId);
 	}
 }

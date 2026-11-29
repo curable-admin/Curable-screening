@@ -102,6 +102,10 @@ public class CandidateService {
 		return candidateRepository.findById(id).map(candidateMapper::toDto);
 	}
 
+	public CandidateDTO findCandidateByMobileNoAndHospitalId(String mobileNo, Long hospitalId, Long campId) {
+		return candidateRepository.findCandidateByMobileNoAndHospitalId(mobileNo, hospitalId, campId);
+	}
+
 	@Transactional
 	public String generateRegSequenceBasedOnCamp(Long campId) {
 		try {
