@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.curable.service.CandidateService;
 import com.curable.service.dto.CandidateDTO;
 import com.curable.service.dto.CandidateTestDTO;
+import com.curable.service.dto.DuplicateCheckResponseDTO;
 import com.curable.service.dto.SearchCustomDTO;
 
 @RestController
@@ -77,10 +78,12 @@ public class CandidateController {
 	}
 
 	@GetMapping("/candidate/checkDuplicate")
-	public CandidateDTO checkDuplicateCandidate(
+	public DuplicateCheckResponseDTO checkDuplicateCandidate(
 			@RequestParam String mobileNo,
 			@RequestParam Long hospitalId,
 			@RequestParam Long campId) {
-		return service.findCandidateByMobileNoAndHospitalId(mobileNo, hospitalId, campId);
+		List<CandidateDTO> candidateList = service.findCandidateByMobileNoAndHospitalId(mobileNo, hospitalId, campId);
+		boolean duplicate = candidateList != null && !candidateList.isEmpty();
+		return new DuplicateCheckResponseDTO(duplicate, candidateList);
 	}
 }
