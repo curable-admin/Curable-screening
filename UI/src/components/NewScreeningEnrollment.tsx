@@ -66,17 +66,6 @@ interface PrefillApiResponse {
   candidateHabitDTOs: any; 
 }
 
-// Format a date value (string/number/Date) as yyyy-mm-dd; returns '' if invalid.
-const formatToYmd = (value: any): string => {
-  if (!value) return '';
-  const d = value instanceof Date ? value : new Date(value);
-  if (isNaN(d.getTime())) return '';
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-};
-
 const NewScreeningEnrollment: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -98,16 +87,8 @@ const [genderError, setGenderError] = useState('');
   const [age, setAge] = useState<number | ''>('');
   const [nameError, setNameError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-    const [loadingText, setLoadingText] = useState('Loading...');
-    const [showDuplicatePopup, setShowDuplicatePopup] = useState(false);
-    const [duplicatePatients, setDuplicatePatients] = useState<any[]>([]);
-    const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
-    const [existingPatientInfo, setExistingPatientInfo] = useState<any>(null);
-    const [isNewPatientOnNumber, setIsNewPatientOnNumber] = useState(false);
-    // True when the user picked an existing patient from the duplicate popup.
-    // In that case Enroll uses the save API but with a normal-enroll payload (id present).
-    const [selectedFromDuplicate, setSelectedFromDuplicate] = useState(false);
-  const searchNameFromBox = location.state?.searchName || "";
+  const [loadingText, setLoadingText] = useState('Loading...');
+const searchNameFromBox = location.state?.searchName || "";
 const searchflow = location.state?.searchflow || false;
 const [searchNameValue] = useState(
   location.state?.searchName ||
@@ -224,136 +205,6 @@ useEffect(() => {
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target.value;
     if (/^\d*$/.test(input)) setMobile(input); // Only numeric input
-    if (input.length === 10) {
-      checkDuplicateMobile(input);
-    } else {
-      setExistingPatientInfo(null);
-      setShowDuplicatePopup(false);
-    }
-  };
-
-  const checkDuplicateMobile = async (mobileNo: string) => {
-    const token = localStorage.getItem('token');
-    const campId = localStorage.getItem('campId');
-    const hospitalId = localStorage.getItem('hospitalId');
-    if (!token || !campId || !hospitalId) return;
-    setIsCheckingDuplicate(true);
-    try {
-      const res = await axios.get(
-        `${config.appURL}/curable/candidate/checkDuplicate?campId=${campId}&hospitalId=${hospitalId}&mobileNo=${mobileNo}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      const data: any = res.data;
-      const isDuplicate = data && (data.duplicate === true || data.duplicate === 'true' || data.duplicate === 1);
-      if (isDuplicate) {
-        const patients = Array.isArray(data.candidateList) ? data.candidateList : [];
-        setDuplicatePatients(patients);
-        setShowDuplicatePopup(true);
-      } else {
-        setDuplicatePatients([]);
-        setShowDuplicatePopup(false);
-        setExistingPatientInfo(null);
-      }
-    } catch (err: any) {
-      console.error('Duplicate check error:', err);
-      setDuplicatePatients([]);
-      setShowDuplicatePopup(false);
-      setExistingPatientInfo(null);
-    } finally {
-      setIsCheckingDuplicate(false);
-    }
-  };
-
-  const prefillExistingPatient = async (candidateId: number) => {
-    const token = localStorage.getItem('token');
-    const patientId = String(candidateId);
-    if (!token) return;
-    setIsLoading(true);
-    setLoadingText('Loading patient details...');
-    try {
-      localStorage.setItem('candidateId', String(candidateId));
-      localStorage.setItem('patientId', patientId);
-      localStorage.setItem('prefill', 'true');
-      const res = await axios.post<PrefillApiResponse>(
-        `${config.appURL}/curable/candidatehistoryForPrefil`,
-        { candidateId: patientId, type: 6 },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.status === 200 && res.data) {
-        const data = res.data;
-        if (data.name) setName(data.name);
-        if (data.mobileNo) setMobile(data.mobileNo);
-        if (data.gender) {
-          const g = String(data.gender);
-          setGender(g.charAt(0).toUpperCase() + g.slice(1).toLowerCase());
-        }
-        if (data.dob) setDob(new Date(data.dob));
-        setAge(data.age ?? '');
-        if (data.address) setAddress(data.address);
-        if (data.streetId != null) {
-          if (data.streetId === 0) {
-            setStreetId('000');
-          } else {
-            setStreetId(String(data.streetId));
-          }
-        }
-        if (data.registraionId) setRegistraionId(data.registraionId);
-        setIsEditMode(true);
-        setNavCandidateId(candidateId);
-        setExistingPatientInfo(data);
-        setIsNewPatientOnNumber(false);
-        setSelectedFromDuplicate(true);
-        setShowDuplicatePopup(false);
-      }
-    } catch (err: any) {
-      console.error('Prefill existing patient error:', err);
-      alert('Failed to load patient details. Please try again.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSelectPatient = (patient: any) => {
-    prefillExistingPatient(patient.id);
-  };
-
-  const handleNewPatientOnNumber = () => {
-    setShowDuplicatePopup(false);
-    setDuplicatePatients([]);
-    setExistingPatientInfo(null);
-    setIsNewPatientOnNumber(true);
-    setSelectedFromDuplicate(false);
-    setIsEditMode(false);
-    setNavCandidateId(null);
-    localStorage.removeItem('candidateId');
-    localStorage.removeItem('patientId');
-    localStorage.removeItem('prefillId');
-    localStorage.setItem('prefill', 'false');
-    // Keep the entered mobile number; clear name and other prefilled fields
-    setName('');
-    setGender('');
-    setDob(null);
-    setAddress('');
-    setStreetId('');
-    setRegistraionId('');
-  };
-
-  const handleCancelDuplicate = () => {
-    setShowDuplicatePopup(false);
-    setDuplicatePatients([]);
-    setExistingPatientInfo(null);
-    // Clear mobile so user can re-enter or continue as new
-    setMobile('');
-  };
-
-  const handleChangePatient = () => {
-    // If the duplicate list was cleared (e.g. after choosing "New patient on
-    // this number"), re-run the duplicate check so the popup shows patients.
-    if (duplicatePatients.length === 0 && mobile.length === 10) {
-      checkDuplicateMobile(mobile);
-      return;
-    }
-    setShowDuplicatePopup(true);
   };
 
   const handleAddressChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -544,76 +395,58 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
        console.log(getprefillid,isEditMode,"navCandidateId")
 
 
-    const isExistingPatient = isEditMode && navCandidateId != null;
-    // Picked from the duplicate popup: use the save API but with a normal-enroll
-    // payload (type/screenId = 1) while still sending the selected candidate id.
-    const isFromDuplicate = selectedFromDuplicate && navCandidateId != null;
-
     const payload = {
       name,
       mobileNo: mobile,
       gender: gender.toUpperCase(),
       registraionId: registraionId?registraionId:null,
+      // dob: dob ? dob.toISOString().split('T')[0] : null,
       age,
       address,
       streetId: parseInt(streetId, 10) || 0,
       hospitalId: parseInt(hospitalId, 10),
-      campId: campId ? parseInt(campId, 10) : null,
-      id: isExistingPatient ? navCandidateId : null,
-      type: isFromDuplicate ? 1 : (isExistingPatient ? 2 : 1),
-      screenId: isFromDuplicate ? 1 : (isExistingPatient ? 2 : 1),
-      revisitStatus:searchflow && enrolled ? 1 : 0
+  campId: campId ? parseInt(campId, 10) : null,
+       // prefer navigation-provided candidate id, otherwise fall back to stored prefillId
+       id: isEditMode ? navCandidateId :  null,
+            // id:  null,
+
+          type: 1,
+      screenId: 1,      
+      revisitStatus:searchflow && enrolled ? 1 : 0                 // constant value for identify the screen type
+
     };
     console.log(payload,"payload")
 
     try {
-      setLoadingText(isExistingPatient ? 'Linking patient to camp...' : 'Enrolling participant...');
+      setLoadingText('Enrolling participant...');
       setIsLoading(true);
-      const apiUrl = (isExistingPatient && !isFromDuplicate)
-        ? `${config.appURL}/curable/saveCandidate`
-        : `${config.appURL}/curable/candidate`;
-      const response = await axios.post(apiUrl, payload, {
+      const response = await axios.post(`${config.appURL}/curable/candidate`, payload, {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
       });
 
+      const data = response.data as { id: number; name: string; registraionId: string; age: number; gender: string };
+
       if (response.status === 200) {
-        if (isExistingPatient && !isFromDuplicate) {
-          // Existing patient: create only CandidateCampMapping, do not create duplicate Candidate
-          localStorage.setItem('patientId', String(navCandidateId));
-          localStorage.setItem('patientName', existingPatientInfo?.name || name);
-          localStorage.setItem('registraionId', existingPatientInfo?.registraionId || registraionId);
-          const participantValue = `${existingPatientInfo?.name || name} ${existingPatientInfo?.age || age}/${existingPatientInfo?.gender || gender}`;
-          localStorage.setItem('participant', participantValue);
-          localStorage.setItem('participantage', `${existingPatientInfo?.age || age}`);
-          localStorage.removeItem('prefillId');
-          localStorage.setItem('justCreatedPatient', 'false');
-          navigate('/DiseaseSpecificDetails', {
-            state: {
-              searchName: searchNameValue,
-              searchflow,
-            }
-          });
-        } else {
-          const data = response.data as { id: number; name: string; registraionId: string; age: number; gender: string };
-          localStorage.setItem('patientId', data.id.toString());
-          localStorage.setItem('patientName', data.name);
-          localStorage.setItem('registraionId', data.registraionId);
-          const participantValue = `${data.name} ${data.age}/${data.gender}`;
-          const setage = data.age;
-          localStorage.setItem('participant', participantValue);
-          localStorage.setItem('participantage', `${setage}`);
-          localStorage.removeItem('prefillId');
-          localStorage.setItem('justCreatedPatient', 'true');
-          navigate('/DiseaseSpecificDetails', {
-            state: {
-              searchName: searchNameValue,
-              searchflow,
-            }
-          });
-        }
+        localStorage.setItem('patientId', data.id.toString());
+        localStorage.setItem('patientName', data.name);
+        localStorage.setItem('registraionId', data.registraionId);
+        const participantValue = `${data.name} ${data.age}/${data.gender}`;
+        const setage=data.age;
+        localStorage.setItem('participant', participantValue);
+       localStorage.setItem('participantage', `${setage}`);
+        localStorage.removeItem('prefillId');         
+        // Mark this patient as just-created in this session so ParticipantDetails
+        // won't auto-select 'No' when opened immediately after enrollment.
+        localStorage.setItem('justCreatedPatient', 'true');
+        navigate('/DiseaseSpecificDetails', {
+  state: {
+   searchName:searchNameValue,
+    searchflow,
+  }
+});
       }
     } catch (error) {
       console.error('Error during enrollment:', error);
@@ -661,6 +494,18 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
           
           <h1 className="new-screening-title">New Screening Enrollment</h1>
 
+      <div className="form-group">
+      <label style={{ color: 'black' }}> <strong>Name</strong><span style={{ color: 'red' }}>*</span>:</label>
+      <input
+        type="text"
+        placeholder="Enter Name"
+        value={name}
+        onChange={handleNameChange}
+        required
+      />
+      {nameError && <p className="errors_message">{nameError}</p>}
+      </div>
+
           <div className="form-group">
   <label style={{ color: 'black' }}><strong>Mobile Number</strong> <span style={{ color: 'red' }}>*</span>:</label>
 <input
@@ -676,12 +521,8 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
       setMobile(value);
       if (value.length < 10) {
         setMobileError('Mobile number must be 10 digits.');
-        setExistingPatientInfo(null);
-        setIsNewPatientOnNumber(false);
-        setShowDuplicatePopup(false);
       } else {
         setMobileError('');
-        checkDuplicateMobile(value);
       }
     }
   }}
@@ -689,49 +530,6 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
 />
 {mobileError && <p className="errors_message">{mobileError}</p>}
 </div>
-
-{existingPatientInfo && (
-  <div className="existing-patient-indicator">
-    <span className="existing-patient-label">Existing patient</span>
-    <span className="existing-patient-divider" aria-hidden="true">·</span>
-    <span className="existing-patient-id">
-      ID <strong>{existingPatientInfo?.registraionId || registraionId}</strong>
-    </span>
-    <button
-      type="button"
-      className="existing-patient-change"
-      onClick={handleChangePatient}
-    >
-      Change
-    </button>
-  </div>
-)}
-
-{!existingPatientInfo && isNewPatientOnNumber && (
-  <div className="existing-patient-indicator new-patient-indicator">
-    <span className="new-patient-label">New patient on this number</span>
-    <span className="existing-patient-divider" aria-hidden="true">·</span>
-    <button
-      type="button"
-      className="existing-patient-change"
-      onClick={handleChangePatient}
-    >
-      Change
-    </button>
-  </div>
-)}
-
-      <div className="form-group">
-      <label style={{ color: 'black' }}> <strong>Name</strong><span style={{ color: 'red' }}>*</span>:</label>
-      <input
-        type="text"
-        placeholder="Enter Name"
-        value={name}
-        onChange={handleNameChange}
-        required
-      />
-      {nameError && <p className="errors_message">{nameError}</p>}
-      </div>
 
           <div className="form-group">
             <label style={{ color: 'black' }}><strong>Gender</strong> <span style={{ color: 'red' }}>*</span>:</label>
@@ -866,117 +664,9 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
   </div>
 )}
 
-          {showDuplicatePopup && (
-  <div
-    style={{
-      position: 'fixed',
-      inset: 0,
-      background: 'rgba(20,30,50,.35)',
-      zIndex: 1000,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '16px',
-    }}
-    onClick={handleCancelDuplicate}
-  >
-    <div
-      style={{
-        background: '#fff',
-        borderRadius: '16px',
-        padding: '18px 16px',
-        boxShadow: '0 12px 32px rgba(0,0,0,.25)',
-        color: '#1A2440',
-        maxWidth: '440px',
-        width: '100%',
-        maxHeight: '80vh',
-        overflowY: 'auto',
-      }}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div style={{ fontFamily: '"Sora","Segoe UI",system-ui,sans-serif', fontSize: '16px', color: '#0B3B6F', fontWeight: '700', marginBottom: '2px' }}>
-        Already registered on {mobile}
-      </div>
-      <div style={{ fontSize: '12.5px', color: '#5A6680', marginBottom: '10px' }}>
-        Is the patient one of them?
-      </div>
-      {isCheckingDuplicate ? (
-        <p style={{ textAlign: 'center', color: '#5A6680', fontSize: '13px', margin: '12px 0' }}>
-          Checking for existing patients…
-        </p>
-      ) : (
-        <>
-          {duplicatePatients.length > 0 ? (
-            duplicatePatients.map((patient, idx) => (
-              <div
-                key={idx}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '10px',
-                  width: '100%',
-                  textAlign: 'left',
-                  background: '#fff',
-                  border: '1.5px solid #D7E6F5',
-                  borderRadius: '10px',
-                  padding: '10px 12px',
-                  marginBottom: '8px',
-                  fontSize: '14px',
-                  color: '#1A2440',
-                }}
-              >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
-                  <span style={{ fontWeight: '700', color: '#1A2440', fontSize: '14px' }}>
-                    {patient.name}
-                    {patient.age != null && patient.age !== '' ? ` · ${patient.age}` : ''}
-                    {patient.gender ? ` · ${patient.gender}` : ''}
-                  </span>
-                  <span style={{ fontSize: '12.5px', color: '#5A6680' }}>
-                    {patient.registraionId || 'N/A'}
-                  </span>
-                  <span style={{ fontSize: '12.5px', color: '#5A6680' }}>
-                    Registered: {formatToYmd(patient.createdDate) || 'N/A'}
-                    {patient.screeningCount != null && patient.screeningCount > 0
-                      ? ` · ${patient.screeningCount} screenings`
-                      : ''}
-                  </span>
-                </div>
-                <span
-                  style={{ color: '#C2449A', fontWeight: '700', fontSize: '13px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                  onClick={() => handleSelectPatient(patient)}
-                >
-                  Select &gt;
-                </span>
-              </div>
-            ))
-          ) : (
-            <p style={{ textAlign: 'center', color: '#5A6680', fontSize: '13px' }}>No matching patients found.</p>
-          )}
-          <button
-            type="button"
-            onClick={handleNewPatientOnNumber}
-            disabled={isCheckingDuplicate}
-            style={{
-              width: '100%',
-              padding: '10px',
-              fontSize: '15px',
-              background: '#fff',
-              border: '1.5px solid #C2449A',
-              borderRadius: '8px',
-              color: '#C2449A',
-              fontWeight: '600',
-              marginTop: '4px',
-              cursor: isCheckingDuplicate ? 'not-allowed' : 'pointer',
-            }}
-          >
-            New patient on this number
-          </button>
-        </>
-      )}
-    </div>
-  </div>
-)}
+
+
+
 
           <center>
             <div className="buttons">
