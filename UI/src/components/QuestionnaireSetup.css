@@ -1,0 +1,472 @@
+/* Questionnaire-only styles: they do not change the shared Home page or header. */
+.questionnaire-home-page {
+  min-height: 100vh;
+  background: #fff;
+  color: #003366;
+}
+
+/* Header1 is normally inside a padded page container. This view is full-width,
+   so restore that spacing here without changing Header1 on other screens. */
+.questionnaire-home-page .header {
+  min-height: 86px;
+  padding: 1.5rem !important;
+}
+
+.questionnaire-home-page .header .menu-icon,
+.questionnaire-home-page .header .account-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 0 !important;
+  line-height: 1;
+}
+
+.questionnaire-home-page .header .title {
+  margin-top: 0 !important;
+  line-height: 1.2;
+}
+
+.questionnaire-home-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 2.25rem calc(1.5rem + 10px) 6rem;
+}
+
+.questionnaire-home-content h2 {
+  margin: 0 0 0.4rem;
+  color: #003366;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.questionnaire-subtitle,
+.questionnaire-status,
+.questionnaire-error {
+  margin: 0 0 1.7rem;
+  color: #59657d;
+  font-size: 1rem;
+}
+
+.questionnaire-error { color: #c62828; }
+
+.questionnaire-specialty {
+  width: 100%;
+  margin-bottom: 1.35rem;
+}
+
+.questionnaire-specialty-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.questionnaire-specialty-heading h3 {
+  margin: 0;
+  color: #59657d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.questionnaire-specialty-heading button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #c62828;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.questionnaire-list-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #dbe0e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #003366;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.questionnaire-list-item span:last-child {
+  color: #d774ad;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.questionnaire-create-button,
+.questionnaire-back-button {
+  width: 100%;
+  border-radius: 9px;
+  padding: 0.9rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.questionnaire-create-button {
+  margin-top: 0.7rem;
+  border: 0;
+  background: #d774ad;
+  color: #fff;
+}
+
+.questionnaire-back-button {
+  margin-top: 0.75rem;
+  border: 1.5px solid #d774ad;
+  background: #fff;
+  color: #c2449a;
+}
+
+.questionnaire-create-content {
+  padding-top: 1.5rem;
+}
+
+.questionnaire-inline-back {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  background: transparent;
+  color: #003366;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.questionnaire-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.35rem;
+}
+
+.questionnaire-steps span {
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #f0f2f5;
+  color: #5a6680;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.questionnaire-steps .active {
+  background: #003366;
+  color: #fff;
+}
+
+.specialty-choice-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.specialty-choice {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0.85rem 1rem;
+  background: #eef0f4;
+  color: #003366;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.specialty-choice.selected {
+  background: #d774ad;
+  color: #fff;
+}
+
+.questionnaire-create-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.questionnaire-create-actions .questionnaire-create-button,
+.questionnaire-create-actions .questionnaire-back-button {
+  margin-top: 0;
+}
+
+.questionnaire-create-button:disabled {
+  background: #d9d9d9;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.screening-field {
+  margin-top: 1rem;
+}
+
+.screening-field label {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #59657d;
+  font-size: 0.92rem;
+}
+
+.screening-field label span {
+  color: #c62828;
+}
+
+.screening-field label small,
+.screening-field > small {
+  color: #59657d;
+  font-size: 0.82rem;
+}
+
+.screening-field input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #dbe0e8;
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  background: #f4f5f7;
+  color: #003366;
+  font-size: 0.95rem;
+}
+
+.screening-for-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.screening-for-options button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.4rem;
+  background: #eef0f4;
+  color: #003366;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.screening-for-options button.selected {
+  background: #d774ad;
+  color: #fff;
+}
+
+.screening-age-range {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.screening-age-range span {
+  color: #59657d;
+  font-size: 0.9rem;
+}
+
+.primary-question-card,
+.added-question-card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 1rem;
+  border: 1px solid #dbe0e8;
+  border-radius: 11px;
+  padding: 1rem;
+  background: #fff;
+  color: #003366;
+  text-align: left;
+}
+
+.primary-question-card strong,
+.added-question-card strong { font-size: 1rem; }
+.primary-question-card p,
+.added-question-card p { margin: 0.25rem 0 0; color: #59657d; font-size: 0.9rem; }
+.primary-question-star { color: #003366; }
+.primary-question-card > span:last-child,
+.added-question-card > span:last-child { color: #d774ad; font-size: 1.6rem; }
+.added-question-card { margin-top: 0.65rem; }
+.added-question-card > span:first-child { font-weight: 700; }
+
+.then-ask-label {
+  margin: 1rem 0 0;
+  color: #59657d;
+  font-size: 0.95rem;
+}
+
+.add-question-button {
+  width: 100%;
+  margin-top: 0.75rem;
+  border: 1.5px dashed #d774ad;
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fff;
+  color: #c2449a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.question-answer-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.question-answer-types button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.6rem 0.85rem;
+  background: #eef0f4;
+  color: #003366;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.question-answer-types button.selected { background: #d774ad; color: #fff; }
+
+.required-question-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  color: #003366;
+  font-size: 1rem;
+}
+
+.required-question-toggle input {
+  width: 20px;
+  height: 20px;
+  accent-color: #d774ad;
+}
+
+.clinical-level-description {
+  margin: 0.75rem 0 1rem;
+  color: #59657d;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.clinical-level-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.clinical-level-options button {
+  min-height: 62px;
+  border: 0;
+  border-radius: 10px;
+  background: #eef0f4;
+  color: #003366;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.clinical-level-options button:disabled { opacity: 1; }
+.clinical-level-options button.selected { background: #d774ad; color: #fff; }
+
+.review-card {
+  border: 1px solid #dbe0e8;
+  border-radius: 11px;
+  padding: 1rem;
+  color: #003366;
+}
+
+.review-card h3 { margin: 0; font-size: 1.05rem; }
+.review-card h3 span { display: inline-block; margin-left: 0.3rem; border-radius: 5px; padding: 0.2rem 0.5rem; background: #f5e5ef; color: #a31f78; font-size: 0.8rem; }
+.review-card > p { margin: 0.35rem 0 1rem; color: #59657d; }
+
+.review-question { margin-top: 1rem; }
+.review-question > label { display: block; margin-bottom: 0.45rem; color: #59657d; }
+.review-question b { color: #c62828; }
+.review-question select,
+.review-question input {
+  width: 100%;
+  min-height: 47px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.75rem;
+  background: #f4f5f7;
+  color: #59657d;
+  font-size: 1rem;
+}
+.review-question small { display: block; margin-top: 0.35rem; color: #59657d; }
+.review-checkboxes { display: grid; gap: 0.4rem; border-radius: 8px; padding: 0.75rem; background: #f4f5f7; }
+.review-checkboxes label { color: #59657d; }
+.review-clinical-note { margin: 1rem 0; color: #59657d; }
+
+.question-option-list {
+  overflow: hidden;
+  border: 1px solid #dbe0e8;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.question-option-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #e8ebef;
+}
+
+.question-option-row:last-child { border-bottom: 0; }
+
+.question-option-row input {
+  min-height: 44px;
+}
+
+.question-option-row button {
+  border: 0;
+  background: transparent;
+  color: #7d8ba3;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.add-answer-option {
+  margin-top: 0.85rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #003366;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .questionnaire-home-page .header {
+    min-height: 64px;
+    padding: 1rem !important;
+  }
+
+  .questionnaire-home-content {
+    padding: 1.5rem 1rem 6rem;
+  }
+
+  .questionnaire-home-content h2 {
+    font-size: 1.25rem;
+  }
+
+  .questionnaire-list-item {
+    padding: 0.85rem 0.9rem;
+  }
+
+  .questionnaire-steps {
+    gap: 0.35rem;
+  }
+
+  .questionnaire-steps span {
+    font-size: 0.7rem;
+  }
+}

@@ -6,6 +6,7 @@ import ResponsiveCancerInstitute from './components/ResponsiveCancerInstitute';
 import UserAccountInfo from './components/UserAccountInfo';
 import AuthGuard from './components/AuthGuard';
 import HomePage from './components/HomePage';
+import QuestionnaireSetup from './components/QuestionnaireSetup';
 import OutreachClinicCreation from './components/OutreachClinicCreation';
 import CreateNewUser from './components/CreateNewUser';
 import ResourcePlanning from './components/ResourcePlanning'; 
@@ -75,6 +76,7 @@ const App: React.FC = () => {
             <AuthGuard>
               <Routes>
                 <Route path="/HomePage" element={<HomePage />} />
+                <Route path="/QuestionnaireSetup" element={<QuestionnaireSetup />} />
                 <Route path="/create-outreach-clinic" element={<OutreachClinicCreation />} />
                 <Route path="/resource-planning" element={<ResourcePlanning />} /> 
                 <Route path="/success-message" element={<SuccessMessage />} />

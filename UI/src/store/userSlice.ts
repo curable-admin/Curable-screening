@@ -2,7 +2,13 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from './index';
 
-export type Privilege = 'VIEW' | 'CREATE' | 'EDIT';
+export type Privilege =
+  | 'VIEW'
+  | 'CREATE'
+  | 'EDIT'
+  | 'VIEW_ADMIN'
+  | 'CREATE_ADMIN'
+  | 'EDIT_ADMIN';
 
 export interface MenuItem {
   menu: string;
@@ -63,7 +69,14 @@ type AuthorizeApi = {
 const normalizeUrl = (url: string) => (url || '').trim().replace(/\s+/g, '');
 
 const toPrivileges = (arr: string[] | undefined): Privilege[] => {
-  const allowed: Privilege[] = ['VIEW', 'CREATE', 'EDIT'];
+  const allowed: Privilege[] = [
+    'VIEW',
+    'CREATE',
+    'EDIT',
+    'VIEW_ADMIN',
+    'CREATE_ADMIN',
+    'EDIT_ADMIN',
+  ];
   const up = (arr || []).map((s) => (s || '').toUpperCase().trim());
   return up.filter((s): s is Privilege => (allowed as string[]).includes(s));
 };
