@@ -256,6 +256,19 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setClinicalLevel(screening.clinical ? 'Yes' : 'No');
             setAddedQuestions(buildExistingQuestions(screening.testMetrics?.params || [], true));
             setClinicalQuestions(buildExistingQuestions(clinical?.testMetrics?.params || [], true));
+            
+            // Extract "Referred for" values from screening testMetrics
+            const referredForMetric = screening.testMetrics?.params?.find(
+                (metric) => metric.testName === 'Referred for' && metric.subtestName === 'Referral'
+            );
+            if (referredForMetric) {
+                setReferralAnswers(referredForMetric.values || ['']);
+                setReferralAnswerType(referredForMetric.valueType === 'Multi Select' ? 'Choose many' : 'Choose one');
+            } else {
+                setReferralAnswers(['']);
+                setReferralAnswerType('Choose one');
+            }
+            
             setExistingScreeningId(screening.id);
             setExistingClinicalId(clinical?.id ?? null);
             setExistingScreeningDiseaseTestId(screening.diseaseTestId ?? null);
@@ -432,6 +445,24 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setExistingClinicalId(null);
         setExistingScreeningDiseaseTestId(null);
         setExistingClinicalDiseaseTestId(null);
+    };
+
+    // Returning to the list ends the active draft. An existing questionnaire
+    // can fill every field in this component, so those values must be cleared
+    // before the next Create journey begins.
+    const returnToQuestionnaireList = () => {
+        resetQuestionnaireData();
+        setShowCreateQuestionnaire(false);
+        setShowScreeningSetup(false);
+        setShowQuestionsSetup(false);
+        setShowQuestionEditor(false);
+        setShowClinicalLevel(false);
+        setShowClinicalQuestions(false);
+        setShowReferralEditor(false);
+        setShowReview(false);
+        setShowFollowUpEditor(false);
+        setShowSaveSuccess(false);
+        setShowExistingDetails(false);
     };
 
     const renderSteps = (activeStep: number) => {
@@ -644,7 +675,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 <main className="questionnaire-home-content questionnaire-save-success">
                     <section className="questionnaire-success-card"><h2>{questionnaireTitle} screening saved</h2><p>Add it to a clinic so staff can use it.</p></section>
                     <button type="button" className="questionnaire-create-button" onClick={() => navigate('/HomePage')}>Add to a clinic</button>
-                    <button type="button" className="questionnaire-back-button" onClick={() => { resetQuestionnaireData(); setShowSaveSuccess(false); setShowReview(false); setShowExistingDetails(false); setShowCreateQuestionnaire(false); setShowScreeningSetup(false); setShowQuestionsSetup(false); setShowClinicalLevel(false); setShowClinicalQuestions(false); setQuestionnaireReloadKey((key) => key + 1); }}>Back to questionnaires</button>
+                    <button type="button" className="questionnaire-back-button" onClick={() => { returnToQuestionnaireList(); setQuestionnaireReloadKey((key) => key + 1); }}>Back to questionnaires</button>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
@@ -665,7 +696,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <p><span>Age</span><strong>{ageFrom || ageTo ? `${ageFrom || 'All'} - ${ageTo || 'ages'}` : 'All ages'}</strong></p>
                     </section>
                     <button type="button" className="retire-screening-button">Retire this screening</button>
-                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => setShowExistingDetails(false)}>Cancel</button><button type="button" className="questionnaire-create-button" onClick={() => { setShowExistingDetails(false); setShowScreeningSetup(true); }}>Next</button></div>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToQuestionnaireList}>Cancel</button><button type="button" className="questionnaire-create-button" onClick={() => { setShowExistingDetails(false); setShowScreeningSetup(true); }}>Next</button></div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
@@ -1102,7 +1133,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <button
                         type="button"
                         className="questionnaire-inline-back"
-                        onClick={() => setShowCreateQuestionnaire(false)}
+                        onClick={returnToQuestionnaireList}
                     >
                         ‹ Set up Questionnaire
                     </button>
@@ -1124,7 +1155,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         ))}
                     </div>
                     <div className="questionnaire-create-actions">
-                        <button type="button" className="questionnaire-back-button" onClick={() => setShowCreateQuestionnaire(false)}>Cancel</button>
+                        <button type="button" className="questionnaire-back-button" onClick={returnToQuestionnaireList}>Cancel</button>
                         <button
                             type="button"
                             className="questionnaire-create-button"
@@ -1181,7 +1212,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     type="button"
                     className="questionnaire-create-button"
                     onClick={() => {
-                        resetQuestionnaireData();
+                        returnToQuestionnaireList();
                         setShowCreateQuestionnaire(true);
                     }}
                 >

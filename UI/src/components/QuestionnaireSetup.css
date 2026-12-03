@@ -2,6 +2,7 @@
 
 /* Questionnaire-only styles: they do not change the shared Home page or header. */
 .questionnaire-home-page {
+  --questionnaire-page-edge: clamp(1rem, 1.5vw, 2rem);
   min-height: 100vh;
   background: #fff;
   color: #14213d;
@@ -12,7 +13,7 @@
    so restore that spacing here without changing Header1 on other screens. */
 .questionnaire-home-page .header {
   min-height: 86px;
-  padding: 1.5rem !important;
+  padding: 1.5rem var(--questionnaire-page-edge) !important;
 }
 
 .questionnaire-home-page .header .menu-icon,
@@ -37,7 +38,7 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 2.25rem calc(1.5rem + 10px) 6rem;
+  padding: 2.25rem var(--questionnaire-page-edge) 6rem;
 }
 
 .questionnaire-home-content h2 {
@@ -681,11 +682,11 @@
 @media (max-width: 600px) {
   .questionnaire-home-page .header {
     min-height: 64px;
-    padding: 1rem !important;
+    padding: 1rem var(--questionnaire-page-edge) !important;
   }
 
   .questionnaire-home-content {
-    padding: 1.5rem 1rem 6rem;
+    padding: 1.5rem var(--questionnaire-page-edge) 6rem;
   }
 
   .questionnaire-home-content h2 {
