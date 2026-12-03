@@ -34,6 +34,39 @@ interface AddedQuestion {
     answerType: string;
     answers: string[];
     required: boolean;
+    followUps: FollowUpQuestion[];
+}
+
+interface FollowUpQuestion {
+    id: number;
+    text: string;
+    answerType: string;
+    answers: string[];
+    required: boolean;
+    triggerValue: string;
+    followUps: FollowUpQuestion[];
+}
+
+interface ExistingTestMetric {
+    testName: string;
+    subtestName?: string;
+    condition?: Array<{ enabledField: string; triggerValue: string }>;
+    valueType: string;
+    values?: string[];
+    isMandatory?: boolean;
+}
+
+interface ExistingQuestionnaireTest {
+    id: number;
+    name: string;
+    description: string;
+    diseaseTestId?: number | null;
+    diseaseMasterId?: number | null;
+    hospitalId?: number;
+    gender?: string;
+    clinical?: boolean | null;
+    condition?: string;
+    testMetrics?: { params?: ExistingTestMetric[] };
 }
 
 const questionnaireName = (description: string) => description.replace(/\s+screening$/i, '');
@@ -58,17 +91,44 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [showQuestionsSetup, setShowQuestionsSetup] = useState(false);
     const [showQuestionEditor, setShowQuestionEditor] = useState(false);
     const [showClinicalLevel, setShowClinicalLevel] = useState(false);
+    const [showClinicalQuestions, setShowClinicalQuestions] = useState(false);
+    const [showReferralEditor, setShowReferralEditor] = useState(false);
     const [showReview, setShowReview] = useState(false);
-    const [clinicalLevel] = useState<'No'>('No');
+    const [clinicalLevel, setClinicalLevel] = useState<'Yes' | 'No'>('No');
     const [addedQuestions, setAddedQuestions] = useState<AddedQuestion[]>([]);
+    const [clinicalQuestions, setClinicalQuestions] = useState<AddedQuestion[]>([]);
     const [questionText, setQuestionText] = useState('');
     const [answerType, setAnswerType] = useState('Yes / No');
     const [mustBeAnswered, setMustBeAnswered] = useState(true);
     const [answerOptions, setAnswerOptions] = useState<string[]>(['']);
     const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null);
+    const [questionEditorScope, setQuestionEditorScope] = useState<'screening' | 'clinical'>('screening');
+    const [draftFollowUps, setDraftFollowUps] = useState<FollowUpQuestion[]>([]);
+    const [showFollowUpEditor, setShowFollowUpEditor] = useState(false);
+    const [followUpTrigger, setFollowUpTrigger] = useState('');
+    const [followUpParentId, setFollowUpParentId] = useState<number | null>(null);
+    const [followUpDepth, setFollowUpDepth] = useState<1 | 2>(1);
+    const [followUpText, setFollowUpText] = useState('');
+    const [followUpAnswerType, setFollowUpAnswerType] = useState('Yes / No');
+    const [followUpAnswers, setFollowUpAnswers] = useState<string[]>(['']);
+    const [followUpRequired, setFollowUpRequired] = useState(true);
+    const [editingFollowUpId, setEditingFollowUpId] = useState<number | null>(null);
+    const [referralAnswerType, setReferralAnswerType] = useState<'Choose one' | 'Choose many'>('Choose one');
+    const [referralAnswers, setReferralAnswers] = useState<string[]>(['']);
     const [diseaseTypes, setDiseaseTypes] = useState<DiseaseType[]>([]);
     const [isLoadingQuestionnaires, setIsLoadingQuestionnaires] = useState(false);
     const [questionnaireError, setQuestionnaireError] = useState('');
+    const [isSavingQuestionnaire, setIsSavingQuestionnaire] = useState(false);
+    const [saveMessage, setSaveMessage] = useState('');
+    const [clinicalQuestionsError, setClinicalQuestionsError] = useState('');
+    const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+    const [questionnaireReloadKey, setQuestionnaireReloadKey] = useState(0);
+    const [showExistingDetails, setShowExistingDetails] = useState(false);
+    const [isLoadingExisting, setIsLoadingExisting] = useState(false);
+    const [existingScreeningId, setExistingScreeningId] = useState<number | null>(null);
+    const [existingClinicalId, setExistingClinicalId] = useState<number | null>(null);
+    const [existingScreeningDiseaseTestId, setExistingScreeningDiseaseTestId] = useState<number | null>(null);
+    const [existingClinicalDiseaseTestId, setExistingClinicalDiseaseTestId] = useState<number | null>(null);
 
     useEffect(() => {
         const fetchDiseaseTypes = async () => {
@@ -97,7 +157,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         };
 
         fetchDiseaseTypes();
-    }, []);
+    }, [questionnaireReloadKey]);
 
     useEffect(() => {
         if (!showCreateQuestionnaire) return;
@@ -125,18 +185,503 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
 
     const questionnaireTitle = screeningName.trim() || 'New screening';
 
+    const getGender = () => {
+        if (screeningFor === 'Women only') return 'FEMALE';
+        if (screeningFor === 'Men only') return 'MALE';
+        return 'ALL';
+    };
+
+    const getQuestionValues = (question: AddedQuestion | FollowUpQuestion) => {
+        if (question.answerType === 'Yes / No') return ['Yes', 'No'];
+        if (question.answerType === 'Choose one' || question.answerType === 'Choose many') {
+            return question.answers;
+        }
+        return [];
+    };
+
+    const getValueType = (answerType: string) => {
+        if (answerType === 'Choose many') return 'Multi Select';
+        if (answerType === 'Date') return 'Date';
+        if (answerType === 'Number' || answerType === 'Text') return 'input';
+        return 'SingleSelect';
+    };
+
+    const toAnswerType = (metric: ExistingTestMetric) => {
+        if (metric.valueType === 'Multi Select') return 'Choose many';
+        if (metric.valueType === 'input') return 'Text';
+        if (metric.valueType === 'Date') return 'Date';
+        if (metric.values?.includes('Not now')) return 'Yes / No';
+        if (metric.values?.length === 2 && metric.values.includes('Yes') && metric.values.includes('No')) return 'Yes / No';
+        return 'Choose one';
+    };
+
+    const buildExistingQuestions = (params: ExistingTestMetric[], skipFirst: boolean): AddedQuestion[] => {
+        const metrics = (skipFirst ? params.slice(1) : params).filter((metric) => metric.testName !== 'Referred for' && metric.testName !== 'Referral');
+        const byParent = (parentName: string, trigger = ''): FollowUpQuestion[] => metrics
+            .filter((metric) => (metric.subtestName || 'NONE') === parentName)
+            .map((metric, index) => ({
+                id: Date.now() + index + Math.floor(Math.random() * 1000),
+                text: metric.testName,
+                answerType: toAnswerType(metric),
+                answers: metric.values || [],
+                required: metric.isMandatory ?? true,
+                triggerValue: trigger,
+                followUps: (metric.condition || []).flatMap((condition) => byParent(metric.testName, condition.triggerValue).filter((item) => item.text === condition.enabledField)),
+            }));
+        return metrics.filter((metric) => (metric.subtestName || 'NONE') === 'NONE').map((metric, index) => ({
+            id: Date.now() + index,
+            text: metric.testName,
+            answerType: toAnswerType(metric),
+            answers: metric.values || [],
+            required: metric.isMandatory ?? true,
+            followUps: (metric.condition || []).flatMap((condition) => byParent(metric.testName, condition.triggerValue).filter((item) => item.text === condition.enabledField)),
+        }));
+    };
+
+    const openExistingQuestionnaire = async (subDiseaseType: SubDiseaseType, specialtyName: string) => {
+        const token = localStorage.getItem('token');
+        setIsLoadingExisting(true);
+        setQuestionnaireError('');
+        try {
+            const { data } = await axios.get<ExistingQuestionnaireTest[]>(`${config.appURL}/curable/candidatetest/subDisease/${subDiseaseType.id}`, { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
+            const screening = data.find((item) => item.name === 'SCREENING') || data[0];
+            const clinical = data.find((item) => item.name === 'CLINICAL');
+            if (!screening) throw new Error('No questionnaire found');
+            setSelectedSpecialty({ specialtyId: screening.diseaseMasterId ?? null, name: specialtyName });
+            setSpecialtyId(screening.diseaseMasterId ?? null);
+            setScreeningName(questionnaireName(screening.description));
+            setScreeningFor(screening.gender === 'MALE' ? 'Men only' : screening.gender === 'FEMALE' ? 'Women only' : 'Everyone');
+            const [from = '', to = ''] = (screening.condition || '').split('-');
+            setAgeFrom(from); setAgeTo(to);
+            setClinicalLevel(screening.clinical ? 'Yes' : 'No');
+            setAddedQuestions(buildExistingQuestions(screening.testMetrics?.params || [], true));
+            setClinicalQuestions(buildExistingQuestions(clinical?.testMetrics?.params || [], true));
+            setExistingScreeningId(screening.id);
+            setExistingClinicalId(clinical?.id ?? null);
+            setExistingScreeningDiseaseTestId(screening.diseaseTestId ?? null);
+            setExistingClinicalDiseaseTestId(clinical?.diseaseTestId ?? null);
+            setShowExistingDetails(true);
+        } catch (error) {
+            console.error('Unable to load questionnaire:', error);
+            setQuestionnaireError('Unable to load this questionnaire. Please try again.');
+        } finally { setIsLoadingExisting(false); }
+    };
+
+    const handleSaveQuestionnaire = async () => {
+        const hospitalId = Number(localStorage.getItem('hospitalId'));
+        const token = localStorage.getItem('token');
+        const ageCondition = ageFrom || ageTo ? `${ageFrom}-${ageTo}` : '';
+        const toMetricParam = (question: AddedQuestion | FollowUpQuestion, subtestName = 'NONE') => ({
+            values: getQuestionValues(question),
+            testName: question.text,
+            condition: question.followUps.map((followUp) => ({ enabledField: followUp.text, triggerValue: followUp.triggerValue })),
+            valueType: getValueType(question.answerType),
+            isMandatory: question.required,
+            subtestName,
+            selectedValues: [],
+        });
+        const flattenQuestionParams = (questions: Array<AddedQuestion | FollowUpQuestion>, parentName = 'NONE'): any[] =>
+            questions.flatMap((question) => [
+                toMetricParam(question, parentName),
+                ...flattenQuestionParams(question.followUps, question.text),
+            ]);
+        const payload = [{
+            condition: ageCondition,
+            defalutTest: false,
+            description: `${questionnaireTitle} Screening`,
+            diseaseMasterId: specialtyId ?? 0,
+            diseaseTestId: existingScreeningDiseaseTestId,
+            gender: getGender(),
+            hospitalId,
+            id: existingScreeningId,
+            name: 'SCREENING',
+            stage: `${questionnaireTitle} Clinical`,
+            nextStage: `${questionnaireTitle} Clinical`,
+            clinical: clinicalLevel === 'Yes',
+            testMetrics: {
+                id: 0,
+                params: [
+                    {
+                        values: ['Yes', 'No', 'Not now'],
+                        testName: questionnaireTitle,
+                        condition: [
+                            ...addedQuestions.map((question) => ({ enabledField: question.text, triggerValue: 'Yes' })),
+                            ...(clinicalLevel === 'Yes' ? [{ enabledField: 'Referral', triggerValue: 'Yes' }] : []),
+                        ],
+                        valueType: 'SingleSelect',
+                        isMandatory: true,
+                        subtestName: 'NONE',
+                        selectedValues: [],
+                    },
+                    ...flattenQuestionParams(addedQuestions),
+                    ...(clinicalLevel === 'Yes' ? [{
+                        values: ['Yes', 'No'],
+                        testName: 'Referral',
+                        condition: [{
+                            enabledField: 'Referred for',
+                            triggerValue: 'Yes',
+                        }],
+                        valueType: 'SingleSelect',
+                        isMandatory: true,
+                        subtestName: 'NONE',
+                        selectedValues: [],
+                    }, {
+                        values: referralAnswers.filter(Boolean),
+                        testName: 'Referred for',
+                        condition: [],
+                        valueType: referralAnswerType === 'Choose many' ? 'Multi Select' : 'SingleSelect',
+                        isMandatory: true,
+                        subtestName: 'Referral',
+                        selectedValues: [],
+                    }] : []),
+                ],
+                repeat: false,
+                repeatlabel: 'string',
+            },
+        },
+        ...(clinicalLevel === 'Yes' ? [{
+            condition: ageCondition,
+            defalutTest: false,
+            description: `${questionnaireTitle} Clinical`,
+            diseaseMasterId: specialtyId ?? 0,
+            diseaseTestId: existingClinicalDiseaseTestId,
+            gender: getGender(),
+            hospitalId,
+            id: existingClinicalId,
+            name: 'CLINICAL',
+            stage: `${questionnaireTitle} Clinical`,
+            nextStage: `${questionnaireTitle} Clinical`,
+            clinical: true,
+            testMetrics: {
+                id: 0,
+                params: [
+                    {
+                        values: ['Yes', 'No'],
+                        testName: `${questionnaireTitle} Clinical Evaluation`,
+                        condition: clinicalQuestions.map((question) => ({
+                            enabledField: question.text,
+                            triggerValue: 'Yes',
+                        })),
+                        valueType: 'SingleSelect',
+                        isMandatory: true,
+                        subtestName: 'NONE',
+                        selectedValues: [],
+                    },
+                    ...flattenQuestionParams(clinicalQuestions),
+                ],
+                repeat: false,
+                repeatlabel: 'string',
+            },
+        }] : [])];
+
+        setIsSavingQuestionnaire(true);
+        setSaveMessage('');
+        try {
+            const response = await axios.post(`${config.appURL}/curable/saveQuestionare`, payload, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
+            });
+            if (response.status === 200 && response.data === true) {
+                setShowSaveSuccess(true);
+            } else {
+                setSaveMessage('Unable to save questionnaire. Please try again.');
+            }
+        } catch (error) {
+            console.error('Unable to save questionnaire:', error);
+            setSaveMessage('Unable to save questionnaire. Please try again.');
+        } finally {
+            setIsSavingQuestionnaire(false);
+        }
+    };
+
+    // Clear every field that an existing questionnaire can populate, so a brand
+    // new questionnaire never inherits data from a previously opened record.
+    const resetQuestionnaireData = () => {
+        setSelectedSpecialty(null);
+        setSpecialtyId(null);
+        setScreeningName('');
+        setScreeningFor('');
+        setAgeFrom('');
+        setAgeTo('');
+        setClinicalLevel('No');
+        setAddedQuestions([]);
+        setClinicalQuestions([]);
+        setReferralAnswerType('Choose one');
+        setReferralAnswers(['']);
+        setQuestionText('');
+        setAnswerType('Yes / No');
+        setMustBeAnswered(true);
+        setAnswerOptions(['']);
+        setEditingQuestionId(null);
+        setQuestionEditorScope('screening');
+        setDraftFollowUps([]);
+        setShowFollowUpEditor(false);
+        setFollowUpTrigger('');
+        setFollowUpParentId(null);
+        setFollowUpDepth(1);
+        setFollowUpText('');
+        setFollowUpAnswerType('Yes / No');
+        setFollowUpAnswers(['']);
+        setFollowUpRequired(true);
+        setEditingFollowUpId(null);
+        setClinicalQuestionsError('');
+        setSaveMessage('');
+        setExistingScreeningId(null);
+        setExistingClinicalId(null);
+        setExistingScreeningDiseaseTestId(null);
+        setExistingClinicalDiseaseTestId(null);
+    };
+
+    const renderSteps = (activeStep: number) => {
+        const steps = ['Specialty', 'Screening', 'Questions', 'Clinical level', 'Clinical questions', 'Review'];
+        return (
+            <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
+                {steps.map((step, index) => {
+                    const stepNumber = index + 1;
+                    const isSkippedClinicalQuestions = stepNumber === 5 && clinicalLevel === 'No';
+                    const state = stepNumber === activeStep ? 'active' : stepNumber < activeStep && !isSkippedClinicalQuestions ? 'completed' : '';
+                    return <span key={step} className={state}>{stepNumber}. {step}</span>;
+                })}
+            </div>
+        );
+    };
+
+    const renderReviewControl = (question: FollowUpQuestion) => {
+        if (question.answerType === 'Choose many') {
+            return <div className="review-checkboxes">{question.answers.map((answer) => <label key={answer}><input type="checkbox" /> {answer}</label>)}</div>;
+        }
+        if (question.answerType === 'Choose one' || question.answerType === 'Yes / No') {
+            const values = question.answerType === 'Yes / No' ? ['Yes', 'No'] : question.answers;
+            return <select defaultValue=""><option value="" disabled>Select an option</option>{values.map((answer) => <option key={answer}>{answer}</option>)}</select>;
+        }
+        return <input readOnly placeholder={question.answerType} />;
+    };
+
+    const renderReviewFollowUps = (followUps: FollowUpQuestion[]): React.ReactNode => followUps.map((followUp) => (
+        <div className="review-follow-up" key={followUp.id}>
+            <p>If {followUp.triggerValue}</p>
+            <label>{followUp.text}{followUp.required && <b> *</b>}</label>
+            {renderReviewControl(followUp)}
+            {followUp.followUps.length > 0 && <div className="review-follow-up-children">{renderReviewFollowUps(followUp.followUps)}</div>}
+        </div>
+    ));
+
+    const addFollowUpToDraft = (followUp: FollowUpQuestion) => {
+        const addToParent = (items: FollowUpQuestion[]): FollowUpQuestion[] => {
+            if (followUpParentId === null) return [...items, followUp];
+            return items.map((item) => item.id === followUpParentId
+                ? { ...item, followUps: [...item.followUps, followUp] }
+                : { ...item, followUps: addToParent(item.followUps) });
+        };
+        setDraftFollowUps(addToParent);
+    };
+
+    const updateDraftFollowUp = (id: number, update: (followUp: FollowUpQuestion) => FollowUpQuestion) => {
+        const updateItems = (items: FollowUpQuestion[]): FollowUpQuestion[] => items.map((item) =>
+            item.id === id ? update(item) : { ...item, followUps: updateItems(item.followUps) }
+        );
+        setDraftFollowUps(updateItems);
+    };
+
+    const removeDraftFollowUp = (id: number) => {
+        const removeFromItems = (items: FollowUpQuestion[]): FollowUpQuestion[] => items
+            .filter((item) => item.id !== id)
+            .map((item) => ({ ...item, followUps: removeFromItems(item.followUps) }));
+        setDraftFollowUps(removeFromItems);
+    };
+
+    if (showFollowUpEditor) {
+        const isEditingFollowUp = editingFollowUpId !== null;
+        const needsOptions = followUpAnswerType === 'Choose one' || followUpAnswerType === 'Choose many';
+        const nestedValues = followUpAnswerType === 'Yes / No' ? ['Yes', 'No'] : followUpAnswers.filter(Boolean);
+        const canNestFollowUp = followUpDepth === 1 && ['Yes / No', 'Choose one', 'Choose many'].includes(followUpAnswerType);
+        const findFollowUp = (items: FollowUpQuestion[], id: number | null): FollowUpQuestion | undefined => {
+            for (const item of items) {
+                if (item.id === id) return item;
+                const nested = findFollowUp(item.followUps, id);
+                if (nested) return nested;
+            }
+            return undefined;
+        };
+        const editedFollowUp = findFollowUp(draftFollowUps, editingFollowUpId);
+        const returnToPreviousFollowUp = () => {
+            if (followUpDepth === 2 && followUpParentId !== null) {
+                const parent = findFollowUp(draftFollowUps, followUpParentId);
+                if (parent) {
+                    setEditingFollowUpId(parent.id);
+                    setFollowUpTrigger(parent.triggerValue);
+                    setFollowUpParentId(null);
+                    setFollowUpDepth(1);
+                    setFollowUpText(parent.text);
+                    setFollowUpAnswerType(parent.answerType);
+                    setFollowUpAnswers(parent.answers.length ? parent.answers : ['']);
+                    setFollowUpRequired(parent.required);
+                    return;
+                }
+            }
+            setEditingFollowUpId(null);
+            setShowFollowUpEditor(false);
+        };
+        const saveParentAndStartNested = (triggerValue: string) => {
+            if (!followUpText.trim()) return;
+            const parentId = editingFollowUpId ?? Date.now();
+            if (editingFollowUpId !== null) {
+                updateDraftFollowUp(parentId, (followUp) => ({ ...followUp, text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired }));
+            } else {
+                addFollowUpToDraft({ id: parentId, text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired, triggerValue: followUpTrigger, followUps: [] });
+            }
+            setFollowUpParentId(parentId);
+            setEditingFollowUpId(null);
+            setFollowUpTrigger(triggerValue);
+            setFollowUpDepth(2);
+            setFollowUpText('');
+            setFollowUpAnswerType('Yes / No');
+            setFollowUpAnswers(['']);
+            setFollowUpRequired(true);
+        };
+        return (
+            <div className="questionnaire-home-page">
+                <Header1 />
+                <main className="questionnaire-home-content questionnaire-create-content follow-up-editor">
+                    <h2>{isEditingFollowUp ? 'Edit follow-up' : 'New follow-up'}</h2>
+                    <p className="follow-up-trigger">Asked only when the selected answer is <strong>{followUpTrigger}</strong></p>
+                    <div className="screening-field"><label>Follow-up question</label><input value={followUpText} onChange={(event) => setFollowUpText(event.target.value)} placeholder="Type the follow-up question" /></div>
+                    <div className="screening-field"><label>Answer type</label><div className="question-answer-types">{['Yes / No', 'Choose one', 'Choose many', 'Number', 'Text', 'Date'].map((type) => <button key={type} type="button" className={followUpAnswerType === type ? 'selected' : ''} onClick={() => setFollowUpAnswerType(type)}>{type}</button>)}</div></div>
+                    {needsOptions && <div className="screening-field"><label>Answers, one per line</label><textarea value={followUpAnswers.join('\n')} onChange={(event) => setFollowUpAnswers(event.target.value.split('\n'))} placeholder={'Answer 1\nAnswer 2'} /></div>}
+                    {canNestFollowUp && (
+                        <div className="screening-field nested-answer-list">
+                            <label>Answers, and what to ask next</label>
+                            <div className="question-option-list">
+                                {nestedValues.map((value) => <React.Fragment key={value}>
+                                    <div className="question-option-row"><strong>{value}</strong><button type="button" className="follow-up-link" disabled={!followUpText.trim()} onClick={() => saveParentAndStartNested(value)}>+ Follow-up</button></div>
+                                    {editedFollowUp?.followUps.filter((nested) => nested.triggerValue === value).map((nested) => (
+                                        <div className="saved-follow-up-child" key={nested.id}>
+                                            <span className="saved-follow-up-arrow">→</span>
+                                            <div className="saved-follow-up-copy"><strong>{nested.text}</strong><small>{nested.answerType} · {nested.required ? 'required' : 'optional'}</small></div>
+                                            <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(nested.id); setFollowUpTrigger(nested.triggerValue); setFollowUpParentId(editedFollowUp.id); setFollowUpDepth(2); setFollowUpText(nested.text); setFollowUpAnswerType(nested.answerType); setFollowUpAnswers(nested.answers.length ? nested.answers : ['']); setFollowUpRequired(nested.required); }}>Edit</button>
+                                        </div>
+                                    ))}
+                                </React.Fragment>)}
+                            </div>
+                        </div>
+                    )}
+                    <label className="required-question-toggle"><input type="checkbox" checked={followUpRequired} onChange={(event) => setFollowUpRequired(event.target.checked)} /><span>Must be answered</span></label>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToPreviousFollowUp}>Cancel</button><button type="button" className="questionnaire-create-button" disabled={!followUpText.trim()} onClick={() => {
+                        if (isEditingFollowUp) {
+                            updateDraftFollowUp(editingFollowUpId!, (followUp) => ({ ...followUp, text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired }));
+                        } else {
+                            addFollowUpToDraft({ id: Date.now(), text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired, triggerValue: followUpTrigger, followUps: [] });
+                        }
+                        if (followUpDepth === 2 && followUpParentId !== null) {
+                            const parent = findFollowUp(draftFollowUps, followUpParentId);
+                            if (parent) {
+                                setEditingFollowUpId(parent.id);
+                                setFollowUpTrigger(parent.triggerValue);
+                                setFollowUpParentId(null);
+                                setFollowUpDepth(1);
+                                setFollowUpText(parent.text);
+                                setFollowUpAnswerType(parent.answerType);
+                                setFollowUpAnswers(parent.answers.length ? parent.answers : ['']);
+                                setFollowUpRequired(parent.required);
+                                return;
+                            }
+                        }
+                        setEditingFollowUpId(null); setShowFollowUpEditor(false);
+                    }}>{isEditingFollowUp ? 'Save' : 'Add'}</button></div>
+                    {isEditingFollowUp && <button type="button" className="remove-follow-up-button" onClick={() => { removeDraftFollowUp(editingFollowUpId!); setEditingFollowUpId(null); setShowFollowUpEditor(false); }}>Remove this follow-up</button>}
+                </main>
+            </div>
+        );
+    }
+
+    if (showReferralEditor) {
+        return (
+            <div className="questionnaire-home-page">
+                <Header1 />
+                <main className="questionnaire-home-content questionnaire-create-content question-editor-content">
+                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowReferralEditor(false)}>‹ Clinical level</button>
+                    {renderSteps(4)}
+                    <h2>Referred for</h2>
+                    <div className="screening-field">
+                        <label htmlFor="referred-for-question">Question</label>
+                        <input id="referred-for-question" value="Referred for" readOnly />
+                    </div>
+                    <div className="screening-field">
+                        <label>Answer type</label>
+                        <div className="question-answer-types">
+                            {(['Choose one', 'Choose many'] as const).map((type) => (
+                                <button type="button" key={type} className={referralAnswerType === type ? 'selected' : ''} onClick={() => setReferralAnswerType(type)}>{type}</button>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="screening-field question-options-field">
+                        <label>Answers</label>
+                        <div className="question-option-list">
+                            {referralAnswers.map((answer, index) => (
+                                <div className="question-option-row" key={index}>
+                                    <input aria-label={`Referral answer ${index + 1}`} value={answer} onChange={(event) => setReferralAnswers((answers) => answers.map((value, answerIndex) => answerIndex === index ? event.target.value : value))} />
+                                    <button type="button" aria-label={`Remove referral answer ${index + 1}`} onClick={() => setReferralAnswers((answers) => answers.filter((_, answerIndex) => answerIndex !== index))}>×</button>
+                                </div>
+                            ))}
+                        </div>
+                        <button type="button" className="add-answer-option" onClick={() => setReferralAnswers((answers) => [...answers, ''])}>+ Add answer</button>
+                    </div>
+                    <div className="questionnaire-create-actions">
+                        <button type="button" className="questionnaire-back-button" onClick={() => setShowReferralEditor(false)}>Back</button>
+                        <button type="button" className="questionnaire-create-button" disabled={!referralAnswers.some(Boolean)} onClick={() => setShowReferralEditor(false)}>Done</button>
+                    </div>
+                </main>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+            </div>
+        );
+    }
+
+    if (showSaveSuccess) {
+        return (
+            <div className="questionnaire-home-page"><Header1 />
+                <main className="questionnaire-home-content questionnaire-save-success">
+                    <section className="questionnaire-success-card"><h2>{questionnaireTitle} screening saved</h2><p>Add it to a clinic so staff can use it.</p></section>
+                    <button type="button" className="questionnaire-create-button" onClick={() => navigate('/HomePage')}>Add to a clinic</button>
+                    <button type="button" className="questionnaire-back-button" onClick={() => { resetQuestionnaireData(); setShowSaveSuccess(false); setShowReview(false); setShowExistingDetails(false); setShowCreateQuestionnaire(false); setShowScreeningSetup(false); setShowQuestionsSetup(false); setShowClinicalLevel(false); setShowClinicalQuestions(false); setQuestionnaireReloadKey((key) => key + 1); }}>Back to questionnaires</button>
+                </main>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+            </div>
+        );
+    }
+
+    if (showExistingDetails && selectedSpecialty) {
+        return (
+            <div className="questionnaire-home-page"><Header1 />
+                <main className="questionnaire-home-content questionnaire-create-content existing-details-content">
+                    {renderSteps(1)}
+                    <h2>Edit {questionnaireTitle} Screening</h2>
+                    <p className="questionnaire-subtitle">These details are fixed. Tap Next to change the questions.</p>
+                    <section className="existing-details-card">
+                        <p><span>Specialty</span><strong>{selectedSpecialty.name}</strong></p>
+                        <p><span>Screening name</span><strong>{questionnaireTitle} Screening</strong></p>
+                        <p><span>Who is this screening for?</span><strong>{screeningFor}</strong></p>
+                        <p><span>Age</span><strong>{ageFrom || ageTo ? `${ageFrom || 'All'} - ${ageTo || 'ages'}` : 'All ages'}</strong></p>
+                    </section>
+                    <button type="button" className="retire-screening-button">Retire this screening</button>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => setShowExistingDetails(false)}>Cancel</button><button type="button" className="questionnaire-create-button" onClick={() => { setShowExistingDetails(false); setShowScreeningSetup(true); }}>Next</button></div>
+                </main>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+            </div>
+        );
+    }
+
     if (showReview && selectedSpecialty) {
         return (
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content review-content">
-                    <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
-                        <span>1. Details</span><span>2. Questions</span><span>3. Clinical level</span><span className="active">4. Review</span>
-                    </div>
+                    {renderSteps(6)}
                     <h2>Review</h2>
                     <p className="questionnaire-subtitle">This is what staff will see.</p>
                     <section className="review-card">
-                        <h3>{questionnaireTitle} <span>{selectedSpecialty.name}</span></h3>
+                        <h3>{questionnaireTitle} Screening <span>{selectedSpecialty.name}</span></h3>
                         <p>For {screeningFor || 'Everyone'}{ageFrom || ageTo ? ` · Ages ${ageFrom || 'all'} to ${ageTo || 'all'}` : ''}</p>
                         <div className="review-question">
                             <label>{questionnaireTitle} Examination <b>*</b></label>
@@ -154,13 +699,53 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                     <input readOnly placeholder={question.answerType} />
                                 )}
                                 {question.answers.length > 0 && question.answerType !== 'Choose one' && question.answerType !== 'Choose many' && <small>{question.answers.join(' / ')}</small>}
+                                {question.followUps.length > 0 && <div className="review-follow-up-children">{renderReviewFollowUps(question.followUps)}</div>}
                             </div>
                         ))}
+                        {clinicalLevel === 'Yes' && <div className="review-question"><label>Referral <b>*</b></label><select defaultValue=""><option value="" disabled>Yes / No</option><option>Yes</option><option>No</option></select></div>}
+                        {clinicalLevel === 'Yes' && (
+                            <div className="review-question">
+                                <label>Referred for <b>*</b></label>
+                                {referralAnswerType === 'Choose many' ? (
+                                    <div className="review-checkboxes">
+                                        {referralAnswers.filter(Boolean).map((answer) => <label key={answer}><input type="checkbox" /> {answer}</label>)}
+                                    </div>
+                                ) : (
+                                    <select defaultValue="">
+                                        <option value="" disabled>Select an option</option>
+                                        {referralAnswers.filter(Boolean).map((answer) => <option key={answer}>{answer}</option>)}
+                                    </select>
+                                )}
+                            </div>
+                        )}
                     </section>
-                    <p className="review-clinical-note">{clinicalLevel === 'No' ? 'No clinical level.' : 'Clinical level required.'}</p>
+                    {clinicalLevel === 'Yes' && (
+                        <section className="review-card clinical-review-card">
+                            <h3>{questionnaireTitle} Clinical Evaluation</h3>
+                            <div className="review-question">
+                                <label>{questionnaireTitle} Clinical Evaluation <b>*</b></label>
+                                <select defaultValue=""><option value="" disabled>Yes / No</option><option>Yes</option><option>No</option></select>
+                            </div>
+                        {clinicalLevel === 'Yes' && clinicalQuestions.map((question) => (
+                            <div className="review-question" key={`clinical-${question.id}`}>
+                                <label>Clinical: {question.text}{question.required && <b> *</b>}</label>
+                                {question.answerType === 'Choose one' ? (
+                                    <select defaultValue=""><option value="" disabled>Select an option</option>{question.answers.map((answer) => <option key={answer}>{answer}</option>)}</select>
+                                ) : question.answerType === 'Choose many' ? (
+                                    <div className="review-checkboxes">{question.answers.map((answer) => <label key={answer}><input type="checkbox" /> {answer}</label>)}</div>
+                                ) : <input readOnly placeholder={question.answerType} />}
+                                {question.followUps.length > 0 && <div className="review-follow-up-children">{renderReviewFollowUps(question.followUps)}</div>}
+                            </div>
+                        ))}
+                        </section>
+                    )}
+                    <p className="review-clinical-note">{clinicalLevel === 'No' ? 'No clinical level.' : 'Clinical questions are included for Clinical Evaluation.'}</p>
+                    {saveMessage && <p className={`questionnaire-save-message ${saveMessage.includes('successfully') ? 'success' : 'error'}`}>{saveMessage}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowReview(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button">Save</button>
+                        <button type="button" className="questionnaire-create-button" disabled={isSavingQuestionnaire} onClick={handleSaveQuestionnaire}>
+                            {isSavingQuestionnaire ? 'Saving...' : 'Save'}
+                        </button>
                     </div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
@@ -174,20 +759,72 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content clinical-level-content">
                     <button type="button" className="questionnaire-inline-back" onClick={() => setShowClinicalLevel(false)}>‹ Questions</button>
-                    <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
-                        <span>1. Details</span><span>2. Questions</span><span className="active">3. Clinical level</span><span>4. Review</span>
-                    </div>
+                    {renderSteps(4)}
                     <h2>Is a clinical level needed?</h2>
                     <p className="clinical-level-description">Clinical level means a doctor checks referred patients in Clinical Evaluation.</p>
                     <div className="clinical-level-options">
-                        <button type="button" disabled>Yes</button>
-                        <button type="button" className="selected">No</button>
+                        <button type="button" className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => setClinicalLevel('Yes')}>Yes</button>
+                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => setClinicalLevel('No')}>No</button>
                     </div>
-                    <p className="clinical-level-description">Screening ends after the questions. No referral step.</p>
+                    <p className="clinical-level-description">{clinicalLevel === 'Yes' ? 'Staff will mark Referral Yes or No at the end of screening. Referral Yes patients go to Clinical Evaluation.' : 'Screening ends after the questions. No referral step.'}</p>
+                    {clinicalLevel === 'Yes' && (
+                        <button type="button" className="primary-question-card fixed-referral-question" onClick={() => setShowReferralEditor(true)}>
+                            <span className="primary-question-star">★</span>
+                            <div><strong>Referred for</strong><p>Choose the referral reason · {referralAnswerType}</p></div>
+                            <span aria-hidden="true">›</span>
+                        </button>
+                    )}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalLevel(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button" onClick={() => setShowReview(true)}>Next</button>
+                        <button
+                            type="button"
+                            className="questionnaire-create-button"
+                            onClick={() => {
+                                if (clinicalLevel === 'Yes') {
+                                    setShowClinicalLevel(false);
+                                    setShowClinicalQuestions(true);
+                                } else {
+                                    setShowReview(true);
+                                }
+                            }}
+                        >
+                            Next
+                        </button>
                     </div>
+                </main>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+            </div>
+        );
+    }
+
+    if (showClinicalQuestions && !showQuestionEditor) {
+        return (
+            <div className="questionnaire-home-page">
+                <Header1 />
+                <main className="questionnaire-home-content questionnaire-create-content questions-list-content">
+                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowClinicalQuestions(false)}>‹ Clinical level</button>
+                    {renderSteps(5)}
+                    <h2>{questionnaireTitle}: clinical questions</h2>
+                    <p className="questionnaire-subtitle">What the doctor fills in Clinical Evaluation.</p>
+                    <div className="primary-question-card">
+                        <span className="primary-question-star">★</span>
+                        <div>
+                            <strong>{questionnaireTitle} Clinical Evaluation</strong>
+                            <p>First question, asked to every referred patient · Yes / No</p>
+                        </div>
+                        <span aria-hidden="true">›</span>
+                    </div>
+                    <h3 className="then-ask-label">Then ask</h3>
+                    {clinicalQuestions.map((question, index) => (
+                        <button type="button" className="added-question-card" key={question.id} onClick={() => {
+                            setQuestionEditorScope('clinical'); setEditingQuestionId(question.id); setQuestionText(question.text); setAnswerType(question.answerType); setAnswerOptions(question.answers.length ? question.answers : ['']); setDraftFollowUps(question.followUps); setMustBeAnswered(question.required); setShowQuestionEditor(true);
+                        }}>
+                            <span>{index + 1}</span><div><strong>{question.text}</strong><p>{question.answerType}</p></div><span aria-hidden="true">›</span>
+                        </button>
+                    ))}
+                    {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
+                    <button type="button" className="add-question-button" onClick={() => { setClinicalQuestionsError(''); setQuestionEditorScope('clinical'); setEditingQuestionId(null); setQuestionText(''); setAnswerType('Yes / No'); setAnswerOptions(['']); setDraftFollowUps([]); setMustBeAnswered(true); setShowQuestionEditor(true); }}>+ Add question</button>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalQuestions(false)}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
@@ -197,9 +834,19 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     if (showQuestionEditor) {
         const answerTypes = ['Yes / No', 'Choose one', 'Choose many', 'Number', 'Text', 'Date'];
         const needsAnswerOptions = answerType === 'Choose one' || answerType === 'Choose many';
+        const followUpValues = answerType === 'Yes / No' ? ['Yes', 'No'] : answerOptions;
+        const supportsFollowUps = ['Yes / No', 'Choose one', 'Choose many'].includes(answerType);
+        const activeQuestions = questionEditorScope === 'clinical' ? clinicalQuestions : addedQuestions;
+        const updateActiveQuestions = (update: (questions: AddedQuestion[]) => AddedQuestion[]) => {
+            if (questionEditorScope === 'clinical') {
+                setClinicalQuestions(update);
+            } else {
+                setAddedQuestions(update);
+            }
+        };
         const editorQuestionNumber = editingQuestionId === null
-            ? addedQuestions.length + 1
-            : addedQuestions.findIndex((question) => question.id === editingQuestionId) + 1;
+            ? activeQuestions.length + 1
+            : activeQuestions.findIndex((question) => question.id === editingQuestionId) + 1;
         const closeEditor = () => {
             setShowQuestionEditor(false);
             setEditingQuestionId(null);
@@ -228,9 +875,10 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                     key={type}
                                     className={answerType === type ? 'selected' : ''}
                                     onClick={() => {
+                                        const wasChoiceAnswer = answerType === 'Choose one' || answerType === 'Choose many';
                                         setAnswerType(type);
-                                        if ((type === 'Choose one' || type === 'Choose many') && answerOptions.length === 0) {
-                                            setAnswerOptions(['']);
+                                        if ((type === 'Choose one' || type === 'Choose many') && (!wasChoiceAnswer || answerOptions.length === 0)) {
+                                            setAnswerOptions(['', '']);
                                         }
                                     }}
                                 >
@@ -239,28 +887,28 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             ))}
                         </div>
                     </div>
-                    {needsAnswerOptions && (
+                    {(needsAnswerOptions || answerType === 'Yes / No') && (
                         <div className="screening-field question-options-field">
-                            <label>Answers</label>
+                            <label>Answers, and what to ask next</label>
                             <div className="question-option-list">
-                                {answerOptions.map((option, index) => (
-                                    <div className="question-option-row" key={index}>
-                                        <input
-                                            aria-label={`Answer option ${index + 1}`}
-                                            value={option}
-                                            onChange={(event) => setAnswerOptions((options) => options.map((value, optionIndex) => optionIndex === index ? event.target.value : value))}
-                                        />
-                                        <button
-                                            type="button"
-                                            aria-label={`Remove answer option ${index + 1}`}
-                                            onClick={() => setAnswerOptions((options) => options.filter((_, optionIndex) => optionIndex !== index))}
-                                        >
-                                            ×
-                                        </button>
-                                    </div>
+                                {followUpValues.map((option, index) => (
+                                    <React.Fragment key={`${option}-${index}`}>
+                                        <div className="question-option-row">
+                                            {answerType === 'Yes / No' ? <strong>{option}</strong> : <input aria-label={`Answer option ${index + 1}`} value={option} onChange={(event) => setAnswerOptions((options) => options.map((value, optionIndex) => optionIndex === index ? event.target.value : value))} />}
+                                            {supportsFollowUps && <button type="button" className="follow-up-link" onClick={() => { setEditingFollowUpId(null); setFollowUpTrigger(option); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(''); setFollowUpAnswerType('Yes / No'); setFollowUpAnswers(['']); setFollowUpRequired(true); setShowFollowUpEditor(true); }}>+ Follow-up</button>}
+                                            {answerType !== 'Yes / No' && <button type="button" aria-label={`Remove answer option ${index + 1}`} onClick={() => setAnswerOptions((options) => options.filter((_, optionIndex) => optionIndex !== index))}>×</button>}
+                                        </div>
+                                        {draftFollowUps.filter((followUp) => followUp.triggerValue === option).map((followUp) => (
+                                            <div className="saved-follow-up" key={followUp.id}>
+                                                <span className="saved-follow-up-arrow">→</span>
+                                                <div className="saved-follow-up-copy"><strong>{followUp.text}</strong><small>{followUp.answerType} · {followUp.required ? 'required' : 'optional'}</small></div>
+                                                <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(followUp.id); setFollowUpTrigger(followUp.triggerValue); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(followUp.text); setFollowUpAnswerType(followUp.answerType); setFollowUpAnswers(followUp.answers.length ? followUp.answers : ['']); setFollowUpRequired(followUp.required); setShowFollowUpEditor(true); }}>Edit</button>
+                                            </div>
+                                        ))}
+                                    </React.Fragment>
                                 ))}
                             </div>
-                            <button type="button" className="add-answer-option" onClick={() => setAnswerOptions((options) => [...options, ''])}>+ Add answer</button>
+                            {answerType !== 'Yes / No' && <button type="button" className="add-answer-option" onClick={() => setAnswerOptions((options) => [...options, ''])}>+ Add answer</button>}
                         </div>
                     )}
                     <label className="required-question-toggle">
@@ -273,7 +921,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             className="questionnaire-back-button"
                             onClick={() => {
                                 if (editingQuestionId !== null) {
-                                    setAddedQuestions((questions) => questions.filter((question) => question.id !== editingQuestionId));
+                                    updateActiveQuestions((questions) => questions.filter((question) => question.id !== editingQuestionId));
                                 }
                                 closeEditor();
                             }}
@@ -291,8 +939,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                     answerType,
                                     answers: needsAnswerOptions ? answerOptions.filter(Boolean) : [],
                                     required: mustBeAnswered,
+                                    followUps: draftFollowUps,
                                 };
-                                setAddedQuestions((questions) => editingQuestionId === null
+                                updateActiveQuestions((questions) => editingQuestionId === null
                                     ? [...questions, question]
                                     : questions.map((item) => item.id === editingQuestionId ? question : item));
                                 setQuestionText('');
@@ -316,10 +965,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content questions-list-content">
-                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowQuestionsSetup(false)}>‹ Screening</button>
-                    <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
-                        <span>1. Specialty</span><span>2. Screening</span><span className="active">3. Questions</span><span>4. Clinical level</span><span>5. Review</span>
-                    </div>
+                    <button type="button" className="questionnaire-inline-back" onClick={() => { setShowQuestionsSetup(false); if (existingScreeningId !== null) setShowExistingDetails(true); }}>‹ Screening</button>
+                    {renderSteps(3)}
                     <h2>{questionnaireTitle}: questions</h2>
                     <div className="primary-question-card">
                         <span className="primary-question-star">★</span>
@@ -333,10 +980,12 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             className="added-question-card"
                             key={question.id}
                             onClick={() => {
+                                setQuestionEditorScope('screening');
                                 setEditingQuestionId(question.id);
                                 setQuestionText(question.text);
                                 setAnswerType(question.answerType);
                                 setAnswerOptions(question.answers.length ? question.answers : ['']);
+                                setDraftFollowUps(question.followUps);
                                 setMustBeAnswered(question.required);
                                 setShowQuestionEditor(true);
                             }}
@@ -350,10 +999,12 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         type="button"
                         className="add-question-button"
                         onClick={() => {
+                            setQuestionEditorScope('screening');
                             setEditingQuestionId(null);
                             setQuestionText('');
                             setAnswerType('Yes / No');
                             setAnswerOptions(['']);
+                            setDraftFollowUps([]);
                             setMustBeAnswered(true);
                             setShowQuestionEditor(true);
                         }}
@@ -361,7 +1012,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         + Add question
                     </button>
                     <div className="questionnaire-create-actions">
-                        <button type="button" className="questionnaire-back-button" onClick={() => setShowQuestionsSetup(false)}>Back</button>
+                        <button type="button" className="questionnaire-back-button" onClick={() => { setShowQuestionsSetup(false); if (existingScreeningId !== null) setShowExistingDetails(true); }}>Back</button>
                         <button type="button" className="questionnaire-create-button" onClick={() => setShowClinicalLevel(true)}>Next</button>
                     </div>
                 </main>
@@ -378,13 +1029,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <button type="button" className="questionnaire-inline-back" onClick={() => setShowScreeningSetup(false)}>
                         ‹ Specialty
                     </button>
-                    <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
-                        <span>1. Specialty</span>
-                        <span className="active">2. Screening</span>
-                        <span>3. Questions</span>
-                        <span>4. Clinical level</span>
-                        <span>5. Review</span>
-                    </div>
+                    {renderSteps(2)}
 
                     <h2>{selectedSpecialty.name}: new screening</h2>
                     {/* specialtyId is preserved for the questionnaire-create POST request. */}
@@ -461,13 +1106,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     >
                         ‹ Set up Questionnaire
                     </button>
-                    <div className="questionnaire-steps" aria-label="Questionnaire creation steps">
-                        <span className="active">1. Specialty</span>
-                        <span>2. Screening</span>
-                        <span>3. Questions</span>
-                        <span>4. Clinical level</span>
-                        <span>5. Review</span>
-                    </div>
+                    {renderSteps(1)}
                     <h2>Which specialty?</h2>
                     <div className="specialty-choice-list">
                         {specialties.map((specialty) => (
@@ -525,7 +1164,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             <button type="button">Retire specialty</button>
                         </div>
                         {diseaseType.subDiseaseTypes.map((subDiseaseType) => (
-                            <button type="button" className="questionnaire-list-item" key={subDiseaseType.id}>
+                            <button type="button" className="questionnaire-list-item" key={subDiseaseType.id} disabled={isLoadingExisting} onClick={() => openExistingQuestionnaire(subDiseaseType, diseaseType.diseaseType)}>
                                 <span>{questionnaireName(subDiseaseType.description)}</span>
                                 <span aria-hidden="true">›</span>
                             </button>
@@ -536,13 +1175,13 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 {!isLoadingQuestionnaires && !questionnaireError && diseaseTypes.length === 0 && (
                     <p className="questionnaire-status">No questionnaires are available for this hospital.</p>
                 )}
+                {isLoadingExisting && <p className="questionnaire-status">Loading questionnaire...</p>}
 
                 <button
                     type="button"
                     className="questionnaire-create-button"
                     onClick={() => {
-                        setSelectedSpecialty(null);
-                        setSpecialtyId(null);
+                        resetQuestionnaireData();
                         setShowCreateQuestionnaire(true);
                     }}
                 >

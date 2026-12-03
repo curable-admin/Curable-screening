@@ -1,8 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@600;700&display=swap');
+
 /* Questionnaire-only styles: they do not change the shared Home page or header. */
 .questionnaire-home-page {
   min-height: 100vh;
   background: #fff;
-  color: #003366;
+  color: #14213d;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
 }
 
 /* Header1 is normally inside a padded page container. This view is full-width,
@@ -26,6 +29,8 @@
 .questionnaire-home-page .header .title {
   margin-top: 0 !important;
   line-height: 1.2;
+  font-family: 'Sora', 'Segoe UI', sans-serif;
+  font-weight: 700;
 }
 
 .questionnaire-home-content {
@@ -37,7 +42,8 @@
 
 .questionnaire-home-content h2 {
   margin: 0 0 0.4rem;
-  color: #003366;
+  color: #0b3b6f;
+  font-family: 'Sora', 'Segoe UI', sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
 }
@@ -46,7 +52,7 @@
 .questionnaire-status,
 .questionnaire-error {
   margin: 0 0 1.7rem;
-  color: #59657d;
+  color: #55607a;
   font-size: 1rem;
 }
 
@@ -66,7 +72,7 @@
 
 .questionnaire-specialty-heading h3 {
   margin: 0;
-  color: #59657d;
+  color: #55607a;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -75,7 +81,7 @@
   border: 0;
   padding: 0;
   background: transparent;
-  color: #c62828;
+  color: #b42318;
   font-size: 0.95rem;
   font-weight: 600;
   text-decoration: underline;
@@ -88,17 +94,17 @@
   justify-content: space-between;
   margin-bottom: 0.7rem;
   padding: 1rem 1.1rem;
-  border: 1px solid #dbe0e8;
+  border: 1px solid #e2e5ee;
   border-radius: 10px;
   background: #fff;
-  color: #003366;
+  color: #14213d;
   font-size: 1rem;
   font-weight: 700;
   text-align: left;
 }
 
 .questionnaire-list-item span:last-child {
-  color: #d774ad;
+  color: #c2449a;
   font-size: 1.7rem;
   font-weight: 400;
   line-height: 1;
@@ -111,12 +117,13 @@
   padding: 0.9rem 1rem;
   font-size: 1rem;
   font-weight: 700;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
 }
 
 .questionnaire-create-button {
   margin-top: 0.7rem;
   border: 0;
-  background: #d774ad;
+  background: #d873ae;
   color: #fff;
 }
 
@@ -136,9 +143,10 @@
   padding: 0;
   margin: 0 0 1.25rem;
   background: transparent;
-  color: #003366;
+  color: #0b3b6f;
   font-size: 0.95rem;
   font-weight: 600;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
 }
 
 .questionnaire-steps {
@@ -151,15 +159,20 @@
 .questionnaire-steps span {
   padding: 0.3rem 0.55rem;
   border-radius: 999px;
-  background: #f0f2f5;
+  background: #eff0f3;
   color: #5a6680;
   font-size: 0.78rem;
   font-weight: 600;
 }
 
 .questionnaire-steps .active {
-  background: #003366;
+  background: #0b3b6f;
   color: #fff;
+}
+
+.questionnaire-steps .completed {
+  background: #e3f4ec;
+  color: #08724d;
 }
 
 .specialty-choice-list {
@@ -174,15 +187,16 @@
   border: 0;
   border-radius: 9px;
   padding: 0.85rem 1rem;
-  background: #eef0f4;
-  color: #003366;
-  font-size: 1rem;
+  background: #f0f1f4;
+  color: #14213d;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
+  font-size: 0.98rem;
   font-weight: 600;
   text-align: left;
 }
 
 .specialty-choice.selected {
-  background: #d774ad;
+  background: #d873ae;
   color: #fff;
 }
 
@@ -211,7 +225,7 @@
 .screening-field label {
   display: block;
   margin-bottom: 0.45rem;
-  color: #59657d;
+  color: #55607a;
   font-size: 0.92rem;
 }
 
@@ -228,11 +242,12 @@
 .screening-field input {
   width: 100%;
   min-height: 46px;
-  border: 1px solid #dbe0e8;
+  border: 1px solid #e2e5ee;
   border-radius: 8px;
   padding: 0.75rem 0.85rem;
-  background: #f4f5f7;
-  color: #003366;
+  background: #f6f7f9;
+  color: #14213d;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
   font-size: 0.95rem;
 }
 
@@ -247,14 +262,15 @@
   border: 0;
   border-radius: 8px;
   padding: 0.55rem 0.4rem;
-  background: #eef0f4;
-  color: #003366;
+  background: #f0f1f4;
+  color: #14213d;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .screening-for-options button.selected {
-  background: #d774ad;
+  background: #d873ae;
   color: #fff;
 }
 
@@ -286,6 +302,23 @@
   text-align: left;
 }
 
+.fixed-question-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 0.7rem;
+  border: 1px solid #dbe0e8;
+  border-radius: 11px;
+  padding: 1rem;
+  background: #f8f9fb;
+  color: #003366;
+}
+
+.fixed-question-card strong { font-size: 1rem; }
+.fixed-question-card p { margin: 0.25rem 0 0; color: #59657d; font-size: 0.9rem; }
+
 .primary-question-card strong,
 .added-question-card strong { font-size: 1rem; }
 .primary-question-card p,
@@ -294,6 +327,7 @@
 .primary-question-card > span:last-child,
 .added-question-card > span:last-child { color: #d774ad; font-size: 1.6rem; }
 .added-question-card { margin-top: 0.65rem; }
+.fixed-referral-question { text-align: left; }
 .added-question-card > span:first-child { font-weight: 700; }
 
 .then-ask-label {
@@ -325,7 +359,7 @@
   border-radius: 999px;
   padding: 0.6rem 0.85rem;
   background: #eef0f4;
-  color: #003366;
+  color: #14213d;
   font-size: 0.95rem;
   font-weight: 600;
 }
@@ -373,12 +407,20 @@
 .clinical-level-options button:disabled { opacity: 1; }
 .clinical-level-options button.selected { background: #d774ad; color: #fff; }
 
+.clinical-questions-error {
+  margin: 0.8rem 0 0;
+  color: #c62828;
+  font-size: 0.95rem;
+}
+
 .review-card {
   border: 1px solid #dbe0e8;
   border-radius: 11px;
   padding: 1rem;
   color: #003366;
 }
+
+.clinical-review-card { margin-top: 0.85rem; }
 
 .review-card h3 { margin: 0; font-size: 1.05rem; }
 .review-card h3 span { display: inline-block; margin-left: 0.3rem; border-radius: 5px; padding: 0.2rem 0.5rem; background: #f5e5ef; color: #a31f78; font-size: 0.8rem; }
@@ -387,8 +429,8 @@
 .review-question { margin-top: 1rem; }
 .review-question > label { display: block; margin-bottom: 0.45rem; color: #59657d; }
 .review-question b { color: #c62828; }
-.review-question select,
-.review-question input {
+.review-question > select,
+.review-question > input {
   width: 100%;
   min-height: 47px;
   border: 0;
@@ -399,9 +441,54 @@
   font-size: 1rem;
 }
 .review-question small { display: block; margin-top: 0.35rem; color: #59657d; }
-.review-checkboxes { display: grid; gap: 0.4rem; border-radius: 8px; padding: 0.75rem; background: #f4f5f7; }
-.review-checkboxes label { color: #59657d; }
+.review-checkboxes { display: grid; gap: 0.55rem; border-radius: 8px; padding: 0.75rem; background: #f4f5f7; }
+.review-checkboxes label { display: flex; align-items: center; gap: 0.55rem; color: #59657d; }
+.review-checkboxes input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #d774ad; }
 .review-clinical-note { margin: 1rem 0; color: #59657d; }
+
+.review-follow-up-children {
+  margin-top: 0.7rem;
+}
+
+.review-follow-up {
+  margin-top: 0.65rem;
+  border-left: 3px solid #f2c6df;
+  padding-left: 0.8rem;
+}
+
+.review-follow-up p {
+  margin: 0 0 0.35rem;
+  color: #a31f78;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.review-follow-up label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #14213d;
+}
+
+.review-follow-up select,
+.review-follow-up input {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem;
+  background: #f4f5f7;
+  color: #55607a;
+  font: inherit;
+}
+
+.questionnaire-save-message {
+  margin: 0.75rem 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.questionnaire-save-message.success { color: #1b6e49; }
+.questionnaire-save-message.error { color: #c62828; }
 
 .question-option-list {
   overflow: hidden;
@@ -442,6 +529,153 @@
   font-size: 0.95rem;
   font-weight: 700;
   text-decoration: underline;
+}
+
+.follow-up-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #c2449a;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.question-option-row .follow-up-link,
+.nested-follow-up-links .follow-up-link {
+  color: #c2449a !important;
+  font-family: 'Figtree', 'Segoe UI', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2;
+}
+
+.question-option-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.saved-follow-up {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.55rem 0 0;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  background: #fcecf5;
+  color: #14213d;
+}
+
+.saved-follow-up-arrow { color: #c2449a; font-size: 1.2rem; font-weight: 700; }
+.saved-follow-up-copy { display: grid; gap: 0.15rem; }
+.saved-follow-up-copy strong { color: #14213d; font-family: 'Figtree', 'Segoe UI', sans-serif; font-size: 0.95rem; }
+.saved-follow-up-copy small { color: #55607a; font-size: 0.82rem; }
+.saved-follow-up-edit { border: 0; padding: 0; background: transparent; color: #55607a; font: inherit; font-size: 0.85rem; }
+.nested-follow-up-links { grid-column: 1 / -1; display: grid; gap: 0.45rem; margin-top: 0.1rem; }
+
+.saved-follow-up-child {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.15rem;
+  border-left: 2px solid #d873ae;
+  border-radius: 6px;
+  padding: 0.55rem 0.65rem;
+  background: #fff8fc;
+}
+
+.follow-up-editor textarea {
+  width: 100%;
+  min-height: 96px;
+  resize: vertical;
+  border: 1px solid #e2e5ee;
+  border-radius: 8px;
+  padding: 0.75rem 0.85rem;
+  background: #f6f7f9;
+  color: #14213d;
+  font: inherit;
+}
+
+.follow-up-trigger {
+  border-radius: 8px;
+  padding: 0.7rem 0.85rem;
+  background: #fcecf5;
+  color: #14213d;
+}
+
+.remove-follow-up-button {
+  display: block;
+  margin: 0.9rem auto 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #b42318;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.existing-details-card {
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  background: #f6f7f9;
+}
+
+.existing-details-card p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #e2e5ee;
+  color: #55607a;
+}
+
+.existing-details-card p:last-child { border-bottom: 0; }
+.existing-details-card strong { color: #14213d; text-align: right; }
+.retire-screening-button { display: block; margin: 1.5rem auto 0; border: 0; background: transparent; color: #b42318; font: inherit; text-decoration: underline; }
+
+.questionnaire-save-success { max-width: 520px; margin: 0 auto; padding-top: 1.4rem; }
+.questionnaire-success-card { margin-bottom: 0.9rem; border-radius: 12px; padding: 1.15rem; background: #e3f4ec; }
+.questionnaire-success-card h2 { margin: 0 0 0.25rem; color: #075b40; font-family: 'Sora', 'Segoe UI', sans-serif; font-size: 1.05rem; }
+.questionnaire-success-card p { margin: 0; color: #075b40; }
+
+/* Typography hierarchy: navy Sora headings, dark body copy, blue text links. */
+.questionnaire-home-page h2,
+.questionnaire-home-page h3,
+.questionnaire-home-page .header .title {
+  color: #0b3b6f;
+  font-family: 'Sora', 'Segoe UI', sans-serif;
+}
+
+.questionnaire-home-page p,
+.questionnaire-home-page label,
+.questionnaire-list-item,
+.primary-question-card,
+.added-question-card,
+.fixed-question-card,
+.specialty-choice {
+  color: #14213d;
+}
+
+.primary-question-card p,
+.added-question-card p,
+.fixed-question-card p,
+.questionnaire-subtitle,
+.questionnaire-status,
+.clinical-level-description,
+.review-card > p,
+.review-question > label,
+.review-question small {
+  color: #14213d;
+}
+
+.add-answer-option {
+  color: #0b3b6f;
 }
 
 @media (max-width: 600px) {
