@@ -33,7 +33,7 @@ const HomePage: React.FC = () => {
                             className="secondary-button questionnaire-button"
                             onClick={() => navigate('/QuestionnaireSetup')}
                         >
-                            Set up Questionnaire <span className="new-badge">New</span>
+                           Set up Questionnaire   
                         </button>
                     )}
                 </div>

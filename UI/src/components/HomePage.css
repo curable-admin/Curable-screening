@@ -93,13 +93,7 @@ p {
     align-items: center;
     gap: 1rem;
 }
-/* ----------- */
-.button-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
+
 .input-with-icon {
     position: relative;
     width: 100%;
@@ -145,21 +139,46 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 /* ------------------ */
-.primary-button, .secondary-button {
-    padding: 0.75rem 2rem;
+.button-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center;
+    justify-content: center;
+    row-gap: 12px !important;
+    gap: 12px !important;
+}
+
+.button-container > button {
+    margin: 0 !important;
+    width: 100%;
+    max-width: 350px;
+    box-sizing: border-box;
+}
+.primary-button,
+.secondary-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 350px;
+    min-height: 50px;
+    padding: 12px 20px;
     border-radius: 8px;
     font-size: 1rem;
-    cursor: pointer;
-    width: 100%;
-    max-width: 300px;
     font-weight: 600;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .questionnaire-button {
-    margin-top: 1rem;
+      margin-top: 0 !important;
 }
-
+@media only screen and (max-width: 600px) {
+    .container1 .primary-button,
+    .container1 .secondary-button {
+        padding-inline: 1.5rem;
+    }
+  }
 .new-badge {
     display: inline-block;
     margin-left: 0.4rem;
