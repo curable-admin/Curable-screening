@@ -8,10 +8,13 @@ import config from '../config';
 interface SubDiseaseType {
     id: number;
     description: string;
+    isRecordDeleted?: boolean;
 }
 
 interface DiseaseType {
+    id?: number;
     diseaseType: string;
+    isRecordDeleted?: boolean;
     subDiseaseTypes: SubDiseaseType[];
 }
 
@@ -69,6 +72,10 @@ interface ExistingQuestionnaireTest {
     testMetrics?: { params?: ExistingTestMetric[] };
 }
 
+type RetirementTarget =
+    | { type: 'specialty'; id: number; name: string; screeningCount?: number }
+    | { type: 'screening'; id: number; name: string };
+
 const questionnaireName = (description: string) => description.replace(/\s+screening$/i, '');
 
 interface QuestionnaireSetupProps {
@@ -120,7 +127,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [questionnaireError, setQuestionnaireError] = useState('');
     const [isSavingQuestionnaire, setIsSavingQuestionnaire] = useState(false);
     const [saveMessage, setSaveMessage] = useState('');
+    const [screeningQuestionsError, setScreeningQuestionsError] = useState('');
     const [clinicalQuestionsError, setClinicalQuestionsError] = useState('');
+    const [referralError, setReferralError] = useState('');
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
     const [questionnaireReloadKey, setQuestionnaireReloadKey] = useState(0);
     const [showExistingDetails, setShowExistingDetails] = useState(false);
@@ -129,6 +138,10 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [existingClinicalId, setExistingClinicalId] = useState<number | null>(null);
     const [existingScreeningDiseaseTestId, setExistingScreeningDiseaseTestId] = useState<number | null>(null);
     const [existingClinicalDiseaseTestId, setExistingClinicalDiseaseTestId] = useState<number | null>(null);
+    const [existingSubDiseaseTypeId, setExistingSubDiseaseTypeId] = useState<number | null>(null);
+    const [retireDialog, setRetireDialog] = useState<RetirementTarget | null>(null);
+    const [isUpdatingRetirement, setIsUpdatingRetirement] = useState(false);
+    const [retirementError, setRetirementError] = useState('');
 
     useEffect(() => {
         const fetchDiseaseTypes = async () => {
@@ -144,7 +157,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setQuestionnaireError('');
             try {
                 const response = await axios.get<DiseaseType[]>(
-                    `${config.appURL}/curable/diseasetypes/hospital/${hospitalId}`,
+                    `${config.appURL}/curable/diseasetypesQuestionnaire/hospital/${hospitalId}`,
                     { headers: token ? { Authorization: `Bearer ${token}` } : undefined }
                 );
                 setDiseaseTypes(response.data);
@@ -273,6 +286,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setExistingClinicalId(clinical?.id ?? null);
             setExistingScreeningDiseaseTestId(screening.diseaseTestId ?? null);
             setExistingClinicalDiseaseTestId(clinical?.diseaseTestId ?? null);
+            setExistingSubDiseaseTypeId(subDiseaseType.id);
             setShowExistingDetails(true);
         } catch (error) {
             console.error('Unable to load questionnaire:', error);
@@ -439,12 +453,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setFollowUpAnswers(['']);
         setFollowUpRequired(true);
         setEditingFollowUpId(null);
+        setScreeningQuestionsError('');
         setClinicalQuestionsError('');
+        setReferralError('');
         setSaveMessage('');
         setExistingScreeningId(null);
         setExistingClinicalId(null);
         setExistingScreeningDiseaseTestId(null);
         setExistingClinicalDiseaseTestId(null);
+        setExistingSubDiseaseTypeId(null);
+        setRetirementError('');
     };
 
     // Returning to the list ends the active draft. An existing questionnaire
@@ -463,6 +481,56 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setShowFollowUpEditor(false);
         setShowSaveSuccess(false);
         setShowExistingDetails(false);
+    };
+
+    const renderRetireDialog = () => {
+        if (!retireDialog) return null;
+
+        const isSpecialty = retireDialog.type === 'specialty';
+        const title = isSpecialty
+            ? `Retire ${retireDialog.name}?`
+            : `Retire ${retireDialog.name} screening?`;
+        const description = isSpecialty
+            ? `All ${retireDialog.screeningCount} screening${retireDialog.screeningCount === 1 ? '' : 's'} in this specialty will be greyed out and no longer offered at your clinics. Past screenings and reports are kept. You can restore it later.`
+            : 'This screening will be greyed out and no longer offered at your clinics. Past screenings and reports are kept. You can restore it later.';
+
+        return (
+            <div className="retire-dialog-backdrop" role="presentation">
+                <section className="retire-dialog" role="dialog" aria-modal="true" aria-labelledby="retire-dialog-title">
+                    <h2 id="retire-dialog-title">{title}</h2>
+                    <p>{description}</p>
+                    {retirementError && <p className="retirement-dialog-error">{retirementError}</p>}
+                    <button type="button" className="questionnaire-create-button" disabled={isUpdatingRetirement} onClick={() => handleRetireOrRestore(retireDialog, true)}>{isUpdatingRetirement ? 'Updating...' : 'Retire'}</button>
+                    <button type="button" className="questionnaire-back-button" disabled={isUpdatingRetirement} onClick={() => { setRetirementError(''); setRetireDialog(null); }}>Cancel</button>
+                </section>
+            </div>
+        );
+    };
+
+    const handleRetireOrRestore = async (target: RetirementTarget, isRetire: boolean) => {
+        const token = localStorage.getItem('token');
+        setIsUpdatingRetirement(true);
+        setRetirementError('');
+        try {
+            const response = await axios.post(`${config.appURL}/curable/RetireOrRestore`, null, {
+                params: {
+                    [target.type === 'specialty' ? 'diseaseMasterId' : 'diseaseTestMasterId']: target.id,
+                    isRetire,
+                },
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            });
+            if (response.data !== true) {
+                setRetirementError(`Unable to ${isRetire ? 'retire' : 'restore'} this ${target.type === 'specialty' ? 'specialty' : 'screening'}. Please try again.`);
+                return;
+            }
+            setRetireDialog(null);
+            setQuestionnaireReloadKey((key) => key + 1);
+        } catch (error) {
+            console.error(`Unable to ${isRetire ? 'retire' : 'restore'} questionnaire item:`, error);
+            setRetirementError(`Unable to ${isRetire ? 'retire' : 'restore'} this ${target.type === 'specialty' ? 'specialty' : 'screening'}. Please try again.`);
+        } finally {
+            setIsUpdatingRetirement(false);
+        }
     };
 
     const renderSteps = (activeStep: number) => {
@@ -661,7 +729,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     </div>
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowReferralEditor(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button" disabled={!referralAnswers.some(Boolean)} onClick={() => setShowReferralEditor(false)}>Done</button>
+                        <button type="button" className="questionnaire-create-button" disabled={!referralAnswers.some(Boolean)} onClick={() => { setReferralError(''); setShowReferralEditor(false); }}>Done</button>
                     </div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
@@ -695,10 +763,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <p><span>Who is this screening for?</span><strong>{screeningFor}</strong></p>
                         <p><span>Age</span><strong>{ageFrom || ageTo ? `${ageFrom || 'All'} - ${ageTo || 'ages'}` : 'All ages'}</strong></p>
                     </section>
-                    <button type="button" className="retire-screening-button">Retire this screening</button>
+                    <button type="button" className="retire-screening-button" onClick={() => {
+                        if (existingSubDiseaseTypeId !== null) {
+                            setRetirementError('');
+                            setRetireDialog({ type: 'screening', id: existingSubDiseaseTypeId, name: questionnaireTitle });
+                        }
+                    }}>Retire this screening</button>
                     <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToQuestionnaireList}>Cancel</button><button type="button" className="questionnaire-create-button" onClick={() => { setShowExistingDetails(false); setShowScreeningSetup(true); }}>Next</button></div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                {renderRetireDialog()}
             </div>
         );
     }
@@ -795,7 +869,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <p className="clinical-level-description">Clinical level means a doctor checks referred patients in Clinical Evaluation.</p>
                     <div className="clinical-level-options">
                         <button type="button" className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => setClinicalLevel('Yes')}>Yes</button>
-                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => setClinicalLevel('No')}>No</button>
+                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => { setReferralError(''); setClinicalLevel('No'); }}>No</button>
                     </div>
                     <p className="clinical-level-description">{clinicalLevel === 'Yes' ? 'Staff will mark Referral Yes or No at the end of screening. Referral Yes patients go to Clinical Evaluation.' : 'Screening ends after the questions. No referral step.'}</p>
                     {clinicalLevel === 'Yes' && (
@@ -805,6 +879,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             <span aria-hidden="true">›</span>
                         </button>
                     )}
+                    {referralError && <p className="clinical-questions-error">{referralError}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalLevel(false)}>Back</button>
                         <button
@@ -812,6 +887,11 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             className="questionnaire-create-button"
                             onClick={() => {
                                 if (clinicalLevel === 'Yes') {
+                                    if (!referralAnswers.some((answer) => answer.trim())) {
+                                        setReferralError('Please add at least one answer for Referred for before proceeding.');
+                                        return;
+                                    }
+                                    setReferralError('');
                                     setShowClinicalLevel(false);
                                     setShowClinicalQuestions(true);
                                 } else {
@@ -853,8 +933,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             <span>{index + 1}</span><div><strong>{question.text}</strong><p>{question.answerType}</p></div><span aria-hidden="true">›</span>
                         </button>
                     ))}
-                    {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
                     <button type="button" className="add-question-button" onClick={() => { setClinicalQuestionsError(''); setQuestionEditorScope('clinical'); setEditingQuestionId(null); setQuestionText(''); setAnswerType('Yes / No'); setAnswerOptions(['']); setDraftFollowUps([]); setMustBeAnswered(true); setShowQuestionEditor(true); }}>+ Add question</button>
+                    {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
                     <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalQuestions(false)}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
@@ -975,6 +1055,11 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                 updateActiveQuestions((questions) => editingQuestionId === null
                                     ? [...questions, question]
                                     : questions.map((item) => item.id === editingQuestionId ? question : item));
+                                if (questionEditorScope === 'clinical') {
+                                    setClinicalQuestionsError('');
+                                } else {
+                                    setScreeningQuestionsError('');
+                                }
                                 setQuestionText('');
                                 setAnswerType('Yes / No');
                                 setMustBeAnswered(true);
@@ -1030,6 +1115,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         type="button"
                         className="add-question-button"
                         onClick={() => {
+                            setScreeningQuestionsError('');
                             setQuestionEditorScope('screening');
                             setEditingQuestionId(null);
                             setQuestionText('');
@@ -1042,9 +1128,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     >
                         + Add question
                     </button>
+                    {screeningQuestionsError && <p className="clinical-questions-error">{screeningQuestionsError}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => { setShowQuestionsSetup(false); if (existingScreeningId !== null) setShowExistingDetails(true); }}>Back</button>
-                        <button type="button" className="questionnaire-create-button" onClick={() => setShowClinicalLevel(true)}>Next</button>
+                        <button type="button" className="questionnaire-create-button" onClick={() => {
+                            if (addedQuestions.length === 0) {
+                                setScreeningQuestionsError('Please add at least one screening question before proceeding.');
+                                return;
+                            }
+                            setShowClinicalLevel(true);
+                        }}>Next</button>
                     </div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
@@ -1095,11 +1188,14 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <div className="screening-field">
                         <label>Age <small>(optional)</small></label>
                         <div className="screening-age-range">
-                            <input aria-label="Age from" inputMode="numeric" value={ageFrom} onChange={(event) => setAgeFrom(event.target.value)} placeholder="From" />
+                            <input aria-label="Age from" inputMode="numeric" value={ageFrom} onChange={(event) => setAgeFrom(event.target.value.replace(/[^0-9]/g, ''))} placeholder="From" />
                             <span>to</span>
-                            <input aria-label="Age to" inputMode="numeric" value={ageTo} onChange={(event) => setAgeTo(event.target.value)} placeholder="To" />
+                            <input aria-label="Age to" inputMode="numeric" value={ageTo} onChange={(event) => setAgeTo(event.target.value.replace(/[^0-9]/g, ''))} placeholder="To" />
                         </div>
                         <small>Leave empty for all ages.</small>
+                        {ageFrom && ageTo && parseInt(ageFrom, 10) >= parseInt(ageTo, 10) && (
+                            <small style={{ color: 'red' }}>To age must be greater than From age.</small>
+                        )}
                     </div>
 
                     <div className="questionnaire-create-actions">
@@ -1107,7 +1203,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <button
                             type="button"
                             className="questionnaire-create-button"
-                            disabled={!screeningName.trim() || !screeningFor}
+                            disabled={Boolean(!screeningName.trim() || !screeningFor || (ageFrom !== '' && ageTo !== '' && parseInt(ageFrom, 10) >= parseInt(ageTo, 10)))}
                             onClick={() => setShowQuestionsSetup(true)}
                         >
                             Next
@@ -1189,17 +1285,42 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 {questionnaireError && <p className="questionnaire-error">{questionnaireError}</p>}
 
                 {!isLoadingQuestionnaires && !questionnaireError && diseaseTypes.map((diseaseType) => (
-                    <section className="questionnaire-specialty" key={diseaseType.diseaseType}>
+                    <section className={`questionnaire-specialty ${diseaseType.isRecordDeleted ? 'retired-specialty' : ''}`} key={diseaseType.diseaseType}>
                         <div className="questionnaire-specialty-heading">
-                            <h3>{diseaseType.diseaseType}</h3>
-                            <button type="button">Retire specialty</button>
+                            <h3>{diseaseType.diseaseType}{diseaseType.isRecordDeleted && <span className="retired-badge">Retired</span>}</h3>
+                            {diseaseType.isRecordDeleted ? (
+                                <button type="button" className="restore-action" onClick={() => handleRetireOrRestore({ type: 'specialty', id: diseaseType.id ?? 0, name: diseaseType.diseaseType }, false)} disabled={isUpdatingRetirement || diseaseType.id === undefined}>Restore</button>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setRetirementError('');
+                                        setRetireDialog({
+                                            type: 'specialty',
+                                            id: diseaseType.id ?? 0,
+                                            name: diseaseType.diseaseType,
+                                            screeningCount: diseaseType.subDiseaseTypes.length,
+                                        });
+                                    }}
+                                >
+                                    Retire specialty
+                                </button>
+                            )}
                         </div>
-                        {diseaseType.subDiseaseTypes.map((subDiseaseType) => (
-                            <button type="button" className="questionnaire-list-item" key={subDiseaseType.id} disabled={isLoadingExisting} onClick={() => openExistingQuestionnaire(subDiseaseType, diseaseType.diseaseType)}>
-                                <span>{questionnaireName(subDiseaseType.description)}</span>
-                                <span aria-hidden="true">›</span>
-                            </button>
-                        ))}
+                        {diseaseType.subDiseaseTypes.map((subDiseaseType) => {
+                            const isRetired = Boolean(diseaseType.isRecordDeleted || subDiseaseType.isRecordDeleted);
+                            return isRetired ? (
+                                <div className="questionnaire-list-item retired-questionnaire" key={subDiseaseType.id}>
+                                    <span>{questionnaireName(subDiseaseType.description)} <small className="retired-badge">Retired</small></span>
+                                    <button type="button" className="restore-action" onClick={() => handleRetireOrRestore({ type: 'screening', id: subDiseaseType.id, name: questionnaireName(subDiseaseType.description) }, false)} disabled={isUpdatingRetirement}>Restore</button>
+                                </div>
+                            ) : (
+                                <button type="button" className="questionnaire-list-item" key={subDiseaseType.id} disabled={isLoadingExisting} onClick={() => openExistingQuestionnaire(subDiseaseType, diseaseType.diseaseType)}>
+                                    <span>{questionnaireName(subDiseaseType.description)}</span>
+                                    <span aria-hidden="true">›</span>
+                                </button>
+                            );
+                        })}
                     </section>
                 ))}
 
@@ -1227,6 +1348,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
                 </div>
             </footer>
+            {renderRetireDialog()}
         </div>
     );
 };

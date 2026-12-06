@@ -88,6 +88,38 @@
   text-decoration: underline;
 }
 
+.retired-badge {
+  display: inline-block;
+  margin-left: 0.45rem;
+  border-radius: 999px;
+  padding: 0.18rem 0.45rem;
+  background: #f0f1f4;
+  color: #8d94a3;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.questionnaire-specialty-heading .restore-action,
+.questionnaire-list-item .restore-action {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #7897b9;
+  font-family: 'Figtree', 'Segoe UI', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: underline;
+}
+
+/* List rows have horizontal padding; offset only their Restore action so it
+   shares the same right boundary as the specialty-level Restore action. */
+.questionnaire-list-item .restore-action {
+  margin-right: -1.1rem;
+}
+
 .questionnaire-list-item {
   display: flex;
   width: 100%;
@@ -109,6 +141,15 @@
   font-size: 1.7rem;
   font-weight: 400;
   line-height: 1;
+}
+
+.questionnaire-list-item.retired-questionnaire {
+  color: #8992a3;
+  background: #fafbfc;
+}
+
+.retired-questionnaire > span:first-child {
+  color: #8992a3;
 }
 
 .questionnaire-create-button,
@@ -640,6 +681,52 @@
 .existing-details-card strong { color: #14213d; text-align: right; }
 .retire-screening-button { display: block; margin: 1.5rem auto 0; border: 0; background: transparent; color: #b42318; font: inherit; text-decoration: underline; }
 
+.retire-dialog-backdrop {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 33, 61, 0.42);
+}
+
+.retire-dialog {
+  width: min(100%, 395px);
+  border-radius: 18px;
+  padding: 1.35rem 1.2rem 1.2rem;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(20, 33, 61, 0.22);
+}
+
+.retire-dialog h2 {
+  margin: 0 0 0.55rem;
+  color: #0b3b6f;
+  font-family: 'Sora', 'Segoe UI', sans-serif;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.retire-dialog p {
+  margin: 0;
+  color: #263554;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.retire-dialog .retirement-dialog-error {
+  margin-top: 0.8rem;
+  color: #c62828;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.retire-dialog .questionnaire-create-button,
+.retire-dialog .questionnaire-back-button {
+  margin-top: 0.8rem;
+}
+
 .questionnaire-save-success { max-width: 520px; margin: 0 auto; padding-top: 1.4rem; }
 .questionnaire-success-card { margin-bottom: 0.9rem; border-radius: 12px; padding: 1.15rem; background: #e3f4ec; }
 .questionnaire-success-card h2 { margin: 0 0 0.25rem; color: #075b40; font-family: 'Sora', 'Segoe UI', sans-serif; font-size: 1.05rem; }
@@ -695,6 +782,10 @@
 
   .questionnaire-list-item {
     padding: 0.85rem 0.9rem;
+  }
+
+  .questionnaire-list-item .restore-action {
+    margin-right: -0.9rem;
   }
 
   .questionnaire-steps {
