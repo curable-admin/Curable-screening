@@ -80,6 +80,11 @@ public class DiseaseTestMaster extends AbstractAuditingEntity {
 	@Column(name = "rule")
 	private String condition;
 
+	@Column(name = "clinical")
+	private Boolean clinical;
+
+	
+
 	public String getCondition() {
 		return condition;
 	}
@@ -218,6 +223,14 @@ public class DiseaseTestMaster extends AbstractAuditingEntity {
 	public String toString() {
 		return "DiseaseTestMaster [id=" + id + ", name=" + name + ", description=" + description + ", diseaseTestId="
 				+ diseaseTestId + ", defalutTest=" + defalutTest + ", stage=" + stage + "]";
+	}
+
+	public Boolean getClinical() {
+		return clinical;
+	}
+
+	public void setClinical(Boolean clinical) {
+		this.clinical = clinical;
 	}
 
 }

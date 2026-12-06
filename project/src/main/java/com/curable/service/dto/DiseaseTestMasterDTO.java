@@ -16,6 +16,7 @@ public class DiseaseTestMasterDTO implements Serializable {
 	private Long hospitalId;
 	private String stage;
 	private Gender gender;
+	private Boolean clinical;
 
 	private CommonTestParamsDTO testMetrics;
 	private CommonTestParamsDTO eligibilityMetrics;
@@ -29,6 +30,8 @@ public class DiseaseTestMasterDTO implements Serializable {
 	private Long diseaseMasterId;
 
 	private String condition;
+
+	
 
 	public String getCondition() {
 		return condition;
@@ -173,6 +176,14 @@ public class DiseaseTestMasterDTO implements Serializable {
 				+ ", gender=" + gender + ", testMetrics=" + testMetrics + ", eligibilityMetrics=" + eligibilityMetrics
 				+ ", medicalMetrics=" + medicalMetrics + ", familyMetrics=" + familyMetrics + ", familyMedicalMetrics="
 				+ familyMedicalMetrics + ", diseaseMasterId=" + diseaseMasterId + "]";
+	}
+
+	public Boolean getClinical() {
+		return clinical;
+	}
+
+	public void setClinical(Boolean clinical) {
+		this.clinical = clinical;
 	}
 
 }

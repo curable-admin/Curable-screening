@@ -32,7 +32,7 @@ public class DiseaseMasterService {
 	}
 
 	public List<DiseaseMasterDTO> getAll() {
-		return diseaseMasterRepository.findAll().stream().map(diseaseMasterMapper::toDto).collect(Collectors.toCollection(LinkedList::new));
+		return diseaseMasterRepository.findByIsRecordDeletedFalse().stream().map(diseaseMasterMapper::toDto).collect(Collectors.toCollection(LinkedList::new));
 	}
 
 	public Optional<DiseaseMasterDTO> findBy(Long id) {

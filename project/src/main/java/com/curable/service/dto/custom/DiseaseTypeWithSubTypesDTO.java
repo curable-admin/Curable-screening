@@ -8,6 +8,8 @@ public class DiseaseTypeWithSubTypesDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String diseaseType;
+    private Boolean isRecordDeleted;
+    private Long id;
     private List<SubDiseaseTypeDTO> subDiseaseTypes;
 
     public DiseaseTypeWithSubTypesDTO() {
@@ -16,6 +18,30 @@ public class DiseaseTypeWithSubTypesDTO implements Serializable {
     public DiseaseTypeWithSubTypesDTO(String diseaseType, List<SubDiseaseTypeDTO> subDiseaseTypes) {
         this.diseaseType = diseaseType;
         this.subDiseaseTypes = subDiseaseTypes;
+    }
+
+    public DiseaseTypeWithSubTypesDTO(Long id, String diseaseType, Boolean isRecordDeleted,
+            List<SubDiseaseTypeDTO> subDiseaseTypes) {
+        this.id = id;
+        this.diseaseType = diseaseType;
+        this.isRecordDeleted = isRecordDeleted;
+        this.subDiseaseTypes = subDiseaseTypes;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Boolean getIsRecordDeleted() {
+        return isRecordDeleted;
+    }
+
+    public void setIsRecordDeleted(Boolean isRecordDeleted) {
+        this.isRecordDeleted = isRecordDeleted;
     }
 
     public String getDiseaseType() {
@@ -39,6 +65,7 @@ public class DiseaseTypeWithSubTypesDTO implements Serializable {
 
         private Long id;
         private String description;
+        private Boolean isRecordDeleted;
 
         public SubDiseaseTypeDTO() {
         }
@@ -46,6 +73,12 @@ public class DiseaseTypeWithSubTypesDTO implements Serializable {
         public SubDiseaseTypeDTO(Long id, String description) {
             this.id = id;
             this.description = description;
+        }
+
+        public SubDiseaseTypeDTO(Long id, String description, Boolean isRecordDeleted) {
+            this.id = id;
+            this.description = description;
+            this.isRecordDeleted = isRecordDeleted;
         }
 
         public Long getId() {
@@ -63,5 +96,15 @@ public class DiseaseTypeWithSubTypesDTO implements Serializable {
         public void setDescription(String description) {
             this.description = description;
         }
+
+        public Boolean getIsRecordDeleted() {
+            return isRecordDeleted;
+        }
+
+        public void setIsRecordDeleted(Boolean isRecordDeleted) {
+            this.isRecordDeleted = isRecordDeleted;
+        }
+
     }
+
 }

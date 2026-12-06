@@ -65,4 +65,20 @@ public class DiseaseTestMasterController {
 		return service.getDiseaseTypesWithSubTypesByHospitalId(hospitalId);
 	}
 
+	@GetMapping("/diseasetypesQuestionnaire/hospital/{hospitalId}")
+	public List<DiseaseTypeWithSubTypesDTO> getDiseaseQTypesWithSubTypesByHospitalId(@PathVariable Long hospitalId) {
+		return service.getDiseaseQTypesWithSubTypesByHospitalId(hospitalId);
+	}
+
+	@GetMapping("/candidatetest/subDisease/{id}")
+	public List<DiseaseTestMasterDTO> getSubDisease(@PathVariable Long id) {
+		// log.debug("REST request to get CandidateTests : {}", id);
+		return service.getSubDisease(id);
+	}
+
+	@PostMapping("/saveQuestionare")
+	public boolean saveBothScreeningAndClinical(@RequestBody List<DiseaseTestMasterDTO> dtos) {
+       return service.saveBothScreeningAndClinical(dtos);
+	}
+
 }

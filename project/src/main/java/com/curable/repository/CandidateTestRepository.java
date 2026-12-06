@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.data.querydsl.QuerydslPredicateExecutor;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.curable.domain.CandidateTest;
@@ -44,7 +45,7 @@ public interface CandidateTestRepository
 	@Query("select count(a.id) from CandidateTest a left join DiseaseTestMaster b on b.id=a.diseaseTestMaster.id where "
 			+ "a.candidate.id=:candidateId and b.name=:name and a.completed=0")
 	long isScreeningOrClinicalCompleted(Long candidateId, String name);
-	
+
 	@Query("select new com.curable.service.dto.custom.DiseaseEligibilityDTO(a.candidate.id,count(a.id)) from CandidateTest a left join DiseaseTestMaster b on b.id=a.diseaseTestMaster.id where "
 			+ "a.candidate.id in :candidateIds and b.name=:name and a.completed=0 group by a.candidate.id")
 	List<DiseaseEligibilityDTO> isScreeningOrClinicalCompletedV1(List<Long> candidateIds, String name);
@@ -71,7 +72,6 @@ public interface CandidateTestRepository
 	CandidateTestDTO getScreeningOrClinicalData(Long candidateId, Long testId);
 
 	long countByCandidateIdAndDiseaseTestMaster_IdAndIsRecordDeletedFalse(Long candidateId, Long testId);
-	
 
 	@Query("select  new com.curable.service.dto.custom.DiseaseEligibilityDTO(a.candidate.id,b.description,b.name,b.id,a.id,a.candidateRevisit.id) from CandidateTest a left join a.diseaseTestMaster b  "
 			+ " where a.candidate.id in :ids and a.completed=1 ")
@@ -81,5 +81,16 @@ public interface CandidateTestRepository
 			+ "from CandidateTest a left join a.diseaseTestMaster b "
 			+ "where a.candidate.id = :candidateId and a.isRecordDeleted = false order by a.createdDate asc")
 	List<HistoryDTO> getCandidateHistoryByCandidateId(Long candidateId);
+
+	Long countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(Long diseaseTestMasterId, int completed);
+
+	@Query("SELECT COUNT(ct) FROM CandidateTest ct " +
+			"LEFT JOIN ct.diseaseTestMaster dtm " +
+			"WHERE dtm.diseaseMaster.id = :diseaseMasterId " +
+			"AND ct.completed = :completed " +
+			"AND ct.isRecordDeleted = false")
+	Long countCompletedTestsByDiseaseMasterId(
+			@Param("diseaseMasterId") Long diseaseMasterId,
+			@Param("completed") int compsleted);
 
 }

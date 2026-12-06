@@ -11,7 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.curable.domain.CandidateTest;
+import com.curable.domain.DiseaseTestMaster;
 import com.curable.repository.CandidateTestRepository;
+import com.curable.repository.DiseaseMasterRepository;
+import com.curable.repository.DiseaseTestMasterRepository;
 import com.curable.service.dto.CandidateTestDTO;
 import com.curable.service.dto.custom.CandidateSearchCustomDTO;
 import com.curable.service.mapper.CandidateTestMapper;
@@ -23,8 +26,14 @@ public class CandidateTestService {
 	@Autowired
 	private CandidateTestRepository candidateTestRepository;
 
+	@Autowired
+	private DiseaseTestMasterRepository diseaseTestMasterRepository;
+
 	// @Autowired
 	private final CandidateTestMapper candidateTestMapper;
+
+	@Autowired
+	private DiseaseMasterRepository diseaseMasterRepository;
 
 	public CandidateTestService(CandidateTestMapper candidateTestMapper) {
 		this.candidateTestMapper = candidateTestMapper;
@@ -78,5 +87,51 @@ public class CandidateTestService {
 	public CandidateTestDTO getScreeningDetailsByType(CandidateSearchCustomDTO candidateSearchCustomDTO) {
 		return candidateTestRepository.getScreeningOrClinicalData(candidateSearchCustomDTO.getCandidateId(),
 				candidateSearchCustomDTO.getDiseaseTypeId());
+	}
+
+	@Transactional(rollbackOn = Exception.class)
+	public boolean isTestCompleted(Long diseaseTestMasterId, Long diseaseMasterId, boolean isRetire) {
+
+		// Case 1: Single DiseaseTestMaster
+		if (diseaseTestMasterId != null) {
+
+			if (isRetire) {
+				Long pending = candidateTestRepository
+						.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(
+								diseaseTestMasterId, 0);
+				if (pending > 0) {
+					return false;
+				}
+				int updatedRecordsCount = diseaseTestMasterRepository
+						.updateRecordStatusByDiseaseTestMasterId(diseaseTestMasterId, false, true);
+				return updatedRecordsCount > 0;
+			} else {
+				int updatedRecordsCount = diseaseTestMasterRepository
+						.updateRecordStatusByDiseaseTestMasterId(diseaseTestMasterId, true, false);
+				return updatedRecordsCount > 0;
+			}
+		}
+
+		// Case 2: All DiseaseTestMasters under a DiseaseMaster
+		if (diseaseMasterId != null) {
+
+			if (isRetire) {
+				Long pending = candidateTestRepository
+						.countCompletedTestsByDiseaseMasterId(diseaseMasterId, 0);
+				if (pending > 0) {
+					return false;
+				}
+				int updatedRecordsCount = diseaseTestMasterRepository
+						.updateRecordStatusByDiseaseMasterId(diseaseMasterId, false, true);
+				diseaseMasterRepository.updateRecordStatusByDiseaseMasterId(diseaseMasterId, false, true);
+				return updatedRecordsCount > 0;
+			} else {
+				int updatedRecordsCount = diseaseTestMasterRepository
+						.updateRecordStatusByDiseaseMasterId(diseaseMasterId, true, false);
+				diseaseMasterRepository.updateRecordStatusByDiseaseMasterId(diseaseMasterId, true, false);
+				return updatedRecordsCount > 0;
+			}
+		}
+		return false;
 	}
 }

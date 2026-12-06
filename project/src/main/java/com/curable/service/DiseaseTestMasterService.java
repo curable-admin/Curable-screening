@@ -1,13 +1,15 @@
 package com.curable.service;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.transaction.annotation.Transactional;
 
-import javax.transaction.Transactional;
-
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -75,26 +77,149 @@ public class DiseaseTestMasterService {
 		return diseaseTestMasterMapper.toDto(diseaseTestMasterRepository.findByIdAndIsRecordDeletedFalse(id));
 	}
 
-	public List<DiseaseTypeWithSubTypesDTO> getDiseaseTypesWithSubTypesByHospitalId(Long hospitalId) {
-		List<DiseaseTestMasterProjectionDTO> projections = diseaseTestMasterRepository.findProjectionByHospitalId(hospitalId);
+	/**
+	 * Existing API
+	 * Returns only active disease test master records.
+	 */
+	public List<DiseaseTypeWithSubTypesDTO> getDiseaseTypesWithSubTypesByHospitalId(
+			Long hospitalId) {
+
+		List<DiseaseTestMasterProjectionDTO> projections = diseaseTestMasterRepository
+				.findProjectionByHospitalId(hospitalId);
+
+		return mapDiseaseTypesWithSubTypes(projections);
+	}
+
+	/**
+	 * New API
+	 * Returns both active and deleted disease test master records.
+	 */
+	public List<DiseaseTypeWithSubTypesDTO> getDiseaseQTypesWithSubTypesByHospitalId(
+			Long hospitalId) {
+
+		List<DiseaseTestMasterProjectionDTO> projections = diseaseTestMasterRepository
+				.findAllProjectionByHospitalId(hospitalId);
+
+		return mapDiseaseTypesWithSubTypes(projections);
+	}
+
+	/**
+	 * Common method
+	 * Groups disease test master records by disease master ID
+	 * and maps them into the response DTO.
+	 */
+	private List<DiseaseTypeWithSubTypesDTO> mapDiseaseTypesWithSubTypes(
+			List<DiseaseTestMasterProjectionDTO> projections) {
+
+		if (projections == null || projections.isEmpty()) {
+			return Collections.emptyList();
+		}
 
 		Map<Long, List<DiseaseTestMasterProjectionDTO>> groupedByDiseaseMaster = projections.stream()
-				.collect(Collectors.groupingBy(DiseaseTestMasterProjectionDTO::getDiseaseMasterId));
+				.collect(Collectors.groupingBy(
+						DiseaseTestMasterProjectionDTO::getDiseaseMasterId,
+						LinkedHashMap::new,
+						Collectors.toList()));
 
 		return groupedByDiseaseMaster.values().stream()
 				.map(subTypes -> {
+
 					String diseaseTypeName = subTypes.get(0).getDiseaseMasterName();
+					Boolean isRecordDeleted = subTypes.get(0).getIsRecordDeleted1();
+					Long id = subTypes.get(0).getDiseaseMasterId();
 
 					List<DiseaseTypeWithSubTypesDTO.SubDiseaseTypeDTO> subDiseaseTypes = subTypes.stream()
 							.map(projection -> new DiseaseTypeWithSubTypesDTO.SubDiseaseTypeDTO(
 									projection.getDiseaseTestMasterId(),
-									projection.getDiseaseTestMasterName()
-							))
+									projection.getDiseaseTestMasterName(),
+									projection.getIsRecordDeleted2()))
 							.collect(Collectors.toList());
 
-					return new DiseaseTypeWithSubTypesDTO(diseaseTypeName, subDiseaseTypes);
+					return new DiseaseTypeWithSubTypesDTO(id,
+							diseaseTypeName, isRecordDeleted,
+							subDiseaseTypes);
 				})
 				.collect(Collectors.toList());
+	}
+
+	public List<DiseaseTestMasterDTO> getSubDisease(Long id) {
+
+		List<DiseaseTestMasterDTO> result = new LinkedList<>();
+
+		DiseaseTestMaster diseaseTestMaster = diseaseTestMasterRepository.findByIdAndIsRecordDeletedFalse(id);
+
+		if (diseaseTestMaster == null) {
+			return result;
+		}
+		if (diseaseTestMaster.getCondition().equals(">=0")) {
+			diseaseTestMaster.setCondition("");
+		}
+		result.add(diseaseTestMasterMapper.toDto(diseaseTestMaster));
+
+		Long diseaseTestId = diseaseTestMaster.getDiseaseTestId();
+		if (diseaseTestId != null) {
+			DiseaseTestMaster subDiseases = diseaseTestMasterRepository
+					.findByIdAndIsRecordDeletedFalse(diseaseTestId);
+			result.add(diseaseTestMasterMapper.toDto(subDiseases));
+		}
+
+		return result;
+
+	}
+
+	@Transactional(rollbackFor = Exception.class)
+	public boolean saveBothScreeningAndClinical(List<DiseaseTestMasterDTO> dtos) {
+
+		// 1. Validate input
+		if (dtos == null || dtos.isEmpty()) {
+			return false;
+		}
+
+		// 2. Get SCREENING record (mandatory)
+		List<DiseaseTestMasterDTO> screeningDtos = dtos.stream()
+				.filter(d -> "SCREENING".equalsIgnoreCase(d.getName()))
+				.collect(Collectors.toList());
+
+		if (screeningDtos.isEmpty()) {
+			throw new IllegalArgumentException(
+					"SCREENING payload is mandatory");
+		}
+
+		// 3. Get CLINICAL record (optional)
+		List<DiseaseTestMasterDTO> clinicalDtos = dtos.stream()
+				.filter(d -> "CLINICAL".equalsIgnoreCase(d.getName()))
+				.collect(Collectors.toList());
+
+		Long clinicalId = null;
+
+		// 4. Save CLINICAL and retrieve generated ID
+		if (!clinicalDtos.isEmpty()) {
+
+			DiseaseTestMasterDTO clinicalDto = clinicalDtos.get(0);
+
+			if (StringUtils.isBlank(clinicalDto.getCondition())) {
+				clinicalDto.setCondition(">=0");
+			}
+
+			DiseaseTestMaster savedClinical = diseaseTestMasterRepository.save(
+					diseaseTestMasterMapper.toEntity(clinicalDto));
+
+			clinicalId = savedClinical.getId();
+		}
+
+		// 5. Save SCREENING using CLINICAL ID
+		DiseaseTestMasterDTO screeningDto = screeningDtos.get(0);
+
+		if (StringUtils.isBlank(screeningDto.getCondition())) {
+			screeningDto.setCondition(">=0");
+		}
+
+		screeningDto.setDiseaseTestId(clinicalId);
+
+		diseaseTestMasterRepository.save(
+				diseaseTestMasterMapper.toEntity(screeningDto));
+
+		return true;
 	}
 
 }
