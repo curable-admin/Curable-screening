@@ -519,6 +519,20 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 },
                 headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             });
+            if (response.status === 200 && response.data === false) {
+                if (target.type === 'screening') {
+                    setRetirementError(`Can't retire yet: ${target.name} has screenings saved but not finished. Finish them first.`);
+                } else {
+                    const specialty = diseaseTypes.find((dt) => dt.id === target.id);
+                    const names = specialty?.subDiseaseTypes
+                        ?.filter((sdt) => !sdt.isRecordDeleted)
+                        ?.map((sdt) => questionnaireName(sdt.description))
+                        ?.filter(Boolean) ?? [];
+                    const nameList = names.length > 0 ? names.join(', ') : target.name;
+                    setRetirementError(`Can't retire yet: ${nameList} has screenings saved but not finished. Finish them first.`);
+                }
+                return;
+            }
             if (response.data !== true) {
                 setRetirementError(`Unable to ${isRetire ? 'retire' : 'restore'} this ${target.type === 'specialty' ? 'specialty' : 'screening'}. Please try again.`);
                 return;
