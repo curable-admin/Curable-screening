@@ -134,4 +134,14 @@ public class CandidateTestService {
 		}
 		return false;
 	}
+
+	public boolean isClinicalPending(Long diseaseTestMasterId) {
+		Long pending = candidateTestRepository
+				.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(
+						diseaseTestMasterId, 0);
+		if (pending > 0) {
+			return false;
+		}
+		return true;
+	}
 }

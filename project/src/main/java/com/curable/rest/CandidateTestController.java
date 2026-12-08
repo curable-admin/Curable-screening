@@ -70,4 +70,9 @@ public class CandidateTestController {
 		return service.isTestCompleted(diseaseTestMasterId, diseaseMasterId, isRetire);
 
 	}
+	@GetMapping("/isClinicalPending")
+	public boolean isClinicalPending(@RequestParam(required = true)  Long diseaseTestMasterId) {
+		return service.isClinicalPending(diseaseTestMasterId);
+
+	}
 }

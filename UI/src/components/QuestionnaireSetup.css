@@ -114,10 +114,14 @@
   text-decoration: underline;
 }
 
+.questionnaire-specialty-heading .restore-action {
+  margin-right: 0.5rem;
+}
+
 /* List rows have horizontal padding; offset only their Restore action so it
    shares the same right boundary as the specialty-level Restore action. */
 .questionnaire-list-item .restore-action {
-  margin-right: -1.1rem;
+  margin-right: -0.6rem;
 }
 
 .questionnaire-list-item {
@@ -785,7 +789,7 @@
   }
 
   .questionnaire-list-item .restore-action {
-    margin-right: -0.9rem;
+    margin-right: -0.4rem;
   }
 
   .questionnaire-steps {

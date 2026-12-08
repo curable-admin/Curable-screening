@@ -130,6 +130,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [screeningQuestionsError, setScreeningQuestionsError] = useState('');
     const [clinicalQuestionsError, setClinicalQuestionsError] = useState('');
     const [referralError, setReferralError] = useState('');
+    const [clinicalLevelError, setClinicalLevelError] = useState('');
     const [showSaveSuccess, setShowSaveSuccess] = useState(false);
     const [questionnaireReloadKey, setQuestionnaireReloadKey] = useState(0);
     const [showExistingDetails, setShowExistingDetails] = useState(false);
@@ -138,6 +139,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [existingClinicalId, setExistingClinicalId] = useState<number | null>(null);
     const [existingScreeningDiseaseTestId, setExistingScreeningDiseaseTestId] = useState<number | null>(null);
     const [existingClinicalDiseaseTestId, setExistingClinicalDiseaseTestId] = useState<number | null>(null);
+    const [originalClinicalEnabled, setOriginalClinicalEnabled] = useState<boolean | null>(null);
+    const [isCheckingClinicalPending, setIsCheckingClinicalPending] = useState(false);
     const [existingSubDiseaseTypeId, setExistingSubDiseaseTypeId] = useState<number | null>(null);
     const [retireDialog, setRetireDialog] = useState<RetirementTarget | null>(null);
     const [isUpdatingRetirement, setIsUpdatingRetirement] = useState(false);
@@ -266,14 +269,19 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setScreeningFor(screening.gender === 'MALE' ? 'Men only' : screening.gender === 'FEMALE' ? 'Women only' : 'Everyone');
             const [from = '', to = ''] = (screening.condition || '').split('-');
             setAgeFrom(from); setAgeTo(to);
-            setClinicalLevel(screening.clinical ? 'Yes' : 'No');
             setAddedQuestions(buildExistingQuestions(screening.testMetrics?.params || [], true));
             setClinicalQuestions(buildExistingQuestions(clinical?.testMetrics?.params || [], true));
             
             // Extract "Referred for" values from screening testMetrics
-            const referredForMetric = screening.testMetrics?.params?.find(
-                (metric) => metric.testName === 'Referred for' && metric.subtestName === 'Referral'
+            const screeningMetrics = screening.testMetrics?.params || [];
+            const referredForMetric = screeningMetrics.find(
+                (metric) => (metric.testName || '').trim().toLowerCase() === 'referred for'
             );
+            const hasClinicalReferral = screeningMetrics.some(
+                (metric) => (metric.testName || '').trim().toLowerCase() === 'referral'
+            );
+            setOriginalClinicalEnabled(Boolean(screening.clinical));
+            setClinicalLevel(screening.clinical || Boolean(clinical) || hasClinicalReferral ? 'Yes' : 'No');
             if (referredForMetric) {
                 setReferralAnswers(referredForMetric.values || ['']);
                 setReferralAnswerType(referredForMetric.valueType === 'Multi Select' ? 'Choose many' : 'Choose one');
@@ -456,11 +464,13 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setScreeningQuestionsError('');
         setClinicalQuestionsError('');
         setReferralError('');
+        setClinicalLevelError('');
         setSaveMessage('');
         setExistingScreeningId(null);
         setExistingClinicalId(null);
         setExistingScreeningDiseaseTestId(null);
         setExistingClinicalDiseaseTestId(null);
+        setOriginalClinicalEnabled(null);
         setExistingSubDiseaseTypeId(null);
         setRetirementError('');
     };
@@ -544,6 +554,44 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setRetirementError(`Unable to ${isRetire ? 'retire' : 'restore'} this ${target.type === 'specialty' ? 'specialty' : 'screening'}. Please try again.`);
         } finally {
             setIsUpdatingRetirement(false);
+        }
+    };
+
+    const handleClinicalLevelNext = async () => {
+        setClinicalLevelError('');
+
+        if (clinicalLevel === 'Yes') {
+            setShowClinicalLevel(false);
+            setShowClinicalQuestions(true);
+            return;
+        }
+
+        const mustCheckClinicalPending = existingScreeningId !== null
+            && originalClinicalEnabled === true
+            && existingScreeningDiseaseTestId !== null;
+
+        if (!mustCheckClinicalPending) {
+            setShowReview(true);
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        setIsCheckingClinicalPending(true);
+        try {
+            const response = await axios.get(`${config.appURL}/curable/isClinicalPending`, {
+                params: { diseaseTestMasterId: existingScreeningDiseaseTestId },
+                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            });
+            if (response.data === true) {
+                setShowReview(true);
+            } else {
+                setClinicalLevelError('Clinical is pending so please finish it');
+            }
+        } catch (error) {
+            console.error('Unable to check clinical pending status:', error);
+            setClinicalLevelError('Clinical is pending so please finish it');
+        } finally {
+            setIsCheckingClinicalPending(false);
         }
     };
 
@@ -882,23 +930,25 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <h2>Is a clinical level needed?</h2>
                     <p className="clinical-level-description">Clinical level means a doctor checks referred patients in Clinical Evaluation.</p>
                     <div className="clinical-level-options">
-                        <button type="button" className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => setClinicalLevel('Yes')}>Yes</button>
-                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => { setReferralError(''); setClinicalLevel('No'); }}>No</button>
+                        <button type="button" className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => { setClinicalLevelError(''); setClinicalLevel('Yes'); }}>Yes</button>
+                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => { setReferralError(''); setClinicalLevelError(''); setClinicalLevel('No'); }}>No</button>
                     </div>
                     <p className="clinical-level-description">{clinicalLevel === 'Yes' ? 'Staff will mark Referral Yes or No at the end of screening. Referral Yes patients go to Clinical Evaluation.' : 'Screening ends after the questions. No referral step.'}</p>
                     {clinicalLevel === 'Yes' && (
                         <button type="button" className="primary-question-card fixed-referral-question" onClick={() => setShowReferralEditor(true)}>
                             <span className="primary-question-star">★</span>
-                            <div><strong>Referred for</strong><p>Choose the referral reason · {referralAnswerType}</p></div>
+                            <div><strong>Referred for</strong><p>{referralAnswers.some(Boolean) ? referralAnswers.filter(Boolean).join(', ') : `Choose the referral reason · ${referralAnswerType}`}</p></div>
                             <span aria-hidden="true">›</span>
                         </button>
                     )}
                     {referralError && <p className="clinical-questions-error">{referralError}</p>}
+                    {clinicalLevelError && <p className="clinical-questions-error">{clinicalLevelError}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalLevel(false)}>Back</button>
                         <button
                             type="button"
                             className="questionnaire-create-button"
+                            disabled={isCheckingClinicalPending}
                             onClick={() => {
                                 if (clinicalLevel === 'Yes') {
                                     if (!referralAnswers.some((answer) => answer.trim())) {
@@ -906,14 +956,11 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                         return;
                                     }
                                     setReferralError('');
-                                    setShowClinicalLevel(false);
-                                    setShowClinicalQuestions(true);
-                                } else {
-                                    setShowReview(true);
                                 }
+                                handleClinicalLevelNext();
                             }}
                         >
-                            Next
+                            {isCheckingClinicalPending ? 'Checking...' : 'Next'}
                         </button>
                     </div>
                 </main>
@@ -927,7 +974,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content questions-list-content">
-                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowClinicalQuestions(false)}>‹ Clinical level</button>
+                    <button type="button" className="questionnaire-inline-back" onClick={() => { setShowClinicalQuestions(false); setShowClinicalLevel(true); }}>‹ Clinical level</button>
                     {renderSteps(5)}
                     <h2>{questionnaireTitle}: clinical questions</h2>
                     <p className="questionnaire-subtitle">What the doctor fills in Clinical Evaluation.</p>
@@ -949,7 +996,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     ))}
                     <button type="button" className="add-question-button" onClick={() => { setClinicalQuestionsError(''); setQuestionEditorScope('clinical'); setEditingQuestionId(null); setQuestionText(''); setAnswerType('Yes / No'); setAnswerOptions(['']); setDraftFollowUps([]); setMustBeAnswered(true); setShowQuestionEditor(true); }}>+ Add question</button>
                     {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
-                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalQuestions(false)}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => { setShowClinicalQuestions(false); setShowClinicalLevel(true); }}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
@@ -1095,7 +1142,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content questions-list-content">
-                    <button type="button" className="questionnaire-inline-back" onClick={() => { setShowQuestionsSetup(false); if (existingScreeningId !== null) setShowExistingDetails(true); }}>‹ Screening</button>
+                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowQuestionsSetup(false)}>‹ Screening</button>
                     {renderSteps(3)}
                     <h2>{questionnaireTitle}: questions</h2>
                     <div className="primary-question-card">
@@ -1144,7 +1191,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     </button>
                     {screeningQuestionsError && <p className="clinical-questions-error">{screeningQuestionsError}</p>}
                     <div className="questionnaire-create-actions">
-                        <button type="button" className="questionnaire-back-button" onClick={() => { setShowQuestionsSetup(false); if (existingScreeningId !== null) setShowExistingDetails(true); }}>Back</button>
+                        <button type="button" className="questionnaire-back-button" onClick={() => setShowQuestionsSetup(false)}>Back</button>
                         <button type="button" className="questionnaire-create-button" onClick={() => {
                             if (addedQuestions.length === 0) {
                                 setScreeningQuestionsError('Please add at least one screening question before proceeding.');
