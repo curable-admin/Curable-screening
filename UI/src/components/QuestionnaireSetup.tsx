@@ -942,7 +942,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         </button>
                     )}
                     {referralError && <p className="clinical-questions-error">{referralError}</p>}
-                    {clinicalLevelError && <p className="clinical-questions-error">{clinicalLevelError}</p>}
+                    {clinicalLevelError && <p className="clinical-level-error">{clinicalLevelError}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowClinicalLevel(false)}>Back</button>
                         <button

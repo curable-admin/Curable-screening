@@ -459,6 +459,14 @@
   font-size: 0.95rem;
 }
 
+.clinical-level-error {
+  margin: 0.8rem 0 0;
+  color: #c62828 !important;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 .review-card {
   border: 1px solid #dbe0e8;
   border-radius: 11px;
