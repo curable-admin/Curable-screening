@@ -57,6 +57,19 @@
   cursor: not-allowed !important;
   border-color: #cbd5e0 !important;
 }
+
+/* PrimeReact Calendar is inline by default. Match generated Date fields to the
+   full-width text/select controls used by the screening form. */
+.clinic-details-form-newscreening .disease-date-calendar {
+  display: block;
+  width: 100%;
+}
+
+.clinic-details-form-newscreening .disease-date-calendar-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+}
 .frozen-field .gender-btn {
   opacity: 0.6;
   cursor: not-allowed !important;

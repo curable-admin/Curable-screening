@@ -218,14 +218,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const getValueType = (answerType: string) => {
         if (answerType === 'Choose many') return 'Multi Select';
         if (answerType === 'Date') return 'Date';
-        if (answerType === 'Number' || answerType === 'Text') return 'input';
+        if (answerType === 'Text') return 'Input';
+        if (answerType === 'Number') return 'Number';
         return 'SingleSelect';
     };
 
     const toAnswerType = (metric: ExistingTestMetric) => {
         if (metric.valueType === 'Multi Select') return 'Choose many';
-        if (metric.valueType === 'input') return 'Text';
+        if (metric.valueType === 'Input') return 'Text';
         if (metric.valueType === 'Date') return 'Date';
+        if (metric.valueType === 'Number') return 'Number';
         if (metric.values?.includes('Not now')) return 'Yes / No';
         if (metric.values?.length === 2 && metric.values.includes('Yes') && metric.values.includes('No')) return 'Yes / No';
         return 'Choose one';
