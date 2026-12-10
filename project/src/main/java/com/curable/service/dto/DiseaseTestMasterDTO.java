@@ -30,6 +30,7 @@ public class DiseaseTestMasterDTO implements Serializable {
 	private Long diseaseMasterId;
 
 	private String condition;
+	private String  dieaseMasterDescription;
 
 	
 
@@ -184,6 +185,14 @@ public class DiseaseTestMasterDTO implements Serializable {
 
 	public void setClinical(Boolean clinical) {
 		this.clinical = clinical;
+	}
+
+	public String getDieaseMasterDescription() {
+		return dieaseMasterDescription;
+	}
+
+	public void setDieaseMasterDescription(String dieaseMasterDescription) {
+		this.dieaseMasterDescription = dieaseMasterDescription;
 	}
 
 }

@@ -1,5 +1,6 @@
 package com.curable.service;
 
+import com.curable.repository.DiseaseMasterRepository;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -13,6 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.curable.domain.DiseaseMaster;
 import com.curable.domain.DiseaseTestMaster;
 import com.curable.domain.enums.Gender;
 import com.curable.repository.DiseaseTestMasterRepository;
@@ -25,14 +27,18 @@ import com.curable.service.mapper.DiseaseTestMasterMapper;
 @Transactional
 public class DiseaseTestMasterService {
 
+	private final DiseaseMasterRepository diseaseMasterRepository;
+
 	@Autowired
 	private DiseaseTestMasterRepository diseaseTestMasterRepository;
 
 	// @Autowired
 	private final DiseaseTestMasterMapper diseaseTestMasterMapper;
 
-	public DiseaseTestMasterService(DiseaseTestMasterMapper diseaseTestMasterMapper) {
+	public DiseaseTestMasterService(DiseaseTestMasterMapper diseaseTestMasterMapper,
+			DiseaseMasterRepository diseaseMasterRepository) {
 		this.diseaseTestMasterMapper = diseaseTestMasterMapper;
+		this.diseaseMasterRepository = diseaseMasterRepository;
 	}
 
 	public List<DiseaseTestMasterDTO> getAll() {
@@ -191,6 +197,7 @@ public class DiseaseTestMasterService {
 				.collect(Collectors.toList());
 
 		Long clinicalId = null;
+		Long diseaseMasterId = null;
 
 		// 4. Save CLINICAL and retrieve generated ID
 		if (!clinicalDtos.isEmpty()) {
@@ -199,6 +206,13 @@ public class DiseaseTestMasterService {
 
 			if (StringUtils.isBlank(clinicalDto.getCondition())) {
 				clinicalDto.setCondition(">=0");
+			}
+			if (clinicalDto.getDiseaseMasterId() == null && clinicalDto.getDieaseMasterDescription() != null) {
+				diseaseMasterId = diseaseMasterRepository.save(new DiseaseMaster(diseaseMasterId,
+						clinicalDto.getDieaseMasterDescription(), clinicalDto.getDieaseMasterDescription())).getId();
+				clinicalDto.setDiseaseMasterId(diseaseMasterId);
+			} else {
+				diseaseMasterId = clinicalDto.getDiseaseMasterId();
 			}
 
 			DiseaseTestMaster savedClinical = diseaseTestMasterRepository.save(
@@ -215,6 +229,11 @@ public class DiseaseTestMasterService {
 		}
 
 		screeningDto.setDiseaseTestId(clinicalId);
+		if (diseaseMasterId == null) {
+			diseaseMasterId = diseaseMasterRepository.save(new DiseaseMaster(diseaseMasterId,
+					screeningDto.getDieaseMasterDescription(), screeningDto.getDieaseMasterDescription())).getId();
+			screeningDto.setDiseaseMasterId(diseaseMasterId);
+		}
 
 		diseaseTestMasterRepository.save(
 				diseaseTestMasterMapper.toEntity(screeningDto));

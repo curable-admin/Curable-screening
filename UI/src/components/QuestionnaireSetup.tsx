@@ -89,6 +89,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [showScreeningSetup, setShowScreeningSetup] = useState(false);
     const [specialties, setSpecialties] = useState<Specialty[]>([]);
     const [selectedSpecialty, setSelectedSpecialty] = useState<Specialty | null>(null);
+    const [otherSpecialtyName, setOtherSpecialtyName] = useState('');
     // Keep this API value for the questionnaire create POST request in the final step.
     const [specialtyId, setSpecialtyId] = useState<number | null>(null);
     const [screeningName, setScreeningName] = useState('');
@@ -200,6 +201,10 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     }, [showCreateQuestionnaire]);
 
     const questionnaireTitle = screeningName.trim() || 'New screening';
+    const isOtherSpecialty = selectedSpecialty?.specialtyId === null && selectedSpecialty?.name === 'Other specialty';
+    const selectedSpecialtyLabel = isOtherSpecialty && otherSpecialtyName.trim()
+        ? otherSpecialtyName.trim()
+        : selectedSpecialty?.name || '';
 
     const getGender = () => {
         if (screeningFor === 'Women only') return 'FEMALE';
@@ -326,7 +331,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             condition: ageCondition,
             defalutTest: false,
             description: `${questionnaireTitle} Screening`,
-            diseaseMasterId: specialtyId ?? 0,
+            diseaseMasterId: specialtyId ?? null,
+            dieaseMasterDescription: isOtherSpecialty ? otherSpecialtyName.trim() : null,
             diseaseTestId: existingScreeningDiseaseTestId,
             gender: getGender(),
             hospitalId,
@@ -336,7 +342,6 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             nextStage: `${questionnaireTitle} Clinical`,
             clinical: clinicalLevel === 'Yes',
             testMetrics: {
-                id: 0,
                 params: [
                     {
                         values: ['Yes', 'No', 'Not now'],
@@ -380,7 +385,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             condition: ageCondition,
             defalutTest: false,
             description: `${questionnaireTitle} Clinical`,
-            diseaseMasterId: specialtyId ?? 0,
+            diseaseMasterId: specialtyId ?? null,
+            dieaseMasterDescription: isOtherSpecialty ? otherSpecialtyName.trim() : null,
             diseaseTestId: existingClinicalDiseaseTestId,
             gender: getGender(),
             hospitalId,
@@ -390,7 +396,6 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             nextStage: `${questionnaireTitle} Clinical`,
             clinical: true,
             testMetrics: {
-                id: 0,
                 params: [
                     {
                         values: ['Yes', 'No'],
@@ -438,6 +443,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const resetQuestionnaireData = () => {
         setSelectedSpecialty(null);
         setSpecialtyId(null);
+        setOtherSpecialtyName('');
         setScreeningName('');
         setScreeningFor('');
         setAgeFrom('');
@@ -1218,7 +1224,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     </button>
                     {renderSteps(2)}
 
-                    <h2>{selectedSpecialty.name}: new screening</h2>
+                    <h2>{selectedSpecialtyLabel}: new screening</h2>
                     {/* specialtyId is preserved for the questionnaire-create POST request. */}
                     <input type="hidden" name="specialtyId" value={specialtyId ?? ''} />
 
@@ -1307,18 +1313,30 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                 onClick={() => {
                                     setSelectedSpecialty(specialty);
                                     setSpecialtyId(specialty.specialtyId);
+                                    if (specialty.name !== 'Other specialty') setOtherSpecialtyName('');
                                 }}
                             >
                                 {specialty.name}
                             </button>
                         ))}
                     </div>
+                    {isOtherSpecialty && (
+                        <div className="screening-field">
+                            <label htmlFor="other-specialty-name">Specialty name</label>
+                            <input
+                                id="other-specialty-name"
+                                value={otherSpecialtyName}
+                                onChange={(event) => setOtherSpecialtyName(event.target.value)}
+                                placeholder="e.g. ENT"
+                            />
+                        </div>
+                    )}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={returnToQuestionnaireList}>Cancel</button>
                         <button
                             type="button"
                             className="questionnaire-create-button"
-                            disabled={!selectedSpecialty}
+                            disabled={!selectedSpecialty || (isOtherSpecialty && !otherSpecialtyName.trim())}
                             onClick={() => setShowScreeningSetup(true)}
                         >
                             Next
