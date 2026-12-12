@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.curable.report.dynamic.DTO.DynamicReportRequest;
-import com.curable.report.dynamic.DTO.DynamicScreeningReportRequest;
 import com.curable.report.dynamic.service.DynamicScreeningReportService;
 
 @RestController

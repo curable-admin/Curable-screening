@@ -8,10 +8,12 @@ import java.util.stream.Collectors;
 import javax.transaction.Transactional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.curable.domain.CandidateTest;
 import com.curable.domain.DiseaseTestMaster;
+import com.curable.report.dynamic.service.RetireOrRestoreReportEvent;
 import com.curable.repository.CandidateTestRepository;
 import com.curable.repository.DiseaseMasterRepository;
 import com.curable.repository.DiseaseTestMasterRepository;
@@ -34,6 +36,9 @@ public class CandidateTestService {
 
 	@Autowired
 	private DiseaseMasterRepository diseaseMasterRepository;
+
+	@Autowired
+	private ApplicationEventPublisher eventPublisher;
 
 	public CandidateTestService(CandidateTestMapper candidateTestMapper) {
 		this.candidateTestMapper = candidateTestMapper;
@@ -133,6 +138,21 @@ public class CandidateTestService {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Retires or restores a single {@code diseaseTestMasterId} or an entire
+	 * {@code diseaseMasterId}, and if {@link #isTestCompleted} succeeds, updates
+	 * the corresponding dynamic report field visibility.
+	 */
+	@Transactional(rollbackOn = Exception.class)
+	public boolean retireOrRestoreWithReportSync(Long diseaseTestMasterId, Long diseaseMasterId, boolean isRetire) {
+		boolean updated = isTestCompleted(diseaseTestMasterId, diseaseMasterId, isRetire);
+		if (updated) {
+			eventPublisher.publishEvent(new RetireOrRestoreReportEvent(
+					diseaseTestMasterId, diseaseMasterId, isRetire));
+		}
+		return updated;
 	}
 
 	public boolean isClinicalPending(Long diseaseTestMasterId) {

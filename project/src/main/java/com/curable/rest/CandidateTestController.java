@@ -67,7 +67,7 @@ public class CandidateTestController {
 	@PostMapping("/RetireOrRestore")
 	public boolean retireOrRestore(@RequestParam(required = false)  Long diseaseTestMasterId, @RequestParam(required = false) Long diseaseMasterId,
 			@RequestParam(required = true) boolean isRetire) {
-		return service.isTestCompleted(diseaseTestMasterId, diseaseMasterId, isRetire);
+		return service.retireOrRestoreWithReportSync(diseaseTestMasterId, diseaseMasterId, isRetire);
 
 	}
 	@GetMapping("/isClinicalPending")

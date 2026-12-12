@@ -2,6 +2,7 @@ package com.curable.report.dynamic.rest;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.curable.report.dynamic.DTO.DynamicReportRequest;
-import com.curable.report.dynamic.DTO.DynamicScreeningReportRequest;
 import com.curable.report.dynamic.service.DynamicScreeningReportService;
 
 @RestController

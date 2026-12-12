@@ -1,0 +1,11 @@
+INSERT INTO `curabled`.`privilagemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `privilage`) VALUES (null, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', 'CREATE_ADMIN');
+INSERT INTO `curabled`.`privilagemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `privilage`) VALUES (null, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', 'VIEW_ADMIN');
+INSERT INTO `curabled`.`privilagemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `privilage`) VALUES (null, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', 'EDIT_ADMIN');
+
+INSERT INTO `curabled`.`menuprivilegemapping` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `menuId`, `privilegeId`) VALUES (NULL, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', '1', '4');
+INSERT INTO `curabled`.`menuprivilegemapping` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `menuId`, `privilegeId`) VALUES (NULL, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', '1', '5');
+INSERT INTO `curabled`.`menuprivilegemapping` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `menuId`, `privilegeId`) VALUES (NULL, 'admin', '2025-08-29 19:46:50', '0', 'admin', '2025-08-29 19:46:50', '1', '6');
+
+INSERT INTO `curabled`.`menurolemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `roleId`, `menuPrivilegeId`) VALUES (null, 'admin', '2024-10-20 06:45:26', '0', 'admin', '2024-10-20 06:45:26', '1', '25');
+INSERT INTO `curabled`.`menurolemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `roleId`, `menuPrivilegeId`) VALUES (null, 'admin', '2024-10-20 06:45:26', '0', 'admin', '2024-10-20 06:45:26', '1', '26');
+INSERT INTO `curabled`.`menurolemaster` (`id`, `createdBy`, `createdDate`, `isRecordDeleted`, `lastModifiedBy`, `lastModifiedDate`, `roleId`, `menuPrivilegeId`) VALUES (null, 'admin', '2024-10-20 06:45:26', '0', 'admin', '2024-10-20 06:45:26', '1', '27');

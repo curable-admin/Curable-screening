@@ -1,6 +1,7 @@
 package com.curable.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import javax.transaction.Transactional;
 
@@ -25,6 +26,9 @@ public interface DiseaseTestMasterRepository
 
 	DiseaseTestMaster findByNameAndGenderAndHospital_idAndIsRecordDeletedFalse(String stage, Gender gender,
 			Long hospitalId);
+
+	@Query("select dtm from DiseaseTestMaster dtm left join fetch dtm.hospital h left join fetch dtm.diseaseMaster dm where dtm.id = :id")
+	Optional<DiseaseTestMaster> findByIdWithDetails(@Param("id") Long id);
 
 	DiseaseTestMaster findByIdAndIsRecordDeletedFalse(Long id);
 
@@ -61,6 +65,9 @@ public interface DiseaseTestMasterRepository
 			"ORDER BY dm.id, dtm.id")
 	List<DiseaseTestMasterProjectionDTO> findAllProjectionByHospitalId(
 			@Param("hospitalId") Long hospitalId);
+
+	@Query("select dtm.id from DiseaseTestMaster dtm left join dtm.diseaseMaster dm where dm.id = :diseaseMasterId")
+	List<Long> findIdsByDiseaseMasterId(@Param("diseaseMasterId") Long diseaseMasterId);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Transactional

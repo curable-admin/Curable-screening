@@ -12,11 +12,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
+import com.curable.config.SecurityUtils;
 import com.curable.domain.DiseaseMaster;
 import com.curable.domain.DiseaseTestMaster;
 import com.curable.domain.enums.Gender;
+import com.curable.report.dynamic.service.DiseaseTestMasterSavedEvent;
 import com.curable.repository.DiseaseTestMasterRepository;
 import com.curable.service.dto.DiseaseTestMasterDTO;
 import com.curable.service.dto.custom.DiseaseTestMasterProjectionDTO;
@@ -35,10 +38,14 @@ public class DiseaseTestMasterService {
 	// @Autowired
 	private final DiseaseTestMasterMapper diseaseTestMasterMapper;
 
+	private final ApplicationEventPublisher eventPublisher;
+
 	public DiseaseTestMasterService(DiseaseTestMasterMapper diseaseTestMasterMapper,
-			DiseaseMasterRepository diseaseMasterRepository) {
+			DiseaseMasterRepository diseaseMasterRepository,
+			ApplicationEventPublisher eventPublisher) {
 		this.diseaseTestMasterMapper = diseaseTestMasterMapper;
 		this.diseaseMasterRepository = diseaseMasterRepository;
+		this.eventPublisher = eventPublisher;
 	}
 
 	public List<DiseaseTestMasterDTO> getAll() {
@@ -200,6 +207,7 @@ public class DiseaseTestMasterService {
 		Long diseaseMasterId = null;
 
 		// 4. Save CLINICAL and retrieve generated ID
+		DiseaseTestMaster savedClinical = null;
 		if (!clinicalDtos.isEmpty()) {
 
 			DiseaseTestMasterDTO clinicalDto = clinicalDtos.get(0);
@@ -215,7 +223,7 @@ public class DiseaseTestMasterService {
 				diseaseMasterId = clinicalDto.getDiseaseMasterId();
 			}
 
-			DiseaseTestMaster savedClinical = diseaseTestMasterRepository.save(
+			savedClinical = diseaseTestMasterRepository.save(
 					diseaseTestMasterMapper.toEntity(clinicalDto));
 
 			clinicalId = savedClinical.getId();
@@ -233,10 +241,24 @@ public class DiseaseTestMasterService {
 			diseaseMasterId = diseaseMasterRepository.save(new DiseaseMaster(diseaseMasterId,
 					screeningDto.getDieaseMasterDescription(), screeningDto.getDieaseMasterDescription())).getId();
 			screeningDto.setDiseaseMasterId(diseaseMasterId);
+		} else if (screeningDto.getDiseaseMasterId() == null) {
+			screeningDto.setDiseaseMasterId(diseaseMasterId);
 		}
 
-		diseaseTestMasterRepository.save(
+		DiseaseTestMaster savedScreening = diseaseTestMasterRepository.save(
 				diseaseTestMasterMapper.toEntity(screeningDto));
+
+		Long hospitalId = screeningDto.getHospitalId();
+		if (hospitalId == null && !clinicalDtos.isEmpty()) {
+			hospitalId = clinicalDtos.get(0).getHospitalId();
+		}
+
+		// Trigger async dynamic report config sync after transaction commits
+		eventPublisher.publishEvent(new DiseaseTestMasterSavedEvent(
+				hospitalId,
+				savedScreening.getId(),
+				clinicalId,
+				SecurityUtils.getCurrentUserLogin()));
 
 		return true;
 	}

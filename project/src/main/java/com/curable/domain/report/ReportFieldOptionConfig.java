@@ -3,7 +3,11 @@ package com.curable.domain.report;
 import javax.persistence.*;
 
 @Entity
-@Table(name = "report_field_option_config")
+@Table(
+        name = "report_field_option_config",
+        indexes = {
+                @Index(name = "idx_rfoc_field_active_order", columnList = "reportFieldConfigId, isActive, displayOrder")
+        })
 public class ReportFieldOptionConfig {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

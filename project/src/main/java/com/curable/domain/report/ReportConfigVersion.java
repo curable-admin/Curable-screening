@@ -4,7 +4,11 @@ import java.time.LocalDateTime;
 import javax.persistence.*;
 
 @Entity
-@Table(name = "report_config_version")
+@Table(
+        name = "report_config_version",
+        indexes = {
+                @Index(name = "idx_report_cfg_ver_report_status_ver", columnList = "reportId, status, versionNumber")
+        })
 public class ReportConfigVersion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

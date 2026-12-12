@@ -2,8 +2,16 @@ package com.curable.domain.report;
 
 import javax.persistence.*;
 
+import com.curable.domain.DiseaseTestMaster;
+
 @Entity
-@Table(name = "report_field_config")
+@Table(
+        name = "report_field_config",
+        indexes = {
+                @Index(name = "idx_rfc_ver_dtm_active", columnList = "configVersionId, diseaseTestMasterId, isActive"),
+                @Index(name = "idx_rfc_ver_active_vis_order", columnList = "configVersionId, isActive, isVisible, displayOrder"),
+                @Index(name = "idx_rfc_dtm", columnList = "diseaseTestMasterId")
+        })
 public class ReportFieldConfig {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -12,8 +20,9 @@ public class ReportFieldConfig {
     @Column(name = "configVersionId", nullable = false)
     private Long configVersionId;
 
-    @Column(name = "diseaseTestMasterId")
-    private Long diseaseTestMasterId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "diseaseTestMasterId")
+    private DiseaseTestMaster diseaseTestMaster;
 
     @Column(name = "sectionName", nullable = false, length = 100)
     private String sectionName;
@@ -53,7 +62,7 @@ public class ReportFieldConfig {
 
     public Long getId() { return id; }
     public Long getConfigVersionId() { return configVersionId; }
-    public Long getDiseaseTestMasterId() { return diseaseTestMasterId; }
+    public DiseaseTestMaster getDiseaseTestMaster() { return diseaseTestMaster; }
     public String getSectionName() { return sectionName; }
     public String getTestName() { return testName; }
     public String getFieldKey() { return fieldKey; }
@@ -68,7 +77,7 @@ public class ReportFieldConfig {
     public Boolean getActive() { return active; }
     public void setId(Long id) { this.id = id; }
     public void setConfigVersionId(Long configVersionId) { this.configVersionId = configVersionId; }
-    public void setDiseaseTestMasterId(Long diseaseTestMasterId) { this.diseaseTestMasterId = diseaseTestMasterId; }
+    public void setDiseaseTestMaster(DiseaseTestMaster diseaseTestMaster) { this.diseaseTestMaster = diseaseTestMaster; }
     public void setSectionName(String sectionName) { this.sectionName = sectionName; }
     public void setTestName(String testName) { this.testName = testName; }
     public void setFieldKey(String fieldKey) { this.fieldKey = fieldKey; }
