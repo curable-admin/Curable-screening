@@ -285,7 +285,7 @@ public class DynamicScreeningReportService {
 
             String[] finalRow = new String[totalColumns];
             for (Map.Entry<String, List<String>> entry : uniquePatientRows.entrySet()) {
-                String mergeKey = entry.getKey();
+                String mergeKey = normalizeMergeKey(entry.getKey());
                 List<String> baseValues = entry.getValue();
 
                 int copyBase = Math.min(baseValues.size(), baseCount);
@@ -385,7 +385,7 @@ public class DynamicScreeningReportService {
         while (rs.next()) {
             String candidateId = rs.getString(candidateIdCol);
             String revisitId = rs.getString(revisitIdCol);
-            String mergeKey = (candidateId == null ? "" : candidateId) + "#" + (revisitId == null ? "" : revisitId);
+            String mergeKey = buildMergeKey(candidateId, revisitId);
 
             String[] dynamicValues = new String[dynamicCount];
             for (int j = 0; j < dynamicCount; j++) {
@@ -410,6 +410,33 @@ public class DynamicScreeningReportService {
 
     private boolean isFixedColumn(String columnName) {
         return columnName != null && FIXED_COLUMNS.contains(columnName.toUpperCase());
+    }
+
+    /**
+     * Normalizes merge keys from UniquePatientReport (where null revisitId becomes "id#null")
+     * and JDBC ResultSet values (where SQL NULL becomes null) to a shared "id#revisitId" form.
+     */
+    private String normalizeMergeKey(String rawKey) {
+        if (rawKey == null) {
+            return "#";
+        }
+        int sep = rawKey.indexOf('#');
+        if (sep < 0) {
+            return buildMergeKey(rawKey, null);
+        }
+        return buildMergeKey(rawKey.substring(0, sep), rawKey.substring(sep + 1));
+    }
+
+    private String buildMergeKey(String candidateId, String revisitId) {
+        return normalizeKeyPart(candidateId) + "#" + normalizeKeyPart(revisitId);
+    }
+
+    private String normalizeKeyPart(String value) {
+        if (value == null) {
+            return "";
+        }
+        String trimmed = value.trim();
+        return "null".equalsIgnoreCase(trimmed) ? "" : trimmed;
     }
 
     private String extractCandidateIdsJson(Map<String, List<String>> patientRows) {

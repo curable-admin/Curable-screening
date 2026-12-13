@@ -87,11 +87,12 @@ const OutreachClinicCreation: React.FC = () => {
 
     useEffect(() => {
         const fetchDiseaseTypes = async () => {
-            if (!token) return;
+            const hospitalId = localStorage.getItem('hospitalId');
+            if (!token || !hospitalId) return;
             setLoadingDiseaseTypes(true);
             try {
                 const response = await axios.get<DiseaseType[]>(
-                    `${config.appURL}/curable/diseasetypes/hospital/2`,
+                    `${config.appURL}/curable/diseasetypes/hospital/${hospitalId}`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
