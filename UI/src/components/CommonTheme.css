@@ -1,0 +1,393 @@
+/* ==========================================================================
+   CommonTheme.css — Shared Typography, Colors & Button System (Web & Mobile)
+   Applied uniformly across all menu pages inside .rci-page-host.
+   Matches the Patient Registration reference design.
+   ========================================================================== */
+
+:root {
+  --app-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* Brand & Text Colors */
+  --app-color-navy: #0a3161;
+  --app-color-text: #0f172a;
+  --app-color-text-secondary: #334155;
+  --app-color-text-muted: #64748b;
+
+  /* Accent & Interactive Colors */
+  --app-color-primary: #d774ad;
+  --app-color-primary-hover: #c8609c;
+  --app-color-primary-text: #b83b7c;
+  --app-color-primary-soft: #faeef5;
+  --app-color-primary-soft-hover: #fdf6fa;
+  --app-color-primary-border: #e2a4c7;
+
+  /* Surfaces & Borders */
+  --app-color-surface: #ffffff;
+  --app-color-surface-muted: #f8fafc;
+  --app-color-input-bg: #f4f6f9;
+  --app-color-border: #e2e8f0;
+  --app-color-input-border: #cbd5e1;
+
+  /* States */
+  --app-color-disabled-bg: #d6d6d6;
+  --app-color-disabled-text: #888888;
+  --app-color-error: #d32f2f;
+
+  /* Typography Scale (Web default) */
+  --app-font-title: 20px;
+  --app-font-body: 14.5px;
+  --app-font-button: 15px;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --app-font-title: 18px;
+    --app-font-body: 13.5px;
+    --app-font-button: 14.5px;
+  }
+}
+
+/* ---------- Unified Font Family (Preserving Icon Fonts) ---------- */
+.rci-page-host,
+.rci-page-host
+  :not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.pi):not(.p-icon):not(.material-icons) {
+  font-family: var(--app-font-family);
+}
+
+.rci-page-host .container1,
+.rci-page-host .container2,
+.rci-page-host .container3,
+.rci-page-host .container10,
+.rci-page-host .container21,
+.rci-page-host .questionnaire-home-page,
+.rci-page-host .pv-sheet,
+.rci-page-host .participant-container,
+.rci-page-host .participant-info-container {
+  font-family: var(--app-font-family);
+  color: var(--app-color-text);
+}
+
+/* ---------- Unified Page & Section Headings ---------- */
+.rci-page-host h1,
+.rci-page-host h1.title,
+.rci-page-host .title h1,
+.rci-page-host .new-screening-title,
+.rci-page-host .app-page-title,
+.rci-page-host .questionnaire-home-content h2,
+.rci-page-host .pv-sheet-header b {
+  font-size: var(--app-font-title);
+  font-weight: 700;
+  color: var(--app-color-navy) !important;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.rci-page-host h2,
+.rci-page-host h3 {
+  color: var(--app-color-navy);
+  font-weight: 700;
+}
+
+/* ---------- Backend Records Display (Cards, Lists, Tables, Details) ---------- */
+.rci-page-host .clinic-details p,
+.rci-page-host .details p,
+.rci-page-host .patient-box,
+.rci-page-host .patient-box > div,
+.rci-page-host .participant-info-text,
+.rci-page-host .pv-sheet .pv-card,
+.rci-page-host .pv-sheet p,
+.rci-page-host .oc-tree,
+.rci-page-host .oc-tr,
+.rci-page-host .oc-tree-label {
+  font-size: var(--app-font-body);
+  line-height: 1.5;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .clinic-details p strong,
+.rci-page-host .details p strong,
+.rci-page-host .patient-box strong,
+.rci-page-host .participant-info-text strong {
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .clinic-details p span,
+.rci-page-host .details p span,
+.rci-page-host .form-group .value {
+  font-size: var(--app-font-body);
+  font-weight: 400;
+  color: var(--app-color-text-secondary);
+}
+
+.rci-page-host .select-label,
+.rci-page-host .info-label {
+  font-size: var(--app-font-body);
+  font-weight: 600;
+  color: var(--app-color-navy);
+}
+
+.rci-page-host table:not(.p-datepicker-calendar) th {
+  font-size: var(--app-font-body);
+  font-weight: 600;
+  color: var(--app-color-navy);
+  background-color: var(--app-color-surface-muted);
+}
+
+.rci-page-host table:not(.p-datepicker-calendar) td {
+  font-size: var(--app-font-body);
+  font-weight: 400;
+  color: var(--app-color-text-secondary);
+}
+
+/* ---------- Create / Edit Form Labels & Controls ---------- */
+.rci-page-host .clinic-form label,
+.rci-page-host .clinic-details-form label,
+.rci-page-host .clinic-details-form-newscreening label,
+.rci-page-host .form-group .label,
+.rci-page-host .form-label,
+.rci-page-host .report-label,
+.rci-page-host .search-container label,
+.rci-page-host .clinic-select-container label {
+  font-size: var(--app-font-body);
+  font-weight: 600;
+  color: var(--app-color-text);
+  line-height: 1.4;
+}
+
+.rci-page-host label > span:not([style*="red"]):not(.report-required):not(.oc-tree-label):not(.slider) {
+  color: var(--app-color-text) !important;
+  font-size: var(--app-font-body);
+  font-weight: 600;
+}
+
+.rci-page-host .report-required,
+.rci-page-host label span[style*="red"] {
+  color: #dc2626 !important;
+}
+
+.rci-page-host input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host select,
+.rci-page-host textarea,
+.rci-page-host .p-inputtext,
+.rci-page-host .p-multiselect,
+.rci-page-host .p-multiselect-label {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 400;
+  color: var(--app-color-text);
+}
+
+.rci-page-host input::placeholder,
+.rci-page-host textarea::placeholder {
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-body);
+}
+
+.rci-page-host input:not([type="checkbox"]):not([type="radio"]):focus,
+.rci-page-host select:focus,
+.rci-page-host textarea:focus,
+.rci-page-host .p-inputtext:focus {
+  border-color: var(--app-color-primary);
+  box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.14);
+  outline: none;
+}
+
+/* ---------- Error & Helper Messages ---------- */
+.rci-page-host .errors_message,
+.rci-page-host .error-text,
+.rci-page-host .message,
+.rci-page-host .error,
+.rci-page-host .no-data-message {
+  font-size: var(--app-font-body);
+  color: var(--app-color-error);
+}
+
+/* ---------- Unified Primary Pink Buttons ---------- */
+.rci-page-host .app-btn-primary,
+.rci-page-host button.search-button,
+.rci-page-host button.search-button_common,
+.rci-page-host button.full-width-search-button,
+.rci-page-host button.edit-button,
+.rci-page-host button.create-button,
+.rci-page-host button.submit-button,
+.rci-page-host button.submit-button1,
+.rci-page-host button.complete-button,
+.rci-page-host button.Finish-button,
+.rci-page-host button.Finish-createbutton,
+.rci-page-host button.Finish-Homebutton,
+.rci-page-host button.Finish-extrawidtgh-button,
+.rci-page-host button.next-button,
+.rci-page-host button.start-button,
+.rci-page-host button.primary-button,
+.rci-page-host button.custom-save-button,
+.rci-page-host button.custom-Yes-button,
+.rci-page-host button.open-modal-btn,
+.rci-page-host button.dropdown-button,
+.rci-page-host button.btn.btn-primary {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button);
+  font-weight: 600;
+  background-color: var(--app-color-primary);
+  border: 1.5px solid var(--app-color-primary);
+  color: #ffffff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.rci-page-host button.search-button,
+.rci-page-host button.search-button_common {
+  font-size: var(--app-font-body);
+  border-radius: 8px;
+}
+
+.rci-page-host .app-btn-primary:hover:not(:disabled),
+.rci-page-host button.search-button:hover:not(:disabled),
+.rci-page-host button.search-button_common:hover:not(:disabled),
+.rci-page-host button.full-width-search-button:hover:not(:disabled),
+.rci-page-host button.edit-button:hover:not(:disabled),
+.rci-page-host button.create-button:hover:not(:disabled),
+.rci-page-host button.submit-button:hover:not(:disabled),
+.rci-page-host button.submit-button1:hover:not(:disabled),
+.rci-page-host button.complete-button:hover:not(:disabled),
+.rci-page-host button.Finish-button:hover:not(:disabled),
+.rci-page-host button.Finish-createbutton:hover:not(:disabled),
+.rci-page-host button.Finish-Homebutton:hover:not(:disabled),
+.rci-page-host button.Finish-extrawidtgh-button:hover:not(:disabled),
+.rci-page-host button.next-button:hover:not(:disabled),
+.rci-page-host button.start-button:hover:not(:disabled),
+.rci-page-host button.primary-button:hover:not(:disabled),
+.rci-page-host button.custom-save-button:hover:not(:disabled),
+.rci-page-host button.custom-Yes-button:hover:not(:disabled),
+.rci-page-host button.open-modal-btn:hover:not(:disabled),
+.rci-page-host button.dropdown-button:hover:not(:disabled),
+.rci-page-host button.btn.btn-primary:hover:not(:disabled) {
+  background-color: var(--app-color-primary-hover);
+  border-color: var(--app-color-primary-hover);
+  color: #ffffff;
+}
+
+/* ---------- Unified Secondary / Outline Pink Buttons ---------- */
+.rci-page-host .app-btn-outline,
+.rci-page-host button.Next-button,
+.rci-page-host button.Next-button_home,
+.rci-page-host button.Next-button_familydetails,
+.rci-page-host button.Next-extrawidtgh-button,
+.rci-page-host button.allocate-button,
+.rci-page-host button.secondary-button,
+.rci-page-host button.custom-close-button,
+.rci-page-host button.add-habit-btn {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button);
+  font-weight: 600;
+  background-color: #ffffff;
+  border: 1.5px solid var(--app-color-primary-border);
+  color: var(--app-color-primary-text);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rci-page-host .app-btn-outline:hover:not(:disabled),
+.rci-page-host button.Next-button:hover:not(:disabled),
+.rci-page-host button.Next-button_home:hover:not(:disabled),
+.rci-page-host button.Next-button_familydetails:hover:not(:disabled),
+.rci-page-host button.Next-extrawidtgh-button:hover:not(:disabled),
+.rci-page-host button.allocate-button:hover:not(:disabled),
+.rci-page-host button.secondary-button:hover:not(:disabled),
+.rci-page-host button.custom-close-button:hover:not(:disabled),
+.rci-page-host button.add-habit-btn:hover:not(:disabled) {
+  background-color: var(--app-color-primary-soft-hover);
+  border-color: var(--app-color-primary);
+  color: var(--app-color-primary-text);
+}
+
+/* ---------- Toggle / Choice / Back / Pagination Buttons ---------- */
+.rci-page-host .gender-btn,
+.rci-page-host .toggle-btn,
+.rci-page-host .exam-button,
+.rci-page-host .radio-button {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 500;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .gender-btn.active,
+.rci-page-host .gender-btn.yes-active,
+.rci-page-host .gender-btn.no-active,
+.rci-page-host .gender-btn.owned-active,
+.rci-page-host .gender-btn.rental-active,
+.rci-page-host .toggle-btn.yes-active,
+.rci-page-host .toggle-btn.no-active,
+.rci-page-host .toggle-btn.owned-active,
+.rci-page-host .toggle-btn.rental-active,
+.rci-page-host .exam-button.selected,
+.rci-page-host .radio-button.selected {
+  background-color: var(--app-color-primary) !important;
+  border-color: var(--app-color-primary) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.rci-page-host .app-back-link,
+.rci-page-host button.back-button {
+  font-family: var(--app-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-color-navy);
+}
+
+.rci-page-host .app-back-link:hover,
+.rci-page-host button.back-button:hover {
+  color: var(--app-color-primary-text);
+}
+
+.rci-page-host .page-btn {
+  font-family: var(--app-font-family);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .page-btn.active {
+  background-color: var(--app-color-primary);
+  border-color: var(--app-color-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- Disabled Action Button State ---------- */
+.rci-page-host .app-btn-primary:disabled,
+.rci-page-host .app-btn-outline:disabled,
+.rci-page-host .app-btn-disabled,
+.rci-page-host button.search-button:disabled,
+.rci-page-host button.search-button_common:disabled,
+.rci-page-host button.full-width-search-button:disabled,
+.rci-page-host button.edit-button:disabled,
+.rci-page-host button.create-button:disabled,
+.rci-page-host button.submit-button:disabled,
+.rci-page-host button.submit-button1:disabled,
+.rci-page-host button.complete-button:disabled,
+.rci-page-host button.Finish-button:disabled,
+.rci-page-host button.Finish-createbutton:disabled,
+.rci-page-host button.Finish-Homebutton:disabled,
+.rci-page-host button.Finish-extrawidtgh-button:disabled,
+.rci-page-host button.next-button:disabled,
+.rci-page-host button.Next-button:disabled,
+.rci-page-host button.Next-button_home:disabled,
+.rci-page-host button.Next-button_familydetails:disabled,
+.rci-page-host button.Next-extrawidtgh-button:disabled,
+.rci-page-host button.allocate-button:disabled,
+.rci-page-host button.start-button:disabled,
+.rci-page-host button.primary-button:disabled,
+.rci-page-host button.secondary-button:disabled,
+.rci-page-host button.btn.btn-primary:disabled,
+.rci-page-host .disabled-button,
+.rci-page-host .submit-button-disabled {
+  background-color: var(--app-color-disabled-bg) !important;
+  border-color: var(--app-color-disabled-bg) !important;
+  color: var(--app-color-disabled-text) !important;
+  cursor: not-allowed;
+}

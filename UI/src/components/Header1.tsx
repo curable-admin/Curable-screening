@@ -7,12 +7,14 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft, faUserEdit } from '@fortawesome/free-solid-svg-icons';
 import './ResponsiveCancerInstitute.css';
 import { toRoute } from '../utils/routeMap';
+import { useInsideAppShell } from './AppShell';
 
 interface HeaderProps {
   showwidth?: boolean;
 }
 
 const Header1: React.FC<HeaderProps> = ({ showwidth = false }) => {
+  const insideAppShell = useInsideAppShell();
   const [isLeftSidebarOpen, setIsLeftSidebarOpen] = useState(false);
   const [isRightSidebarOpen, setIsRightSidebarOpen] = useState(false);
 
@@ -39,6 +41,10 @@ const Header1: React.FC<HeaderProps> = ({ showwidth = false }) => {
     dispatch(logout());
     navigate('/');
   };
+
+  if (insideAppShell) {
+    return null;
+  }
 
   return (
     <div>
@@ -86,6 +92,8 @@ const Header1: React.FC<HeaderProps> = ({ showwidth = false }) => {
             .map((m) => {
             const isModify = (m?.menu === 'Reports');
             const menuKey = (m.menu || '').trim().toLowerCase();
+            const displayLabel =
+              menuKey === "modify patient information" ? "Patients" : m.menu;
             const imageName =
     menuKey === "modify patient information"
       ? "modify patient information"
@@ -99,18 +107,18 @@ const Header1: React.FC<HeaderProps> = ({ showwidth = false }) => {
                   <img
                     src={`./HomeScreenIcons/PNG/Reports2.png`}
                     onError={(e: any) => { e.currentTarget.style.visibility = 'hidden'; }}
-                    alt={`${m.menu} Icon`}
+                    alt={`${displayLabel} Icon`}
                     style={{ width: 20, height: 20, marginRight: 4 }}
                   />
                 ) : (
                   <img
                     src={`./HomeScreenIcons/PNG/${imageName}.png`}
                     onError={(e: any) => { e.currentTarget.style.visibility = 'hidden'; }}
-                    alt={`${m.menu} Icon`}
+                    alt={`${displayLabel} Icon`}
                     style={{ width: 20, height: 20, marginRight: 4 }}
                   />
                 )}
-                { m.menu}
+                {displayLabel}
               </button>
             );
           })}

@@ -1,0 +1,153 @@
+/* Landing-page-specific styles (shell/sidebar/header/footer live in AppShell.css) */
+
+.rci-inner {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Normalize SearchBox spacing inside the aligned shell */
+.rci-search-wrap {
+  width: 100%;
+}
+
+.rci-search-wrap .searchbox-container {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.rci-search-wrap .searchbox-input-wrapper {
+  margin-top: 0;
+  margin-bottom: 0;
+  border-radius: 10px;
+  border: 1.5px solid #d774ad;
+  padding: 2px 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.rci-search-wrap .searchbox-input-wrapper:focus-within {
+  border-color: #c25695;
+  box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.16);
+}
+
+.rci-search-wrap .searchbox-input {
+  font-size: 15px;
+  padding: 11px 0;
+}
+
+.rci-search-wrap .searchbox-error,
+.rci-search-wrap .searchbox-loading {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+/* 3-column grid on desktop, 2-column grid on tablet/mobile */
+.rci-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+}
+
+.rci-card {
+  background-color: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  min-height: 168px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.rci-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  border-color: #ecc6dc;
+}
+
+.rci-card:active {
+  transform: translateY(0);
+}
+
+.rci-card:focus-visible {
+  outline: 2px solid #d774ad;
+  outline-offset: 2px;
+}
+
+.rci-card-icon {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.rci-card-label {
+  color: #0a3161;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.rci-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #64748b;
+  padding: 32px 16px;
+  background: #ffffff;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+}
+
+@media (max-width: 991.98px) {
+  .rci-inner {
+    gap: 18px;
+  }
+
+  .rci-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rci-inner {
+    gap: 14px;
+  }
+
+  .rci-search-wrap .searchbox-input {
+    font-size: 14.5px;
+    padding: 10px 0;
+  }
+
+  .rci-grid {
+    gap: 12px;
+  }
+
+  .rci-card {
+    min-height: 132px;
+    padding: 16px 10px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+
+  .rci-card-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .rci-card-label {
+    font-size: 14.5px;
+  }
+}

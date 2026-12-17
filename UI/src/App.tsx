@@ -47,6 +47,8 @@ import refreshToken from './components/refreshToken';
 import ScrollToTop from './ScrollToTop';
 import Reports from "./components/Reports";
 import UserManagement from "./components/UserManagement";
+import AppShell from "./components/AppShell";
+import './components/CommonTheme.css';
 
 
 
@@ -74,7 +76,8 @@ const App: React.FC = () => {
           path="/*"
           element={
             <AuthGuard>
-              <Routes>
+              <AppShell>
+                <Routes>
                 <Route path="/HomePage" element={<HomePage />} />
                 <Route path="/QuestionnaireSetup" element={<QuestionnaireSetup />} />
                 <Route path="/create-outreach-clinic" element={<OutreachClinicCreation />} />
@@ -119,7 +122,8 @@ const App: React.FC = () => {
 
 
                 
-              </Routes>
+                </Routes>
+              </AppShell>
             </AuthGuard>
           }
         />

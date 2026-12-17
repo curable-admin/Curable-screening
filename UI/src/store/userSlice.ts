@@ -141,6 +141,7 @@ export default slice.reducer;
 // selectors
 export const selectTenantName = (state: RootState) => state.user.tenantName || 'Cancer Institute';
 export const selectUserName = (state: RootState) => state.user.userName || 'Guest';
+export const selectRoleName = (state: RootState) => state.user.roleName || '';
 export const selectMenus = (state: RootState) => state.user.menus;
 export const selectShowLocalName = (state: RootState) => state.user.showLocalName ?? false;
 

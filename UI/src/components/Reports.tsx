@@ -166,9 +166,9 @@ const Reports: React.FC = () => {
           : campOptions.map((camp) => camp.campId);
 
       const response = await axios.post(
-        `${config.appURL}/curable/camps-report`,
+        `${config.appURL}/curable/api/reports/dynamic-screening/csv`,
         {
-          ids: idsToSend,
+          campIds: idsToSend,
           startDate: formatDate(startDate),
           endDate: formatDate(endDate),
           reportType: downloadBy,
@@ -258,9 +258,9 @@ const Reports: React.FC = () => {
             <option value="Outreachclinic">Outreach Clinic</option>
             <option value="Patientregistration">Patient Registration</option>
             <option value="Screening">Screening</option>
-            <option value="Clinical_Evaluation">Clinical Evaluation</option>
+            <option value="Clinical">Clinical Evaluation</option>
             <option value="SavedPatient">Saved Patient</option>
-            <option value="Consolidated">Consolidated Report</option>
+            <option value="CONSOLIDATION">Consolidated Report</option>
           </select>
         </label>
 

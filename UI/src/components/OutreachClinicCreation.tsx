@@ -11,6 +11,8 @@ import ResourcePlanning from './ResourcePlanning';
 import Header1 from './Header1';
 import config from '../config';
 import { Calendar } from 'primereact/calendar';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import 'primereact/resources/themes/saga-blue/theme.css'; // Theme
 import 'primereact/resources/primereact.min.css'; // Core CSS
 import 'primeicons/primeicons.css'; // Iconsimport "react-datepicker/dist/react-datepicker.css"; 
@@ -357,7 +359,16 @@ const OutreachClinicCreation: React.FC = () => {
         <div className="container2">
             <form className="clinic-form" onSubmit={handleNextClick}>
                 <Header1 />
-                <h1 style={{ color: 'darkblue' }}>Outreach Clinic Creation</h1>
+                <button
+                    type="button"
+                    className="app-back-link"
+                    onClick={() => navigate('/HomePage')}
+                    style={{ marginBottom: '8px' }}
+                >
+                    <FontAwesomeIcon icon={faChevronLeft} />
+                    <span>Outreach Clinic</span>
+                </button>
+                <h1 style={{ color: '#0a3161' }}>Outreach Clinic Creation</h1>
                 <label>
                     <span style={{ color: "black" }}>  Outreach Clinic Name*:</span> <span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
                     <input
@@ -610,17 +621,19 @@ const OutreachClinicCreation: React.FC = () => {
                         Please select at least one screening.
                     </p>
                 )}
-                <center><button type="submit" className="submit-button1">
-                    Next
-                </button></center>
-            </form>
-        
-            <div className="footer-container">
-                <div className="footer-content">
-                    <p className="footer-text">Powered By</p>
-                    <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
+                <div className="app-form-actions">
+                    <button
+                        type="button"
+                        className="app-btn-outline"
+                        onClick={() => navigate('/HomePage')}
+                    >
+                        Cancel
+                    </button>
+                    <button type="submit" className="app-btn-primary">
+                        Next
+                    </button>
                 </div>
-            </div>
+            </form>
             {/* Duplicate Clinic ID Modal */}
             {showDuplicateModal && (
                 <div className="custom-modal">

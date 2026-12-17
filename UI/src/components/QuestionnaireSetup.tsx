@@ -4,6 +4,8 @@ import './QuestionnaireSetup.css';
 import Header1 from './Header1';
 import axios from 'axios';
 import config from '../config';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 
 interface SubDiseaseType {
     id: number;
@@ -345,7 +347,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 params: [
                     {
                         values: ['Yes', 'No', 'Not now'],
-                        testName: questionnaireTitle,
+                        testName: `${questionnaireTitle} Examination`,
                         condition: [
                             ...addedQuestions.map((question) => ({ enabledField: question.text, triggerValue: 'Yes' })),
                             ...(clinicalLevel === 'Yes' ? [{ enabledField: 'Referral', triggerValue: 'Yes' }] : []),
@@ -1359,6 +1361,15 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <Header1 />
 
             <main className="questionnaire-home-content">
+                <button
+                    type="button"
+                    className="app-back-link"
+                    onClick={() => navigate('/responsive-cancer-institute')}
+                    style={{ marginBottom: '10px' }}
+                >
+                    <FontAwesomeIcon icon={faChevronLeft} />
+                    <span>Home</span>
+                </button>
                 <h2>Set up Questionnaire</h2>
                 <p className="questionnaire-subtitle">Questionnaires your staff use at screening.</p>
 

@@ -4,9 +4,10 @@ import "./ProfileScreen.css";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { useDispatch, useSelector } from 'react-redux';
 import { setShowLocalName } from '../store/userSlice';
-import './HomePage.css'; // Assuming you are keeping it for other styles
-import config from '../config';  // Import the config file
+import './HomePage.css';
+import config from '../config';
 import Header1 from "./Header1";
+import Loader from "./common/Loader";
 interface ProfileData {
   gender: string;
   id: number;
@@ -69,26 +70,6 @@ const ProfilePage: React.FC = () => {
     fetchProfileData();
   }, []);
 
-  const handlePasswordVisibility = () => {
-    const passwordField = document.querySelector<HTMLInputElement>(".password-field-wrapper input");
-    const eyeIcon = document.querySelector<HTMLElement>(".password-field-wrapper i");
-
-    if (passwordField && eyeIcon) {
-      if (passwordField.type === "password") {
-        passwordField.type = "text";
-      
-        eyeIcon.classList.remove("fa-eye");
-        eyeIcon.classList.add("fa-eye-slash");
-       
-      } else {
-        passwordField.type = "password";
-        eyeIcon.classList.remove("fa-eye-slash");
-        eyeIcon.classList.add("fa-eye");
-       
-      }
-    }
-  };
-
   const handleUpdate = async () => {
     const token = localStorage.getItem("token");
 
@@ -132,75 +113,122 @@ const ProfilePage: React.FC = () => {
   };
 
   return (
-    <>
-    <div  className="container20">
-    <Header1 />
-    </div>
-    
-      <div className="profile-page-container">
-      
-      <div className="profile-header-container">
-        <div className="profile-account-icon-wrapper">
-          <div className="profile-account-icon">
-            <i className="fa fa-user-circle"></i>
-          </div>
-          <div className="profile-edit-icon">
-            
+    <div className="container2 profile-page-container">
+      <Loader isLoading={loading} />
+      <Header1 />
+
+      <div className="profile-page-top">
+        <h1 className="new-screening-title">Edit Profile</h1>
+        <div className="profile-header-container">
+          <div className="profile-account-icon-wrapper">
+            <div className="profile-account-icon">
+              <i className="fa fa-user-circle" aria-hidden="true"></i>
+            </div>
           </div>
         </div>
       </div>
-      <form className="profile-form-container">
-        <label>Username:</label>
-        <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
 
-        <label>Gender:</label>
-<div className="gender-button-group">
-  {["MALE", "FEMALE", "OTHER"].map((option) => (
-    <button
-      key={option}
-      type="button"
-      className={`gender-button ${gender === option ? "active" : ""}`}
-      onClick={() => setGender(option)}
-    >
-      {option.charAt(0) + option.slice(1).toLowerCase()}
-    </button>
-  ))}
-</div>
+      {error && <p className="errors_message">{error}</p>}
 
-        <label>Mobile Number:</label>
-  <input type="text" value={phoneNo} onChange={(e) => setPhoneNo(e.target.value)} />
+      <form
+        className="clinic-details-form-newscreening profile-form-container"
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleUpdate();
+        }}
+      >
+        <div className="form-group">
+          <label htmlFor="profile-username">Username:</label>
+          <input
+            id="profile-username"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
 
-  <label>Role:</label>
-  <input type="text" value={roleName} disabled style={{ background: '#f0f0f0' }} />
+        <div className="form-group">
+          <label>Gender:</label>
+          <div className="gender-button-group">
+            {["MALE", "FEMALE", "OTHER"].map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={`gender-btn gender-button ${
+                  (gender || "").toUpperCase() === option ? "active" : ""
+                }`}
+                onClick={() => setGender(option)}
+              >
+                {option.charAt(0) + option.slice(1).toLowerCase()}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        <label>Change Password:</label>
-        <div className="password-field-wrapper">
-        <input
+        <div className="form-group">
+          <label htmlFor="profile-mobile">Mobile Number:</label>
+          <input
+            id="profile-mobile"
+            type="text"
+            inputMode="numeric"
+            value={phoneNo}
+            onChange={(e) => setPhoneNo(e.target.value)}
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="profile-role">Role:</label>
+          <input
+            id="profile-role"
+            type="text"
+            value={roleName}
+            disabled
+            className="profile-disabled-input"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="profile-password">Change Password:</label>
+          <div className="password-field-wrapper">
+            <input
+              id="profile-password"
               type={showPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            {showPassword ? (
-              <VisibilityOff className="eye-icon" onClick={() => setShowPassword(false)} />
-            ) : (
-              <Visibility className="eye-icon" onClick={() => setShowPassword(true)} />
-            )}
+            <button
+              type="button"
+              className="profile-eye-btn"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                <VisibilityOff className="eye-icon" />
+              ) : (
+                <Visibility className="eye-icon" />
+              )}
+            </button>
+          </div>
         </div>
-        <center className="buttons">
-        <button  style={{marginBottom:"40px",borderRadius:'25px'}} type="button" className="Finish-Homebutton" onClick={handleUpdate}>
-          Update
-        </button>
-        </center>
+
+        <div className="profile-actions">
+          <button type="submit" className="app-btn-primary profile-update-btn">
+            Update
+          </button>
+        </div>
       </form>
-     <footer className="footer-container-fixed">
+
+      <footer className="footer-container-fixed">
         <div className="footer-content">
           <p className="footer-text">Powered By</p>
-          <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
+          <img
+            src="/assets/Curable logo - rectangle with black text.png"
+            alt="Curable Logo"
+            className="footer-logo"
+          />
         </div>
       </footer>
     </div>
-    </>
-  
   );
 };
 
