@@ -206,23 +206,46 @@ public class DiseaseTestMasterService {
 		Long clinicalId = null;
 		Long diseaseMasterId = null;
 
+		if (!screeningDtos.isEmpty()) {
+
+			DiseaseTestMasterDTO screeningDto = screeningDtos.get(0);
+
+			if (screeningDto.getDiseaseMasterId() != null) {
+
+				diseaseMasterId = screeningDto.getDiseaseMasterId();
+
+			} else if (screeningDto.getDieaseMasterDescription() != null
+					&& !screeningDto.getDieaseMasterDescription().trim().isEmpty()) {
+
+				String diseaseDescription = screeningDto.getDieaseMasterDescription().trim();
+
+				Optional<DiseaseMaster> existingDisease = diseaseMasterRepository
+						.findByDescriptionIgnoreCase(diseaseDescription);
+
+				if (existingDisease.isPresent()) {
+
+					diseaseMasterId = existingDisease.get().getId();
+
+				} else {
+
+					DiseaseMaster diseaseMaster = new DiseaseMaster(
+							null,
+							diseaseDescription,
+							diseaseDescription);
+
+					diseaseMasterId = diseaseMasterRepository.save(diseaseMaster).getId();
+				}
+			}
+		}
+
 		// 4. Save CLINICAL and retrieve generated ID
 		DiseaseTestMaster savedClinical = null;
 		if (!clinicalDtos.isEmpty()) {
-
 			DiseaseTestMasterDTO clinicalDto = clinicalDtos.get(0);
-
 			if (StringUtils.isBlank(clinicalDto.getCondition())) {
 				clinicalDto.setCondition(">=0");
 			}
-			if (clinicalDto.getDiseaseMasterId() == null && clinicalDto.getDieaseMasterDescription() != null) {
-				diseaseMasterId = diseaseMasterRepository.save(new DiseaseMaster(diseaseMasterId,
-						clinicalDto.getDieaseMasterDescription(), clinicalDto.getDieaseMasterDescription())).getId();
-				clinicalDto.setDiseaseMasterId(diseaseMasterId);
-			} else {
-				diseaseMasterId = clinicalDto.getDiseaseMasterId();
-			}
-
+			clinicalDto.setDiseaseMasterId(diseaseMasterId);
 			savedClinical = diseaseTestMasterRepository.save(
 					diseaseTestMasterMapper.toEntity(clinicalDto));
 
@@ -235,16 +258,8 @@ public class DiseaseTestMasterService {
 		if (StringUtils.isBlank(screeningDto.getCondition())) {
 			screeningDto.setCondition(">=0");
 		}
-
 		screeningDto.setDiseaseTestId(clinicalId);
-		if (diseaseMasterId == null) {
-			diseaseMasterId = diseaseMasterRepository.save(new DiseaseMaster(diseaseMasterId,
-					screeningDto.getDieaseMasterDescription(), screeningDto.getDieaseMasterDescription())).getId();
-			screeningDto.setDiseaseMasterId(diseaseMasterId);
-		} else if (screeningDto.getDiseaseMasterId() == null) {
-			screeningDto.setDiseaseMasterId(diseaseMasterId);
-		}
-
+		screeningDto.setDiseaseMasterId(diseaseMasterId);
 		DiseaseTestMaster savedScreening = diseaseTestMasterRepository.save(
 				diseaseTestMasterMapper.toEntity(screeningDto));
 

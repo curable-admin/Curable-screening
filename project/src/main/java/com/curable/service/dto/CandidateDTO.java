@@ -55,6 +55,7 @@ public class CandidateDTO implements Serializable {
 	private String lastVistCompletedDate;
 	private String createdDate;
 	private Boolean duplicate;
+	
 
 	public String getLastVistCompletedDate() {
 		return lastVistCompletedDate;

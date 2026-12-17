@@ -218,7 +218,8 @@ public class CandidateService {
 		dto.setRegistraionId(campPrefix + streetId + generateRegSequenceBasedOnCamp(dto.getCampId()));
 		dto.setGender(normalizeGender(dto.getGender()));
 	}
-    // Real method for patient reg
+
+	// Real method for patient reg
 	@org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
 	public CandidateDTO save(CandidateDTO candidateDTO) {
 		CandidateDTO result;
@@ -251,7 +252,13 @@ public class CandidateService {
 				if (result.getGender() != null) {
 					if (candidateDTO.getScreenId() == 1) {
 						candidate.setIsRecordDeleted(false);
-						buildAndSaveCandidateTestsByCamp(candidate.getId(), candidateDTO, null);
+						boolean atleastOneScreening = buildAndSaveCandidateTestsByCamp(candidate.getId(), candidateDTO,
+								null);
+						if (!atleastOneScreening) {
+							candidate.setConsentDate(Instant.now());
+							candidate.setConsentSign("Screening not required");
+						}
+
 					}
 
 				}
@@ -270,16 +277,26 @@ public class CandidateService {
 				} else if (candidateDTO.getScreenId() == 1) {
 					long alreadyEntrolled = candidateTestRepository
 							.countByCandidate_IdAndIsRecordDeletedFalse(candidateDTO.getId());
-
+					boolean atleastOneScreening = true;
 					if (alreadyEntrolled == 0
 							|| (candidateDTO.getRevisitStatus() != null && candidateDTO.getRevisitStatus() == 1)) {
-						buildAndSaveCandidateTestsByCamp(candidateDTO.getId(), candidateDTO, null);
+						atleastOneScreening = buildAndSaveCandidateTestsByCamp(candidateDTO.getId(),
+								candidateDTO, null);
 
 					}
-					candidateRepository.markAsActive(candidateDTO.getId(), candidateDTO.getName(),
-							candidateDTO.getMobileNo(), candidateDTO.getGender(), candidateDTO.getAge(),
-							candidateDTO.getAddress(), candidateDTO.getStreetId(),
-							CommonUtil.getApproxDob(candidateDTO.getAge()), false, true);
+					if (atleastOneScreening) {
+						candidateRepository.markAsActive(candidateDTO.getId(), candidateDTO.getName(),
+								candidateDTO.getMobileNo(), candidateDTO.getGender(), candidateDTO.getAge(),
+								candidateDTO.getAddress(), candidateDTO.getStreetId(),
+								CommonUtil.getApproxDob(candidateDTO.getAge()), false, true);
+					} else {
+						candidateRepository.markAsActiveAndNoScreeningNeeded(candidateDTO.getId(),
+								candidateDTO.getName(),
+								candidateDTO.getMobileNo(), candidateDTO.getGender(), candidateDTO.getAge(),
+								candidateDTO.getAddress(), candidateDTO.getStreetId(),
+								CommonUtil.getApproxDob(candidateDTO.getAge()), false, true);
+					}
+
 				} else if (candidateDTO.getScreenId() == 2) {
 
 					candidateRepository.markAsActiveV1(candidateDTO.getId(), candidateDTO.getName(),
@@ -563,7 +580,7 @@ public class CandidateService {
 	}
 
 	@Transactional(rollbackFor = Exception.class)
-	public void buildAndSaveCandidateTestsByCamp(Long candidateId, CandidateDTO candidateDTO, Long revisitId) {
+	public boolean buildAndSaveCandidateTestsByCamp(Long candidateId, CandidateDTO candidateDTO, Long revisitId) {
 		List<CandidateTest> candidateTests = new ArrayList<>();
 
 		Gender gender = candidateDTO.getGender() == Gender.OTHER ? Gender.FEMALE : candidateDTO.getGender();
@@ -577,18 +594,24 @@ public class CandidateService {
 				}
 				for (CampDisease campDisease : campDiseases) {
 					DiseaseTestMaster test = campDisease.getDiseaseTestMaster();
-					if (test != null && (test.getDefalutTest() || (!test.getDefalutTest()
-							&& CommonUtil.matchAge(test.getCondition(), candidateDTO.getAge())))) {
-						candidateTests.add(new CandidateTest(null, candidateMapper.fromId(candidateId),
-								test,
-								(revisitId == null ? null : candidateRevisitMapper.fromId(revisitId))));
+					if (test.getGender() != null) {
+						if (Gender.ALL.equals(test.getGender()) || gender.equals(test.getGender())) {
+							if (test != null && (test.getDefalutTest() || (!test.getDefalutTest()
+									&& CommonUtil.matchAge(test.getCondition(), candidateDTO.getAge())))) {
+								candidateTests.add(new CandidateTest(null, candidateMapper.fromId(candidateId),
+										test,
+										(revisitId == null ? null : candidateRevisitMapper.fromId(revisitId))));
+							}
+						}
 					}
 				}
 			}
 		}
 		if (!candidateTests.isEmpty()) {
 			candidateTestRepository.saveAll(candidateTests);
+			return true;
 		}
+		return false;
 	}
 
 	@Transactional(rollbackFor = Exception.class)

@@ -1,6 +1,7 @@
 package com.curable.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -25,4 +26,6 @@ public interface DiseaseMasterRepository
             @Param("newStatus") boolean newStatus);
 
     List<DiseaseMaster> findByIsRecordDeletedFalse();
+
+    Optional<DiseaseMaster> findByDescriptionIgnoreCase(String diseaseDescription);
 }
