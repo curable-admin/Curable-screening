@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import './HomePage.css';
 import Header from './Header';
 import SuccessMessage from './SuccessMessage';
 import ResourceAllocation from './ResourceAllocation';
@@ -117,86 +116,90 @@ const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     navigate('/resource-allocation', { state: { startDate,endDate,panchayatId,pincode,noCampcordinators,noDoctors,noNurses,noProgramCoordinators,noSocialWorkers,clinicName,clinicCode} });
   };
   return (
-     /*not uswcontainer21*/
-    <div className="container21">
-       <Header1 />
-              <Loader isLoading={loading} />
+    <div className="app-card">
+      <Header1 />
+      <Loader isLoading={loading} />
 
-      <h1 style={{ color: 'darkblue' }}>Resource Planning</h1>
-<form className="clinic-form" onSubmit={handleSubmit}>
-  <label><span style={{ color: "darkblue" }}>Program Co-ordinator:</span> </label>
-  <input
-    type="text"
-    inputMode="numeric"
-    placeholder="Enter No of Program Co-ordinators"
-    name="noProgramCoordinators"
-    value={formData.noProgramCoordinators}
-    onChange={handleChange}
-  />
-
-  <label><span style={{ color: "darkblue" }}>Outreach Clinic Coordinator:</span></label>
-  <input
-    type="text"
-    inputMode="numeric"
-    placeholder="Enter No of Outreach Clinic Coordinators"
-    name="noCampcordinators"
-    value={formData.noCampcordinators}
-    onChange={handleChange}
-  />
-
-  <label><span style={{ color: "darkblue" }}>Social Workers:</span></label>
-  <input
-    type="text"
-    inputMode="numeric"
-    placeholder="Enter No of Social Workers"
-    name="noSocialWorkers"
-    value={formData.noSocialWorkers}
-    onChange={handleChange}
-  />
-
-  <label><span style={{ color: "darkblue" }}>Nurses:</span></label>
-  <input
-    type="text"
-    inputMode="numeric"
-    placeholder="Enter No of Nurses"
-    name="noNurses"
-    value={formData.noNurses}
-    onChange={handleChange}
-  />
-
-  <label><span style={{ color: "darkblue" }}>Doctors:</span></label>
-  <input
-    type="text"
-    inputMode="numeric"
-    placeholder="Enter No of Doctors"
-    name="noDoctors"
-    value={formData.noDoctors}
-    onChange={handleChange}
-  />
-   <center>
-            <div className="buttons_resource">
-            {/* <button type="submit" className="Finish-extrawidtgh-button">
-             Prev
-              </button> */}
-              <button
-                type="button"
-                 className="Next-extrawidtgh-button"
-                onClick={handleAllocateResources}>Allocate Resources</button>
-              <button type="submit" className="Finish-extrawidtgh-button">
-              Submit
-              </button>
-            </div>
-          </center>
-          <br/>
-          
-      
-      </form>
-      <footer className="footer-container-fixed">
-        <div className="footer-content">
-          <p className="footer-text">Powered By</p>
-          <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
+      <h1 className="app-page-title">Resource Planning</h1>
+      <form className="app-form" onSubmit={handleSubmit}>
+        <div className="app-form-group">
+          <label className="app-label">Program Co-ordinator:</label>
+          <input
+            className="app-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter No of Program Co-ordinators"
+            name="noProgramCoordinators"
+            value={formData.noProgramCoordinators}
+            onChange={handleChange}
+          />
         </div>
-      </footer>
+
+        <div className="app-form-group">
+          <label className="app-label">Outreach Clinic Coordinator:</label>
+          <input
+            className="app-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter No of Outreach Clinic Coordinators"
+            name="noCampcordinators"
+            value={formData.noCampcordinators}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="app-form-group">
+          <label className="app-label">Social Workers:</label>
+          <input
+            className="app-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter No of Social Workers"
+            name="noSocialWorkers"
+            value={formData.noSocialWorkers}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="app-form-group">
+          <label className="app-label">Nurses:</label>
+          <input
+            className="app-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter No of Nurses"
+            name="noNurses"
+            value={formData.noNurses}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="app-form-group">
+          <label className="app-label">Doctors:</label>
+          <input
+            className="app-input"
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter No of Doctors"
+            name="noDoctors"
+            value={formData.noDoctors}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="app-form-actions">
+          <button
+            type="button"
+            className="app-btn-outline"
+            onClick={handleAllocateResources}
+          >
+            Allocate Resources
+          </button>
+          <button type="submit" className="app-btn-primary">
+            Submit
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

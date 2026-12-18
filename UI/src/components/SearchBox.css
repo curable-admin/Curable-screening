@@ -159,3 +159,42 @@
   margin-top: -40px;
 }
 }
+
+/* ---------- Dark Mode Overrides ---------- */
+[data-theme="dark"] .searchbox-input-wrapper {
+  background: var(--app-color-input-bg);
+  border-color: var(--app-color-primary);
+}
+
+[data-theme="dark"] .searchbox-input {
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .searchbox-input::placeholder {
+  color: var(--app-color-text-muted);
+}
+
+[data-theme="dark"] .searchbox-result-box,
+[data-theme="dark"] .searchbox-no-result {
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-card-border);
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .searchbox-found-title,
+[data-theme="dark"] .searchbox-patient-name,
+[data-theme="dark"] .searchbox-no-result-title {
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .searchbox-patient-reg,
+[data-theme="dark"] .searchbox-patient-spouse,
+[data-theme="dark"] .searchbox-patient-father,
+[data-theme="dark"] .searchbox-patient-lastvisit,
+[data-theme="dark"] .searchbox-no-result-desc {
+  color: var(--app-color-text-secondary);
+}
+
+[data-theme="dark"] .searchbox-error {
+  color: var(--app-color-error);
+}

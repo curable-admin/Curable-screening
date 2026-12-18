@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import './FamilyPersonalDetails.css';
 import { useNavigate, useLocation } from "react-router-dom";
 import Header1 from './Header1';
 import config from '../config';

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography } from '@mui/material';
-import '../components/OutreachClinicInfo.css';
 import Header from './Header';
 import Header1 from './Header1';
 import config from '../config';  // Import the config file
@@ -125,45 +124,37 @@ const EditUserManagement: React.FC = () => {
   );
 
   return (
-    <div className="container2">
+    <div className="app-card">
       <Header1 />
- <div className="title">
-         
-        <h1 style={{ color: 'darkblue' }}> Edit User Management:</h1>
-      </div>
-      <div className="search-section">
+      <h1 className="app-page-title">Edit User Management:</h1>
+
+      <div className="app-search-bar">
         <input
           id="search"
           type="text"
-          className="search-input"
-              placeholder="Search by name or email"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();       
-                  handleSearch();           
-                }
-              }}
+          className="app-search-input"
+          placeholder="Search by name or email"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSearch();
+            }
+          }}
         />
         <button
-          className="search-button"
+          className="app-search-btn"
           onClick={handleSearch}
           aria-label="Search"
           disabled={loading}
         >
-           {loading ? 'Searching...' : 'Search'}
+          {loading ? 'Searching...' : 'Search'}
         </button>
       </div>
 
-
-
       <main className="contentPatient">
-        <div className="search-container">
-         
-        </div>
-
-        {message && <div className="message">{message}</div>}
+        {message && <div className="app-error-text message">{message}</div>}
 
         {/* {hasDuplicateNames && (
           <div className="clinic-select-container">
@@ -180,24 +171,24 @@ const EditUserManagement: React.FC = () => {
         )} */}
 
         {filteredUsers.length > 0 && (
-          <div className="clinic-details-container">
+          <div className="app-record-list">
             {filteredUsers.map((user) => (
-              <div className="clinic-details" key={user.userId}>
-                <p>
+              <div className="app-record-card" key={user.userId}>
+                <p className="app-record-row">
                   <strong>User Name:</strong> <span>{user.userName}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Email:</strong> <span>{user.email}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Role:</strong> <span>{user.roleName}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Status:</strong> <span>{user.isRecordDeleted ? 'Inactive' : 'Active'}</span>
                 </p>
-                <div className="edit-button-container">
+                <div className="app-record-actions">
                   <button
-                    className={`edit-button ${!allowAllThree ? 'disabled-button' : ''}`}
+                    className={`app-btn-primary ${!allowAllThree ? 'app-btn-disabled' : ''}`}
                     disabled={!allowAllThree}
                     onClick={() => handleEditClick(user)}
                   >

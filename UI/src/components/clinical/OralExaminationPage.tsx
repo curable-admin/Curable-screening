@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './OralExaminationPage.css';
 import Header from '../Header';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";

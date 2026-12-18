@@ -1,24 +1,23 @@
 /* ============================================================
    Tree styles for "Screenings offered at this clinic"
-   Dedicated stylesheet — does not impact existing designs
+   Dedicated stylesheet — matches expected Outreach Clinic tree UI
    ============================================================ */
 
 .oc-tree {
-    border: 1px solid #ECEEF2;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 14px;
-    color: #1A2440;
+    border: 1px solid #e6e9ef;
+    border-radius: 10px;
+    background: #ffffff;
+    overflow: hidden;
     margin-top: 8px;
 }
 
 .oc-tr {
     display: flex;
     align-items: center;
-    padding: 0.5px 6px;
-    border-bottom: 0.5px solid #F0F1F4;
-    font-size: 14px;
-    color: #1A2440;
+    padding: 11px 14px;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #eef0f4;
 }
 
 .oc-tr:last-child {
@@ -27,13 +26,14 @@
 
 /* Level 1: Specialty (diseaseType) */
 .oc-tr1 {
-    font-weight: 600;
-    background: #FAFBFC;
+    background: #f8fafc;
 }
 
 /* Level 2: Individual screening (subDiseaseType) */
 .oc-tr2 {
-    padding-left: 44px;
+    background: #ffffff;
+    padding: 11px 14px 11px 44px;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 /* Toggle button (▸ / ▾) — borderless icon only */
@@ -48,14 +48,14 @@
     flex: 0 0 20px;
     border: none;
     background: transparent;
-    color: #5A6680;
-    font-size: 11px;
+    color: #0a3161;
+    font-size: 12px;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
-    margin: 0 8px 0 0;
+    margin: 0 10px 0 0;
     cursor: pointer;
     border-radius: 0;
     line-height: 1;
@@ -65,7 +65,7 @@
 }
 
 .oc-tr-tg:hover {
-    color: #0B3B6F;
+    color: #b83b7c;
 }
 
 /* Keep the glyph itself from affecting the button size across browsers */
@@ -75,9 +75,9 @@
     line-height: 20px;
 }
 
-/* Spacer for level 2 rows (aligns with toggle column) */
+/* Spacer for level 2 rows (aligns child checkbox cleanly under parent label) */
 .oc-tr-sp {
-    width: 20px;
+    width: 0;
     flex-shrink: 0;
 }
 
@@ -86,37 +86,48 @@
     display: flex;
     align-items: center;
     flex: 1;
+    margin: 0 !important;
+    padding: 0 !important;
     cursor: pointer;
 }
 
 .oc-tr-l input.oc-tree-checkbox {
-    width: 16px;
-    height: 16px;
-    accent-color: #D873AE;
-    margin: 0 6px 0 0;
+    width: 17px;
+    height: 17px;
+    accent-color: #d774ad;
+    margin: 0 10px 0 0;
     flex-shrink: 0;
+    cursor: pointer;
 }
 
 .oc-tr-l span.oc-tree-label {
-    font-size: 14px;
-    color: #1A2440;
+    font-family: var(--app-font-family, 'Figtree', sans-serif);
+    font-size: 14.5px;
     line-height: 1.4;
-    margin-left: 4px;
+    margin: 0;
 }
 
 .oc-tr1 .oc-tree-label {
     font-weight: 600;
+    color: #0f172a;
 }
 
 .oc-tr2 .oc-tree-label {
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1e293b;
 }
 
-/* ============================================================
-   Mobile view: keep the expand/collapse icon a fixed size so it
-   does not grow when toggling between ▸ (collapsed) and ▾ (expanded)
-   ============================================================ */
 @media (max-width: 768px) {
+    .oc-tr {
+        padding: 10px 12px;
+        min-height: 42px;
+    }
+
+    .oc-tr2 {
+        padding: 10px 12px 10px 40px;
+    }
+
     .oc-tr-tg,
     .oc-tr-tg::after {
         box-sizing: border-box;
@@ -127,9 +138,41 @@
         min-height: 20px;
         max-height: 20px;
         flex: 0 0 20px;
-        font-size: 11px;
+        font-size: 12px;
         line-height: 20px;
         padding: 0;
         overflow: hidden;
     }
+}
+
+/* ---------- Dark Mode Overrides ---------- */
+[data-theme="dark"] .oc-tree {
+  background: var(--app-color-surface);
+  border-color: var(--app-color-border);
+}
+
+[data-theme="dark"] .oc-tr {
+  border-bottom-color: var(--app-color-card-border);
+}
+
+[data-theme="dark"] .oc-tr1 {
+  background: var(--app-color-surface-muted);
+}
+
+[data-theme="dark"] .oc-tr2 {
+  background: var(--app-color-surface);
+  border-bottom-color: var(--app-color-card-border);
+}
+
+[data-theme="dark"] .oc-tr-tg {
+  color: var(--app-color-navy);
+}
+
+[data-theme="dark"] .oc-tr-tg:hover {
+  color: var(--app-color-primary-text);
+}
+
+[data-theme="dark"] .oc-tree-label,
+[data-theme="dark"] .oc-tr-tg .oc-tree-label {
+  color: var(--app-color-text);
 }

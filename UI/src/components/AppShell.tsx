@@ -208,6 +208,33 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
   const [isAccountDrawerOpen, setIsAccountDrawerOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('appTheme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.setAttribute('data-theme', 'dark');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    try {
+      localStorage.setItem('appTheme', theme);
+    } catch {
+      /* ignore storage errors */
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      document.documentElement.removeAttribute('data-theme');
+    };
+  }, []);
 
   const visibleMenus = menus.filter((m) => !isPatientsMenu(m?.menu, m?.url));
   const patientsMenu = menus.find((m) => isPatientsMenu(m?.menu, m?.url));
@@ -368,6 +395,15 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
             <div className="rci-header-right">
               {roleName && <span className="rci-role-label">{roleName}</span>}
+              <button
+                type="button"
+                className="rci-theme-btn"
+                onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+                aria-label={theme === 'dark' ? 'Switch to normal mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Normal mode' : 'Dark mode'}
+              >
+                <i className={theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon'} aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 className="rci-avatar-btn"

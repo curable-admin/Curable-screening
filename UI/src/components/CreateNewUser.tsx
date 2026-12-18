@@ -3,9 +3,6 @@ import axios from 'axios';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Header1 from './Header1';
 import config from '../config';
-import './Common.css';
-import './HomePage.css';
-import './CreateNewUser.css';
 import Loader from './common/Loader';
 
 type GenderUI = 'Male' | 'Female' | 'Other';
@@ -194,62 +191,62 @@ const CreateNewUser: React.FC = () => {
   const handleHospitalToggle = (id: number) => setHospitalIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]));
 
   return (
-    <div className="container2">
+    <div className="app-card">
       <Loader isLoading={loading} />
       <Header1 />
-      <form className="clinic-details-form-newscreening" onSubmit={e => { e.preventDefault(); handleCreate(); }} noValidate>
-        <h1 className="new-screening-title">{isEdit ? 'Edit User' : 'Create New User'}</h1>
+      <form className="app-form" onSubmit={e => { e.preventDefault(); handleCreate(); }} noValidate>
+        <h1 className="app-page-title">{isEdit ? 'Edit User' : 'Create New User'}</h1>
 
-        <div className="form-group">
-          <label style={{ color: 'black' }}><strong>Name</strong> <span style={{ color: 'red' }}>*</span>:</label>
-          <input type="text" placeholder="Enter Name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!errors.name} disabled={isEdit} />
-          {showErrors && errors.name && <p className="errors_message">{errors.name}</p>}
+        <div className="app-form-group">
+          <label className="app-label">Name <span style={{ color: 'red' }}>*</span>:</label>
+          <input className="app-input" type="text" placeholder="Enter Name" value={name} onChange={e => setName(e.target.value)} aria-invalid={!!errors.name} disabled={isEdit} />
+          {showErrors && errors.name && <p className="app-error-text errors_message">{errors.name}</p>}
         </div>
 
-        <div className="form-group">
-          <label style={{ color: 'black' }}><strong>Role</strong> <span style={{ color: 'red' }}>*</span>:</label>
-          <select value={roleId} onChange={e => setRoleId(e.target.value ? Number(e.target.value) : '')} aria-invalid={!!errors.roleId} disabled={isEdit}>
+        <div className="app-form-group">
+          <label className="app-label">Role <span style={{ color: 'red' }}>*</span>:</label>
+          <select className="app-input" value={roleId} onChange={e => setRoleId(e.target.value ? Number(e.target.value) : '')} aria-invalid={!!errors.roleId} disabled={isEdit}>
             <option value="">Select</option>
             {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
-          {showErrors && errors.roleId && <p className="errors_message">{errors.roleId}</p>}
+          {showErrors && errors.roleId && <p className="app-error-text errors_message">{errors.roleId}</p>}
         </div>
 
-        <div className="form-group">
-          <label style={{ color: 'black' }}><strong>Email ID</strong> <span style={{ color: 'red' }}>*</span>:</label>
-          <input type="email" placeholder="email" value={email} onChange={e => setEmail(e.target.value.trim())} aria-invalid={!!errors.email} disabled={isEdit} />
-          {showErrors && errors.email && <p className="errors_message">{errors.email}</p>}
+        <div className="app-form-group">
+          <label className="app-label">Email ID <span style={{ color: 'red' }}>*</span>:</label>
+          <input className="app-input" type="email" placeholder="email" value={email} onChange={e => setEmail(e.target.value.trim())} aria-invalid={!!errors.email} disabled={isEdit} />
+          {showErrors && errors.email && <p className="app-error-text errors_message">{errors.email}</p>}
         </div>
 
-        <div className="form-group">
-          <label style={{ color: 'black' }}><strong>Mobile</strong> <span style={{ color: 'red' }}>*</span>:</label>
-          <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={10} placeholder="10-digit number" value={phoneNo} onChange={e => { const v = e.target.value.replace(/\D/g, ''); if (v.length <= 10) setPhoneNo(v); }} aria-invalid={!!errors.phoneNo} disabled={isEdit} />
-          {showErrors && errors.phoneNo && <p className="errors_message">{errors.phoneNo}</p>}
+        <div className="app-form-group">
+          <label className="app-label">Mobile <span style={{ color: 'red' }}>*</span>:</label>
+          <input className="app-input" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={10} placeholder="10-digit number" value={phoneNo} onChange={e => { const v = e.target.value.replace(/\D/g, ''); if (v.length <= 10) setPhoneNo(v); }} aria-invalid={!!errors.phoneNo} disabled={isEdit} />
+          {showErrors && errors.phoneNo && <p className="app-error-text errors_message">{errors.phoneNo}</p>}
         </div>
 
-        <div className="form-group">
-          <label style={{ color: 'black' }}><strong>Gender</strong> <span style={{ color: 'red' }}>*</span>:</label>
-          <div className="gender-group">{(['Male','Female','Other'] as GenderUI[]).map(g => <button key={g} type="button" disabled={isEdit} className={`gender-btn ${gender === g ? 'active' : ''}`} aria-pressed={gender === g} onClick={() => setGender(g)}>{g}</button>)}</div>
-          {showErrors && errors.gender && <p className="errors_message">{errors.gender}</p>}
+        <div className="app-form-group">
+          <label className="app-label">Gender <span style={{ color: 'red' }}>*</span>:</label>
+          <div className="app-choice-group">{(['Male','Female','Other'] as GenderUI[]).map(g => <button key={g} type="button" disabled={isEdit} className={`app-choice-btn ${gender === g ? 'is-active' : ''}`} aria-pressed={gender === g} onClick={() => setGender(g)}>{g}</button>)}</div>
+          {showErrors && errors.gender && <p className="app-error-text errors_message">{errors.gender}</p>}
         </div>
 
         {/* Years of Experience removed per request */}
 
         {/* Password: hide in edit mode */}
         {!isEdit && (
-          <div className="form-group">
-            <label style={{ color: 'black' }}><strong>Password</strong> <span style={{ color: 'red' }}>*</span>:</label>
+          <div className="app-form-group">
+            <label className="app-label">Password <span style={{ color: 'red' }}>*</span>:</label>
             <div style={{ display: 'flex', gap: 8 }}>
-              <input type={showPwd ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!errors.password} placeholder="Enter password" />
+              <input className="app-input" type={showPwd ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!errors.password} placeholder="Enter password" />
             </div>
-            {showErrors && errors.password && <p className="errors_message">{errors.password}</p>}
+            {showErrors && errors.password && <p className="app-error-text errors_message">{errors.password}</p>}
           </div>
         )}
 
         {/* Status toggle shown only in edit mode */}
         {isEdit && (
-          <div className="form-group">
-            <label style={{ color: 'black' }}><strong>Status</strong>:</label>
+          <div className="app-form-group">
+            <label className="app-label">Status:</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 ,marginLeft:'10px'}}>
               <span style={{marginTop:"10px"}} className="toggle-label">{isActive ? 'Active' : 'Inactive'}</span>
 
@@ -268,24 +265,13 @@ const CreateNewUser: React.FC = () => {
           </div>
         )}
 
-        {showErrors && errors.form && <div className="errors_message" role="alert" aria-live="polite" style={{ marginBottom: 8 }}>{errors.form}</div>}
+        {showErrors && errors.form && <div className="app-error-text errors_message" role="alert" aria-live="polite" style={{ marginBottom: 8 }}>{errors.form}</div>}
 
-        <center style={{ marginTop: '30px' }}>
-          <div className="buttons">
-            <button type="button" className="Next-button Next-button_home" onClick={() => navigate(-1)} disabled={submitting}>Back</button>
-            <button type="submit" className="Finish-createbutton" disabled={submitting}>{submitting ? 'Creating...' : (isEdit ? 'Update' : 'Create')}</button>
-          </div>
-        </center>
-      </form>
-
-      <br />
-
-      <footer className="footer-container-fixed">
-        <div className="footer-content">
-          <p className="footer-text">Powered By</p>
-          <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
+        <div className="app-form-actions">
+          <button type="button" className="app-btn-outline" onClick={() => navigate(-1)} disabled={submitting}>Back</button>
+          <button type="submit" className="app-btn-primary" disabled={submitting}>{submitting ? 'Creating...' : (isEdit ? 'Update' : 'Create')}</button>
         </div>
-      </footer>
+      </form>
     </div>
   );
 };

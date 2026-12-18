@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import axios from "axios";
-import "./PatientSearchPage.css";
 import Header from "../Header";
 import Header1 from "../Header1";
 import config from '../../config'; 
@@ -256,41 +255,38 @@ console.log(selectedCandidateTestId,"selectedCandidateTestId")
   };
 
   return (
-    <div className="container10">
-       <Loader isLoading={loading} />
-       <Header1 />
-      <div className="title">
-         
-        <h1 style={{ color: 'darkblue' }}>Clinical Evaluation</h1>
-      </div>
-      <div className="search-section">
+    <div className="app-card">
+      <Loader isLoading={loading} />
+      <Header1 />
+      <h1 className="app-page-title">Clinical Evaluation</h1>
+
+      <div className="app-search-bar">
         <input
           id="search"
           type="text"
-          className="search-input"
- placeholder="Search by Patient name/id/mobile"
-           value={searchQuery}
+          className="app-search-input"
+          placeholder="Search by Patient name/id/mobile"
+          value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           aria-label="Search patient"
-           onKeyDown={(e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault(); 
-      handleSearch(); // trigger search
-    }
-  }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSearch();
+            }
+          }}
         />
         <button
-                   disabled={loading}
-
-          className="search-button"
- onClick={() => handleSearch()}
+          disabled={loading}
+          className="app-search-btn"
+          onClick={() => handleSearch()}
           aria-label="Search"
         >
           Search
         </button>
       </div>
 
-    {error && <p className="error center-message">{error}</p>}
+      {error && <p className="app-error-text error center-message">{error}</p>}
 
 {!loading && searchAttempted && patients.length === 0 && (
   <p className="no-data-message">No patient found</p>
@@ -367,9 +363,8 @@ console.log(selectedCandidateTestId,"selectedCandidateTestId")
             </select>
 
             <button
-              className={`next-button ${!allowAllThree ? 'disabled-button' : ''}`}
-
-              disabled={!allowAllThree }
+              className={`app-btn-primary next-button ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+              disabled={!allowAllThree}
               onClick={handleNext}
               aria-label="Next"
             >

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import axios from "axios";
-import "./PatientSearchPage.css";
 import Header from "../Header";
 import Header1 from "../Header1";
 import config from "../../config";
@@ -436,20 +435,16 @@ const formatDate = (dateValue: string | number | null) => {
   const goToNextGroup = () => goToPage(Math.min(totalPages, groupStartPage + pageGroupSize));
 
   return (
-    <div className="container10">
+    <div className="app-card">
       <Loader isLoading={loading} />
-       <Header1 />
-      
+      <Header1 />
 
-        <div className="title">
-          
-        <h1 style={{ color: 'darkblue' }}>Modify Screening Information</h1>
-      </div>
-  <div className="search-section_common">
+      <h1 className="app-page-title">Modify Screening Information</h1>
+
+      <div className="app-search-bar">
         <input
-                  className="search-input"
-
-           id="search"
+          className="app-search-input"
+          id="search"
           type="text"
           placeholder="Search by Patient name/id/mobile"
           value={searchQuery}
@@ -457,19 +452,20 @@ const formatDate = (dateValue: string | number | null) => {
           aria-label="Search patient"
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
-              e.preventDefault();       
-              handleSearch();           
+              e.preventDefault();
+              handleSearch();
             }
-          }}      />
+          }}
+        />
         <button
-           className={`search-button_common ${!allowAllThree ? 'disabled-button' : ''}`}
- onClick={() => handleSearch()}
-  disabled={!allowAllThree || loading}                >
-                  {loading ? 'Searching...' : 'Search'}
-         
+          className={`app-search-btn ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+          onClick={() => handleSearch()}
+          disabled={!allowAllThree || loading}
+        >
+          {loading ? 'Searching...' : 'Search'}
         </button>
       </div>
-  {error && <p className="error center-message">{error}</p>}
+      {error && <p className="app-error-text error center-message">{error}</p>}
 
       <div className="search-container">
 
@@ -592,10 +588,10 @@ const formatDate = (dateValue: string | number | null) => {
             </select>
 
             <button
-              disabled={!allowAllThree || prefillLoading }
+              disabled={!allowAllThree || prefillLoading}
               onClick={handleNext}
               aria-label="Next"
-              className={`next-button ${!allowAllThree || prefillLoading ? 'disabled-button' : ''}`}
+              className={`app-btn-primary next-button ${!allowAllThree || prefillLoading ? 'app-btn-disabled' : ''}`}
             >
               {prefillLoading ? 'Loading...' : 'Next'}
             </button>

@@ -231,3 +231,46 @@ h1 {
     font-size: 16px;
   }
 }
+
+/* ---------- Dark Mode Overrides ---------- */
+[data-theme="dark"] .content {
+  background-color: var(--app-color-surface);
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .content p,
+[data-theme="dark"] .reg-id-text,
+[data-theme="dark"] .screening-success-card p {
+  color: var(--app-color-text-secondary);
+}
+
+[data-theme="dark"] .content h1,
+[data-theme="dark"] .screening-success-card h1 {
+  color: var(--app-color-navy);
+}
+
+[data-theme="dark"] .clinic-id {
+  color: var(--app-color-text-muted);
+}
+
+[data-theme="dark"] .done-button,
+[data-theme="dark"] .home-button {
+  background-color: var(--app-color-surface-muted);
+  color: var(--app-color-primary-text);
+  border-color: var(--app-color-primary-border);
+}
+
+[data-theme="dark"] .screening-success-page {
+  background: transparent;
+}
+
+[data-theme="dark"] .screening-success-card {
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-card-border);
+}
+
+[data-theme="dark"] .screening-success-secondary {
+  background: var(--app-color-surface-muted);
+  color: var(--app-color-text);
+  border-color: var(--app-color-input-border);
+}

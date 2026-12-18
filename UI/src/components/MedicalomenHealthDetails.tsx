@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import Header from './Header';
-import './HomePage.css';
-import './NewScreeningEnrollment.css';
 import axios from 'axios';
 import { useNavigate, useLocation } from "react-router-dom";
 

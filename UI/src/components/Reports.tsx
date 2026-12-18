@@ -8,7 +8,6 @@ import {
 import axios from "axios";
 import Header1 from "./Header1";
 import config from "../config";
-import "./HomePage.css";
 
 interface ClinicOption {
   campId: number;
@@ -207,13 +206,15 @@ const Reports: React.FC = () => {
   };
 
   return (
-    <div className="container2">
-      <form className="clinic-form" onSubmit={handleDownload}>
+    <div className="app-card">
+      <form className="app-form" onSubmit={handleDownload}>
         <Header1 />
-        <h1 style={{ color: "darkblue" }}>Reports</h1>
+        <h1 className="app-page-title">Reports</h1>
 
-        <label className="report-label">
-          Start Date<span className="report-required">*</span>:
+        <div className="app-form-group">
+          <label className="app-label">
+            Start Date<span className="report-required">*</span>:
+          </label>
           <div className="input-with-icon">
             <Calendar
               value={startDate}
@@ -228,10 +229,12 @@ const Reports: React.FC = () => {
               alt="calendar icon"
             />
           </div>
-        </label>
+        </div>
 
-        <label className="report-label">
-          End Date<span className="report-required">*</span>:
+        <div className="app-form-group">
+          <label className="app-label">
+            End Date<span className="report-required">*</span>:
+          </label>
           <div className="input-with-icon">
             <Calendar
               value={endDate}
@@ -246,11 +249,14 @@ const Reports: React.FC = () => {
               alt="calendar icon"
             />
           </div>
-        </label>
+        </div>
 
-        <label className="report-label">
-          Report Type<span className="report-required">*</span>:
+        <div className="app-form-group">
+          <label className="app-label">
+            Report Type<span className="report-required">*</span>:
+          </label>
           <select
+            className="app-input"
             value={downloadBy}
             onChange={(e) => setDownloadBy(e.target.value)}
           >
@@ -262,11 +268,13 @@ const Reports: React.FC = () => {
             <option value="SavedPatient">Saved Patient</option>
             <option value="CONSOLIDATION">Consolidated Report</option>
           </select>
-        </label>
+        </div>
 
         {/* MultiSelect with custom "Select All" row */}
-        <label className="report-label">
-          Outreach Clinic Name:
+        <div className="app-form-group">
+          <label className="app-label">
+            Outreach Clinic Name:
+          </label>
           <div className="input-with-icon">
             <MultiSelect
               value={selectedCamps}
@@ -279,49 +287,24 @@ const Reports: React.FC = () => {
               onFilter={(e: MultiSelectFilterEvent) => handleFilter(e.filter)}
               placeholder={loading ? "Loading camps..." : "Select Outreach Clinics"}
               className="multi-select-dropdown"
-              showSelectAll={false}      // hide built-in checkbox
-              resetFilterOnHide={true}   // clear search when dropdown closes
+              showSelectAll={false}
+              resetFilterOnHide={true}
             />
           </div>
-        </label>
+        </div>
 
         {errorMsg && (
-          <center>
-            <p
-              className="submit-button1"
-              style={{
-                backgroundColor: "transparent",
-                color: "red",
-                border: "none",
-                boxShadow: "none",
-                cursor: "default",
-              }}
-            >
-              {errorMsg}
-            </p>
-          </center>
+          <p className="app-error-text" style={{ textAlign: "center", marginTop: "8px" }}>
+            {errorMsg}
+          </p>
         )}
 
-        <center>
-          <button type="submit" className="submit-button1">
+        <div className="app-form-actions is-single">
+          <button type="submit" className="app-btn-primary">
             Download
           </button>
-          <br />
-          <br /> <br />
-          <br />
-        </center>
-      </form>
-
-      <footer className="footer-container-fixed">
-        <div className="footer-content">
-          <p className="footer-text">Powered By</p>
-          <img
-            src="/assets/Curable logo - rectangle with black text.png"
-            alt="Curable Logo"
-            className="footer-logo"
-          />
         </div>
-      </footer>
+      </form>
     </div>
   );
 };

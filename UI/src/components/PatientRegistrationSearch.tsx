@@ -11,10 +11,8 @@ import {
   Button,
   Typography,
 } from '@mui/material';
-import '../components/OutreachClinicInfo.css';
 import Header1 from './Header1';
 import config from '../config';
-import './Common.css';
 
 
 // 👇 NEW: read privilege flags from Redux
@@ -198,40 +196,37 @@ const PatientRegistrationSearch: React.FC = () => {
   // debug: show filteredClinics during render (moved out of JSX)
   console.log(filteredClinics, 'filteredClinics');
   return (
-    <div className="container2">
-      <>
-       <Loader isLoading={loading} />
-      </>
+    <div className="app-card">
+      <Loader isLoading={loading} />
       <Header1 />
-      
-       <div className="title">
-          
-        <h1 style={{ color: 'darkblue' }}>Patient Registration</h1>
-      </div>
-  <div className="search-section_common">
+
+      <h1 className="app-page-title">Patient Registration</h1>
+
+      <div className="app-search-bar">
         <input
           id="search"
           type="text"
-          className="search-input"
-                placeholder="Enter Clinic ID/Name"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleSearch();
-                  }
-                }}        />
+          className="app-search-input"
+          placeholder="Enter Clinic ID/Name"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSearch();
+            }
+          }}
+        />
         <button
-           className={`search-button_common ${!allowAllThree ? 'disabled-button' : ''}`}
-                  onClick={handleSearch}
- disabled={!allowAllThree || loading}                >
-                  {loading ? 'Searching...' : 'Search'}
-        
+          className={`app-search-btn ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+          onClick={handleSearch}
+          disabled={!allowAllThree || loading}
+        >
+          {loading ? 'Searching...' : 'Search'}
         </button>
       </div>
 
-              {message && <p className="errors_message">{message}</p>}
+      {message && <p className="app-error-text errors_message">{message}</p>}
 
       <main className="contentPatient">
         <div className="search-section_patitent">
@@ -261,61 +256,52 @@ const PatientRegistrationSearch: React.FC = () => {
 
 
         {filteredClinics.length > 0 && (
-          <div className="clinic-details-container">
+          <div className="app-record-list">
             {filteredClinics.map((clinic) => (
-              <div className="clinic-details" key={clinic.id}>
-                <p>
+              <div className="app-record-card" key={clinic.id}>
+                <p className="app-record-row">
                   <strong>Outreach Clinic ID:</strong> <span>{clinic.id}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Outreach Clinic Name:</strong> <span>{clinic.name}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Pincode:</strong> <span>{clinic.pincode}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>State Name:</strong> <span>{clinic.state}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>District Name:</strong> <span>{clinic.district}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Taluk/Block Name:</strong> <span>{clinic.taluk}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Panchayat/Village Name:</strong> <span>{clinic.village}</span>
                 </p>
-                <p>
-                  <strong>Start Date:</strong> <span>
-  {new Date(clinic.displayStartDate)
-    .toLocaleDateString('en-GB')
-    .replaceAll('/', '-')}
-</span>
+                <p className="app-record-row">
+                  <strong>Start Date:</strong>{' '}
+                  <span>
+                    {new Date(clinic.displayStartDate)
+                      .toLocaleDateString('en-GB')
+                      .replaceAll('/', '-')}
+                  </span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>End Date:</strong> <span>{clinic.displayEndDate}</span>
                 </p>
 
-                <div className="edit-button-container">
+                <div className="app-record-actions">
                   {/* CREATE → Start Registration */}
                   {canCreate && (
                     <button
-                      className="edit-button"
+                      className="app-btn-primary"
                       onClick={() => handleEditClick(clinic)}
                     >
                       Start Registration
                     </button>
                   )}
-
-                  {/* EDIT → Example edit button (uncomment if needed) */}
-                  {/* {canEdit && (
-                    <button
-                      className="edit-button"
-                      onClick={() => {/* your edit flow */ /*}}
-                    >
-                      Edit Registration
-                    </button>
-                  )} */}
                 </div>
               </div>
             ))}

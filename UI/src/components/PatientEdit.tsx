@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography } from '@mui/material';
-import '../components/OutreachClinicInfo.css';  // Same CSS file
 import Header1 from './Header1';
 import config from '../config';  // Import the config file
 import { useSelector } from 'react-redux';
@@ -196,83 +195,78 @@ localStorage.removeItem("weightval");
   };
 
   return (
-    <div className="container2">
+    <div className="app-card">
       <Loader isLoading={loading} />
       <Header1 />
 
+      <h1 className="app-page-title">Modify Patient Information</h1>
 
-      
-        <div className="title">
-          
-        <h1 style={{ color: 'darkblue' }}>Modify Patient Information</h1>
-      </div>
-  <div className="search-section_common">
+      <div className="app-search-bar">
         <input
-                  className="search-input"
-
-           type="text"
- placeholder="Search by Patient name/id/mobile"
-               value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();       
-                  handleSearch();           
-                }
-              }} />
+          className="app-search-input"
+          type="text"
+          placeholder="Search by Patient name/id/mobile"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleSearch();
+            }
+          }}
+        />
         <button
-           className={`search-button_common ${!allowAllThree ? 'disabled-button' : ''}`}
- onClick={() => handleSearch()}
- disabled={loading}>                  {loading ? 'Searching...' : 'Search'}
-        
+          className={`app-search-btn ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+          onClick={() => handleSearch()}
+          disabled={loading}
+        >
+          {loading ? 'Searching...' : 'Search'}
         </button>
       </div>
 
-
       <main className="contentPatient">
-        <div className="search-container">
-         
-        </div>
-
-        {message && <div className="message">{message}</div>}
+        {message && <div className="app-error-text message">{message}</div>}
 
         {candidates.length > 0 && (
-          <div className="clinic-details-container">
+          <div className="app-record-list">
             {candidates.map((candidate) => (
-              <div className="clinic-details" key={candidate.id}>
-<p>
-  <strong>Individual Name:</strong>{" "}
-  <span>{candidate.name} </span>
-</p>
- <p><strong>RegistrationId:</strong> <span>{candidate.registrationId}</span></p>
-                {/* <p><strong>Date of Birth:</strong> <span>{candidate.dob?.split("-").reverse().join("-")}</span></p> */}
-                <p><strong>Age:</strong> <span>{candidate.age}</span></p>
-                <p><strong>Gender:</strong> <span>{candidate.gender}</span></p>
-                <p><strong>Spouse Name:</strong> <span>{candidate.spouseName}</span></p>
-                <p><strong>Father Name:</strong> <span>{candidate.fatherName}</span></p>
-                <p><strong>Mobile No:</strong> <span>{candidate.mobileNo}</span></p>
-                <div
-                  className="edit-button-container"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '12px',
-                    marginTop: '16px',
-                    width: '100%',
-                  }}
-                >
-                  <button  disabled={!allowAllThree }
-                    className={`edit-button ${!allowAllThree ? 'disabled-button' : ''}`}
-                    style={{ flex: '0 0 auto', width: '130px', maxWidth: '130px', margin: 0 }}
-                    onClick={() => handleViewClick(candidate.id,candidate)}
+              <div className="app-record-card" key={candidate.id}>
+                <p className="app-record-row">
+                  <strong>Individual Name:</strong>{' '}
+                  <span>{candidate.name}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>RegistrationId:</strong> <span>{candidate.registrationId}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>Age:</strong> <span>{candidate.age}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>Gender:</strong> <span>{candidate.gender}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>Spouse Name:</strong> <span>{candidate.spouseName}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>Father Name:</strong> <span>{candidate.fatherName}</span>
+                </p>
+                <p className="app-record-row">
+                  <strong>Mobile No:</strong> <span>{candidate.mobileNo}</span>
+                </p>
+                <div className="app-record-actions">
+                  <button
+                    disabled={!allowAllThree}
+                    className={`app-btn-outline ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+                    style={{ width: '130px', minWidth: '130px' }}
+                    onClick={() => handleViewClick(candidate.id, candidate)}
                   >
                     View
                   </button>
-                  <button  disabled={!allowAllThree }
-                    className={`edit-button ${!allowAllThree ? 'disabled-button' : ''}`}
-                    style={{ flex: '0 0 auto', width: '130px', maxWidth: '130px', margin: 0 }}
-                    onClick={() => handleEditClick(candidate.id,candidate)}
+                  <button
+                    disabled={!allowAllThree}
+                    className={`app-btn-primary ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+                    style={{ width: '130px', minWidth: '130px' }}
+                    onClick={() => handleEditClick(candidate.id, candidate)}
                   >
                     Edit
                   </button>

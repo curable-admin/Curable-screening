@@ -8,8 +8,6 @@ import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import config from '../config';
-import './Common.css';
-import './disease.css';
 import { useSelector } from 'react-redux';
 import { selectPrivilegeFlags, canAll } from '../store/userSlice';
 import Loader from "./common/Loader";

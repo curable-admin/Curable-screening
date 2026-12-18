@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Header1 from './Header1';
-import './HomePage.css';
-import './NewScreeningEnrollment.css';
 import config from '../config';  // Import the config file
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
@@ -11,7 +9,6 @@ import { Calendar } from 'primereact/calendar';
 import 'primereact/resources/themes/saga-blue/theme.css'; // Theme
 import 'primereact/resources/primereact.min.css'; // Core CSS
 import 'primeicons/primeicons.css'; // Icons
-import './Common.css';
 import Loader from './common/Loader';
 
 

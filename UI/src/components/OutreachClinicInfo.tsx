@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography } from '@mui/material';
-import '../components/OutreachClinicInfo.css';
 import Header from './Header';
 import Header1 from './Header1';
 import config from '../config';  // Import the config file
@@ -180,22 +179,18 @@ const OutreachClinicInfo: React.FC = () => {
   );
 
   return (
-    <div className="container2">
-             <>
-       <Loader isLoading={loading} />
-      </>
-
+    <div className="app-card">
+      <Loader isLoading={loading} />
       <Header1 />
- <div className="title">
-         
-        <h1 style={{ color: 'darkblue' }}> Edit Existing Outreach Clinic:</h1>
-      </div>
-      <div className="search-section">
+
+      <h1 className="app-page-title">Edit Existing Outreach Clinic:</h1>
+
+      <div className="app-search-bar">
         <input
           id="search"
           type="text"
-          className="search-input"
-                placeholder="Enter Clinic ID/Name"
+          className="app-search-input"
+          placeholder="Enter Clinic ID/Name"
           value={searchInput}
           onChange={(e) => {
             setSearchInput(e.target.value);
@@ -213,25 +208,18 @@ const OutreachClinicInfo: React.FC = () => {
           }}
         />
         <button
-          className="search-button"
+          className="app-search-btn"
           onClick={handleSearch}
           aria-label="Search"
           disabled={loading}
         >
-           {loading ? 'Searching...' : 'Search'}
+          {loading ? 'Searching...' : 'Search'}
         </button>
       </div>
-              {searchError && <p className="errors_message">{searchError}</p>}
-
-
-
+      {searchError && <p className="app-error-text errors_message">{searchError}</p>}
 
       <main className="contentPatient">
-        <div className="search-container">
-         
-        </div>
-
-        {message && <div className="message">{message}</div>}
+        {message && <div className="app-error-text message">{message}</div>}
 
         {/* {hasDuplicateNames && (
           <div className="clinic-select-container">
@@ -248,42 +236,40 @@ const OutreachClinicInfo: React.FC = () => {
         )} */}
 
         {filteredClinics.length > 0 && (
-          <div className="clinic-details-container">
+          <div className="app-record-list">
             {filteredClinics.map((clinic) => (
-              <div className="clinic-details" key={clinic.id}>
-                <p>
+              <div className="app-record-card" key={clinic.id}>
+                <p className="app-record-row">
                   <strong>Outreach Clinic ID:</strong> <span>{clinic.campIdPrefix}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Outreach Clinic Name:</strong> <span>{clinic.name}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Pincode:</strong> <span>{clinic.pincode}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>State Name:</strong> <span>{clinic.state}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>District Name:</strong> <span>{clinic.district}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Taluk/Block Name:</strong> <span>{clinic.taluk}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Panchayat/Village Name:</strong> <span>{clinic.village}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>Start Date:</strong> <span>{clinic.displayStartDate}</span>
                 </p>
-                <p>
+                <p className="app-record-row">
                   <strong>End Date:</strong> <span>{clinic.displayEndDate}</span>
                 </p>
-                <div className="edit-button-container">
+                <div className="app-record-actions">
                   <button
-                     className={`edit-button ${!allowAllThree ? 'disabled-button' : ''}`}
-
-                     disabled={!allowAllThree }             
-
+                    className={`app-btn-primary ${!allowAllThree ? 'app-btn-disabled' : ''}`}
+                    disabled={!allowAllThree}
                     onClick={() => handleEditClick(clinic)}
                   >
                     Edit

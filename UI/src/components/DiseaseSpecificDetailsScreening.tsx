@@ -7,8 +7,6 @@ import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import config from '../config';
-import './Common.css';
-import './disease.css';
 import Loader from './common/Loader';
 import { useNavigate, useLocation } from 'react-router-dom';
 

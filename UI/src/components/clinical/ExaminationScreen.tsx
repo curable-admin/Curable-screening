@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import './ExaminationScreen.css';
 import Header from '../Header';
 import Header1 from '../Header1';
 

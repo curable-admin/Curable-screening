@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { NavigateOptions, useNavigate,useLocation } from 'react-router-dom';
 import Header1 from './Header1';
-import './ParticipantDetails.css';
 import axios from 'axios';
 import config from '../config';
-import './NewScreeningEnrollment.css';
-import './Common.css';
 
 interface Habit {
   habit: string;

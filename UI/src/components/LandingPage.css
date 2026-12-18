@@ -151,3 +151,47 @@
     font-size: 14.5px;
   }
 }
+
+/* ---------- Dark Mode Overrides ---------- */
+[data-theme="dark"] .rci-search-wrap {
+  background-color: transparent;
+}
+
+[data-theme="dark"] .rci-search-wrap .searchbox-input-wrapper {
+  background-color: var(--app-color-input-bg);
+  border-color: var(--app-color-primary);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .rci-search-wrap .searchbox-input-wrapper:focus-within {
+  border-color: var(--app-color-primary-hover);
+  box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.16);
+}
+
+[data-theme="dark"] .rci-search-wrap .searchbox-input {
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .rci-search-wrap .searchbox-input::placeholder {
+  color: var(--app-color-text-muted);
+}
+
+[data-theme="dark"] .rci-card {
+  background-color: var(--app-color-surface);
+  border-color: var(--app-color-card-border);
+  box-shadow: var(--app-card-shadow);
+}
+
+[data-theme="dark"] .rci-card:hover {
+  border-color: var(--app-color-primary-border);
+}
+
+[data-theme="dark"] .rci-card-label {
+  color: var(--app-color-navy);
+}
+
+[data-theme="dark"] .rci-empty-state {
+  background: var(--app-color-surface);
+  border-color: var(--app-color-input-border);
+  color: var(--app-color-text-muted);
+}

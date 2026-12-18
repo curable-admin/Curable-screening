@@ -475,3 +475,77 @@
   padding: 2px;
   border-radius: 4px;
 }
+
+/* ---------- Dark Mode Overrides ---------- */
+[data-theme="dark"] .participant-container {
+  background-color: var(--app-color-surface);
+  border-color: var(--app-color-card-border);
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .participant-row,
+[data-theme="dark"] .pv-heading,
+[data-theme="dark"] .pv-date,
+[data-theme="dark"] .pv-event-title,
+[data-theme="dark"] .pv-detail-card,
+[data-theme="dark"] .pv-detail-card b,
+[data-theme="dark"] .pv-sheet-header {
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .pv-line {
+  background: var(--app-color-input-border);
+}
+
+[data-theme="dark"] .pv-circle {
+  background: var(--app-color-surface);
+}
+
+[data-theme="dark"] .pv-badge.completed {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+[data-theme="dark"] .pv-badge.pending {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .pv-completed-row {
+  color: #34d399;
+}
+
+[data-theme="dark"] .pv-referral,
+[data-theme="dark"] .pv-edit {
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .pv-btn-back {
+  background: var(--app-color-surface);
+  color: var(--app-color-primary-text);
+  border-color: var(--app-color-primary-border);
+}
+
+[data-theme="dark"] .pv-sheet {
+  background: var(--app-color-surface);
+  color: var(--app-color-text);
+  border-top: 1px solid var(--app-color-card-border);
+}
+
+[data-theme="dark"] .pv-detail-card {
+  background: var(--app-color-surface-muted);
+  border-color: var(--app-color-input-border);
+}
+
+[data-theme="dark"] .pv-detail-card p,
+[data-theme="dark"] .pv-detail-card div,
+[data-theme="dark"] .pv-detail-card span,
+[data-theme="dark"] .footer-text {
+  color: var(--app-color-text-secondary);
+}
+
+[data-theme="dark"] .pv-buttons,
+[data-theme="dark"] .container21 .footer-container-fixed,
+[data-theme="dark"] .footer-container-fixed {
+  background-color: #111827;
+}

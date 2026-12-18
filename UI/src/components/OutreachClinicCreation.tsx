@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import './HomePage.css';
 import './OutreachClinicCreationTree.css';
 import axios from 'axios';
 import Header from './Header';
@@ -356,8 +355,8 @@ const OutreachClinicCreation: React.FC = () => {
         setPendingNextState(null);
     };
     return (
-        <div className="container2">
-            <form className="clinic-form" onSubmit={handleNextClick}>
+        <div className="app-card">
+            <form className="app-form" onSubmit={handleNextClick}>
                 <Header1 />
                 <button
                     type="button"
@@ -368,7 +367,7 @@ const OutreachClinicCreation: React.FC = () => {
                     <FontAwesomeIcon icon={faChevronLeft} />
                     <span>Outreach Clinic</span>
                 </button>
-                <h1 style={{ color: '#0a3161' }}>Outreach Clinic Creation</h1>
+                <h1 className="app-page-title">Outreach Clinic Creation</h1>
                 <label>
                     <span style={{ color: "black" }}>  Outreach Clinic Name*:</span> <span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
                     <input

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import './ResourceAllocation.css';
 import Header1 from './Header1';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Select, { MultiValue, GroupBase } from 'react-select';
@@ -221,15 +220,15 @@ useEffect(() => {
             formData.doctors.length === 0, "formData");
 }, [formData]);
   return (
-    <div className="container2">
-      <form className="clinic-form" onSubmit={handleSubmit}>
+    <div className="app-card">
+      <form className="app-form" onSubmit={handleSubmit}>
         <Header1 />
-        
-      <NoDataModal show={showNoDataModal} onOk={handleNoDataOk} />
 
-        <h1 style={{ color: 'darkblue' }}>Resource Allocation</h1>
-        <div className="form-group">
-          <label className="label">Program Co-ordinator:</label>
+        <NoDataModal show={showNoDataModal} onOk={handleNoDataOk} />
+
+        <h1 className="app-page-title">Resource Allocation</h1>
+        <div className="app-form-group">
+          <label className="app-label">Program Co-ordinator:</label>
           <Select<SelectOption, true, GroupBase<SelectOption>>
             isMulti
             name="programCoordinators"
@@ -319,45 +318,32 @@ useEffect(() => {
     <p className="error-text">{errors.doctors}</p>
   )}
         </div>
-        <button
-        style={{marginBottom:'40px'}}
-          className={
-    formData.programCoordinators.length === 0 &&
-    formData.campCoordinators.length === 0 &&
-    formData.socialWorkers.length === 0 &&
-    formData.doctors.length === 0 &&
-    formData.nurses.length === 0
-      ? "submit-button submit-button-disabled"
-      : "submit-button"
-  }
-          type="submit"
-          disabled={
-            formData.programCoordinators.length === 0 &&
-            formData.campCoordinators.length === 0 &&
-            formData.socialWorkers.length === 0 &&
-            formData.doctors.length === 0 &&
-            formData.nurses.length === 0
-          }
+        <div className="app-form-actions is-single">
+          <button
+            className={`app-btn-primary ${
+              formData.programCoordinators.length === 0 &&
+              formData.campCoordinators.length === 0 &&
+              formData.socialWorkers.length === 0 &&
+              formData.doctors.length === 0 &&
+              formData.nurses.length === 0
+                ? "app-btn-disabled"
+                : ""
+            }`}
+            type="submit"
+            disabled={
+              formData.programCoordinators.length === 0 &&
+              formData.campCoordinators.length === 0 &&
+              formData.socialWorkers.length === 0 &&
+              formData.doctors.length === 0 &&
+              formData.nurses.length === 0
+            }
           >
             Submit
           </button>
-        </form>
-        
-        <br/>
-                <br/>
-        <br/>
-
-       
-
-
-        <footer className="footer-container-fixed">
-          <div className="footer-content">
-            <p className="footer-text">Powered By</p>
-            <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
-          </div>
-        </footer>
-      </div>
-    );
+        </div>
+      </form>
+    </div>
+  );
   };
   
   export default ResourceAllocation;

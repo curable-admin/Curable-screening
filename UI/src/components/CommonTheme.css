@@ -1,17 +1,18 @@
 /* ==========================================================================
-   CommonTheme.css — Shared Typography, Colors & Button System (Web & Mobile)
-   Applied uniformly across all menu pages inside .rci-page-host.
-   Matches the Patient Registration reference design.
+   CommonTheme.css — Unified Design System & Shared Layout Primitives
+   Single source of truth for Web & Mobile across all pages inside .rci-page-host.
+   Edit tokens in :root to update typography, colors, spacing, and buttons globally.
    ========================================================================== */
 
 :root {
-  --app-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --app-font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 
   /* Brand & Text Colors */
   --app-color-navy: #0a3161;
   --app-color-text: #0f172a;
   --app-color-text-secondary: #334155;
-  --app-color-text-muted: #64748b;
+  --app-color-label: #4b5563;
+  --app-color-text-muted: #6b7280;
 
   /* Accent & Interactive Colors */
   --app-color-primary: #d774ad;
@@ -24,8 +25,10 @@
   /* Surfaces & Borders */
   --app-color-surface: #ffffff;
   --app-color-surface-muted: #f8fafc;
-  --app-color-input-bg: #f4f6f9;
-  --app-color-border: #e2e8f0;
+  --app-color-input-bg: #f6f7f9;
+  --app-color-input-disabled-bg: #f1f3f6;
+  --app-color-border: #e6e9ef;
+  --app-color-card-border: #eef0f4;
   --app-color-input-border: #cbd5e1;
 
   /* States */
@@ -33,91 +36,347 @@
   --app-color-disabled-text: #888888;
   --app-color-error: #d32f2f;
 
-  /* Typography Scale (Web default) */
-  --app-font-title: 20px;
+  /* Typography Scale (Web default — matches Image 2 prototype) */
+  --app-font-title: 18px;
+  --app-font-label: 13.5px;
   --app-font-body: 14.5px;
-  --app-font-button: 15px;
+  --app-font-button: 14.5px;
+  --app-label-weight: 500;
+
+  /* Layout & Control Tokens (Web default) */
+  --app-card-radius: 14px;
+  --app-card-padding: 28px 36px 32px;
+  --app-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --app-record-radius: 12px;
+  --app-record-padding: 20px 24px;
+  --app-input-height: 42px;
+  --app-input-radius: 8px;
+  --app-btn-height: 44px;
+  --app-btn-radius: 10px;
 }
 
 @media (max-width: 600px) {
   :root {
-    --app-font-title: 18px;
+    --app-font-title: 17px;
+    --app-font-label: 13px;
     --app-font-body: 13.5px;
-    --app-font-button: 14.5px;
+    --app-font-button: 14px;
+    --app-card-padding: 18px 16px 22px;
+    --app-record-padding: 16px;
+    --app-input-height: 40px;
+    --app-btn-height: 42px;
   }
 }
 
-/* ---------- Unified Font Family (Preserving Icon Fonts) ---------- */
-.rci-page-host,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand & Text Colors */
+  --app-color-navy: #e2e8f0;
+  --app-color-text: #f1f5f9;
+  --app-color-text-secondary: #cbd5e1;
+  --app-color-label: #cbd5e1;
+  --app-color-text-muted: #94a3b8;
+
+  /* Accent & Interactive Colors */
+  --app-color-primary: #d774ad;
+  --app-color-primary-hover: #e085b9;
+  --app-color-primary-text: #f4a3d0;
+  --app-color-primary-soft: rgba(215, 116, 173, 0.16);
+  --app-color-primary-soft-hover: rgba(215, 116, 173, 0.24);
+  --app-color-primary-border: #9d4b7b;
+
+  /* Surfaces & Borders */
+  --app-color-surface: #162032;
+  --app-color-surface-muted: #1e293b;
+  --app-color-input-bg: #1e293b;
+  --app-color-input-disabled-bg: #172030;
+  --app-color-border: #243044;
+  --app-color-card-border: #243044;
+  --app-color-input-border: #334155;
+
+  /* States */
+  --app-color-disabled-bg: #334155;
+  --app-color-disabled-text: #64748b;
+  --app-color-error: #f87171;
+
+  --app-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Unified Font Family (Excluding Questionnaire & Icon Fonts) ---------- */
+.rci-page-host > :not(.questionnaire-home-page),
 .rci-page-host
+  > :not(.questionnaire-home-page)
   :not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.pi):not(.p-icon):not(.material-icons) {
   font-family: var(--app-font-family);
 }
 
-.rci-page-host .container1,
-.rci-page-host .container2,
-.rci-page-host .container3,
-.rci-page-host .container10,
-.rci-page-host .container21,
-.rci-page-host .questionnaire-home-page,
-.rci-page-host .pv-sheet,
-.rci-page-host .participant-container,
-.rci-page-host .participant-info-container {
+.rci-page-host > div {
+  width: 100%;
+}
+
+/* ---------- Unified Page Card & Menu Card ---------- */
+.rci-page-host .app-card,
+.rci-page-host .app-menu-card,
+.rci-page-host > .container1,
+.rci-page-host > div > .container1,
+.rci-page-host > .container2,
+.rci-page-host > div > .container2,
+.rci-page-host > .container3,
+.rci-page-host > div > .container3,
+.rci-page-host > .container10,
+.rci-page-host > div > .container10,
+.rci-page-host > .container21,
+.rci-page-host > div > .container21,
+.rci-page-host > .container5,
+.rci-page-host > div > .container5,
+.rci-page-host > .screening-success-page,
+.rci-page-host > div > .screening-success-page,
+.rci-page-host > .questionnaire-home-page,
+.rci-page-host > div > .questionnaire-home-page {
+  width: 100%;
+  max-width: 100%;
+  min-height: auto !important;
+  height: auto !important;
+  background-color: var(--app-color-surface) !important;
+  border: 1px solid var(--app-color-card-border);
+  border-radius: var(--app-card-radius);
+  box-shadow: var(--app-card-shadow);
+  padding: var(--app-card-padding) !important;
+  box-sizing: border-box;
   font-family: var(--app-font-family);
   color: var(--app-color-text);
 }
 
-/* ---------- Unified Page & Section Headings ---------- */
-.rci-page-host h1,
-.rci-page-host h1.title,
-.rci-page-host .title h1,
-.rci-page-host .new-screening-title,
-.rci-page-host .app-page-title,
-.rci-page-host .questionnaire-home-content h2,
-.rci-page-host .pv-sheet-header b {
+.rci-page-host .app-menu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rci-page-host .questionnaire-home-content {
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Hide per-page legacy footers inside AppShell (shared .rci-footer is used instead) */
+.rci-page-host .footer-container-fixed,
+.rci-page-host .footer-container {
+  display: none !important;
+}
+
+/* ---------- Unified Page & Section Headings (Excluding Questionnaire) ---------- */
+.rci-page-host > :not(.questionnaire-home-page) .app-page-title,
+.rci-page-host > :not(.questionnaire-home-page) h1,
+.rci-page-host > :not(.questionnaire-home-page) h1.title,
+.rci-page-host > :not(.questionnaire-home-page) .title h1,
+.rci-page-host > :not(.questionnaire-home-page) .new-screening-title,
+.rci-page-host > :not(.questionnaire-home-page) .pv-sheet-header b {
   font-size: var(--app-font-title);
   font-weight: 700;
   color: var(--app-color-navy) !important;
   line-height: 1.3;
   letter-spacing: -0.01em;
+  margin: 0 0 16px 0;
+  text-align: left;
 }
 
-.rci-page-host h2,
-.rci-page-host h3 {
+.rci-page-host .app-menu-card .app-page-title {
+  margin-bottom: 6px;
+}
+
+.rci-page-host > :not(.questionnaire-home-page) h2,
+.rci-page-host > :not(.questionnaire-home-page) h3 {
   color: var(--app-color-navy);
   font-weight: 700;
 }
 
+.rci-page-host .app-back-link,
+.rci-page-host button.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--app-color-navy);
+  font-family: var(--app-font-family);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 4px 2px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.rci-page-host .app-back-link:hover,
+.rci-page-host button.back-button:hover {
+  color: var(--app-color-primary-text);
+}
+
+.rci-page-host .app-back-link:focus-visible {
+  outline: 2px solid var(--app-color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.rci-page-host .app-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.rci-page-host .app-badge-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: var(--app-color-primary-soft);
+  color: var(--app-color-primary-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- Unified Search Bar ---------- */
+.rci-page-host .app-search-bar,
+.rci-page-host .search-section,
+.rci-page-host .search-section_common {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.rci-page-host .app-search-input,
+.rci-page-host .search-section .search-input,
+.rci-page-host .search-section_common .search-input,
+.rci-page-host .search-section_common .search-input_common {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 8px 14px;
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 400;
+  border: 1px solid var(--app-color-input-border);
+  border-radius: var(--app-input-radius);
+  background-color: var(--app-color-surface);
+  color: var(--app-color-text);
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rci-page-host .app-search-input:focus,
+.rci-page-host .search-section .search-input:focus,
+.rci-page-host .search-section_common .search-input:focus,
+.rci-page-host .search-section_common .search-input_common:focus {
+  outline: none;
+  border-color: var(--app-color-primary);
+  box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.14);
+}
+
+.rci-page-host .contentPatient {
+  width: 100%;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  text-align: left;
+  overflow: visible;
+}
+
 /* ---------- Backend Records Display (Cards, Lists, Tables, Details) ---------- */
-.rci-page-host .clinic-details p,
-.rci-page-host .details p,
-.rci-page-host .patient-box,
-.rci-page-host .patient-box > div,
-.rci-page-host .participant-info-text,
-.rci-page-host .pv-sheet .pv-card,
-.rci-page-host .pv-sheet p,
-.rci-page-host .oc-tree,
-.rci-page-host .oc-tr,
-.rci-page-host .oc-tree-label {
+.rci-page-host .app-record-list,
+.rci-page-host .clinic-details-container {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.rci-page-host .app-record-card,
+.rci-page-host .clinic-details {
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-record-radius);
+  padding: var(--app-record-padding);
+  margin-top: 0;
+  box-sizing: border-box;
+}
+
+.rci-page-host .app-record-row,
+.rci-page-host .clinic-details p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0;
+  padding: 5px 0;
   font-size: var(--app-font-body);
   line-height: 1.5;
   color: var(--app-color-text);
 }
 
+.rci-page-host .app-record-row strong,
 .rci-page-host .clinic-details p strong,
 .rci-page-host .details p strong,
 .rci-page-host .patient-box strong,
 .rci-page-host .participant-info-text strong {
   font-weight: 600;
   color: var(--app-color-text);
+  flex-shrink: 0;
+  text-align: left;
 }
 
+.rci-page-host .app-record-row span,
 .rci-page-host .clinic-details p span,
 .rci-page-host .details p span,
 .rci-page-host .form-group .value {
   font-size: var(--app-font-body);
   font-weight: 400;
   color: var(--app-color-text-secondary);
+  text-align: right;
+  margin-left: auto;
+  word-break: break-word;
+}
+
+.rci-page-host .app-record-actions,
+.rci-page-host .clinic-details .edit-button-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  width: 100%;
+}
+
+.rci-page-host .details p,
+.rci-page-host .patient-box,
+.rci-page-host .patient-box > div,
+.rci-page-host .participant-info-text,
+.rci-page-host .pv-sheet .pv-card,
+.rci-page-host .pv-sheet p {
+  font-size: var(--app-font-body);
+  line-height: 1.5;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .patient-item.selected {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.rci-page-host .patient-item.selected .patient-box {
+  background-color: var(--app-color-primary-soft);
+  border-color: var(--app-color-primary);
 }
 
 .rci-page-host .select-label,
@@ -140,60 +399,256 @@
   color: var(--app-color-text-secondary);
 }
 
-/* ---------- Create / Edit Form Labels & Controls ---------- */
-.rci-page-host .clinic-form label,
-.rci-page-host .clinic-details-form label,
-.rci-page-host .clinic-details-form-newscreening label,
-.rci-page-host .form-group .label,
-.rci-page-host .form-label,
-.rci-page-host .report-label,
-.rci-page-host .search-container label,
-.rci-page-host .clinic-select-container label {
-  font-size: var(--app-font-body);
-  font-weight: 600;
-  color: var(--app-color-text);
-  line-height: 1.4;
+/* ---------- Create / Edit Form Layout & Controls ---------- */
+.rci-page-host .app-form,
+.rci-page-host .clinic-form,
+.rci-page-host .clinic-details-form,
+.rci-page-host .clinic-details-form-newscreening {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.rci-page-host label > span:not([style*="red"]):not(.report-required):not(.oc-tree-label):not(.slider) {
-  color: var(--app-color-text) !important;
-  font-size: var(--app-font-body);
-  font-weight: 600;
+.rci-page-host .app-form-group,
+.rci-page-host .clinic-details-form-newscreening .form-group {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.rci-page-host > :not(.questionnaire-home-page) .app-label,
+.rci-page-host > :not(.questionnaire-home-page) .app-form label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-form label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .form-group .label,
+.rci-page-host > :not(.questionnaire-home-page) .form-label,
+.rci-page-host > :not(.questionnaire-home-page) .report-label,
+.rci-page-host > :not(.questionnaire-home-page) .search-container label,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-select-container label {
+  display: block;
+  padding: 0;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-label) !important;
+  font-weight: var(--app-label-weight) !important;
+  color: var(--app-color-label) !important;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch)
+  strong {
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-label) !important;
+  font-weight: var(--app-label-weight) !important;
+  color: var(--app-color-label) !important;
+}
+
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label
+  > span:not([style*="red"]):not(.report-required):not(.oc-tree-label):not(.slider) {
+  color: var(--app-color-label) !important;
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-label) !important;
+  font-weight: var(--app-label-weight) !important;
 }
 
 .rci-page-host .report-required,
 .rci-page-host label span[style*="red"] {
-  color: #dc2626 !important;
+  color: var(--app-color-error) !important;
 }
 
-.rci-page-host input:not([type="checkbox"]):not([type="radio"]),
-.rci-page-host select,
-.rci-page-host textarea,
-.rci-page-host .p-inputtext,
-.rci-page-host .p-multiselect,
-.rci-page-host .p-multiselect-label {
+.rci-page-host > :not(.questionnaire-home-page) .app-input,
+.rci-page-host > :not(.questionnaire-home-page) .app-form input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) .app-form select,
+.rci-page-host > :not(.questionnaire-home-page) .app-form textarea,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-form input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-form select,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-form textarea,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form select,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form textarea,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening select,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening textarea,
+.rci-page-host > :not(.questionnaire-home-page) .form-section input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) .form-section select,
+.rci-page-host > :not(.questionnaire-home-page) .form-section textarea {
+  width: 100%;
+  min-height: var(--app-input-height);
+  background-color: var(--app-color-input-bg);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-input-radius);
+  padding: 9px 12px;
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 400;
+  color: var(--app-color-text);
+  margin-top: 4px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.rci-page-host > :not(.questionnaire-home-page) .app-input:disabled,
+.rci-page-host > :not(.questionnaire-home-page) .app-form input:disabled,
+.rci-page-host > :not(.questionnaire-home-page) .app-form select:disabled,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening input:disabled,
+.rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening select:disabled {
+  background-color: var(--app-color-input-disabled-bg);
+  color: var(--app-color-text-muted);
+  cursor: not-allowed;
+}
+
+.rci-page-host > :not(.questionnaire-home-page) input:not([type="checkbox"]):not([type="radio"]),
+.rci-page-host > :not(.questionnaire-home-page) select,
+.rci-page-host > :not(.questionnaire-home-page) textarea,
+.rci-page-host > :not(.questionnaire-home-page) .p-inputtext,
+.rci-page-host > :not(.questionnaire-home-page) .p-multiselect,
+.rci-page-host > :not(.questionnaire-home-page) .p-multiselect-label {
   font-family: var(--app-font-family);
   font-size: var(--app-font-body);
   font-weight: 400;
   color: var(--app-color-text);
 }
 
-.rci-page-host input::placeholder,
-.rci-page-host textarea::placeholder {
+.rci-page-host > :not(.questionnaire-home-page) input::placeholder,
+.rci-page-host > :not(.questionnaire-home-page) textarea::placeholder {
   color: var(--app-color-text-muted);
   font-size: var(--app-font-body);
 }
 
+.rci-page-host > :not(.questionnaire-home-page) select:has(option[value=""]:checked) {
+  color: var(--app-color-text-muted);
+}
+
+.rci-page-host > :not(.questionnaire-home-page) select option {
+  color: var(--app-color-text);
+}
+
+.rci-page-host > :not(.questionnaire-home-page) select option[value=""] {
+  color: var(--app-color-text-muted);
+}
+
+.rci-page-host .app-input:focus,
 .rci-page-host input:not([type="checkbox"]):not([type="radio"]):focus,
 .rci-page-host select:focus,
 .rci-page-host textarea:focus,
 .rci-page-host .p-inputtext:focus {
+  background-color: var(--app-color-surface);
   border-color: var(--app-color-primary);
   box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.14);
   outline: none;
 }
 
+.rci-page-host .app-form .p-calendar,
+.rci-page-host .clinic-form .p-calendar,
+.rci-page-host .clinic-details-form .p-calendar,
+.rci-page-host .clinic-details-form-newscreening .p-calendar {
+  width: 100%;
+  display: block;
+}
+
+.rci-page-host .app-form .p-calendar .p-inputtext,
+.rci-page-host .clinic-form .p-calendar .p-inputtext,
+.rci-page-host .clinic-details-form .p-calendar .p-inputtext,
+.rci-page-host .clinic-details-form-newscreening .p-calendar .p-inputtext {
+  width: 100%;
+  padding-right: 40px;
+}
+
+/* ---------- Shared Password Input With Eye Toggle ---------- */
+.rci-page-host .app-password-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.rci-page-host .app-password-wrap .app-input,
+.rci-page-host .app-password-wrap input {
+  padding-right: 44px;
+}
+
+.rci-page-host .app-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--app-color-text-muted);
+}
+
+.rci-page-host .app-password-toggle:hover {
+  color: var(--app-color-navy);
+}
+
+.rci-page-host .app-password-toggle svg {
+  font-size: 20px;
+}
+
+/* ---------- Shared Option / Choice Toggle Group ---------- */
+.rci-page-host .app-choice-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+  width: 100%;
+}
+
+.rci-page-host .app-choice-btn,
+.rci-page-host .gender-btn,
+.rci-page-host .toggle-btn,
+.rci-page-host .exam-button,
+.rci-page-host .radio-button {
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 500;
+  color: var(--app-color-text);
+  background-color: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-input-border);
+  border-radius: var(--app-btn-radius);
+  min-height: 42px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.rci-page-host .app-choice-btn:hover:not(:disabled):not(.is-active):not(.active) {
+  background-color: var(--app-color-primary-soft-hover);
+  border-color: var(--app-color-primary-border);
+}
+
+.rci-page-host .app-choice-btn.is-active,
+.rci-page-host .app-choice-btn.active,
+.rci-page-host .gender-btn.active,
+.rci-page-host .gender-btn.yes-active,
+.rci-page-host .gender-btn.no-active,
+.rci-page-host .gender-btn.owned-active,
+.rci-page-host .gender-btn.rental-active,
+.rci-page-host .toggle-btn.yes-active,
+.rci-page-host .toggle-btn.no-active,
+.rci-page-host .toggle-btn.owned-active,
+.rci-page-host .toggle-btn.rental-active,
+.rci-page-host .exam-button.selected,
+.rci-page-host .radio-button.selected {
+  background-color: var(--app-color-primary) !important;
+  border-color: var(--app-color-primary) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
 /* ---------- Error & Helper Messages ---------- */
+.rci-page-host .app-error-text,
 .rci-page-host .errors_message,
 .rci-page-host .error-text,
 .rci-page-host .message,
@@ -201,10 +656,147 @@
 .rci-page-host .no-data-message {
   font-size: var(--app-font-body);
   color: var(--app-color-error);
+  margin-top: 8px;
 }
 
-/* ---------- Unified Primary Pink Buttons ---------- */
+/* ---------- Shared Toggle Switch & Date Icon Utilities ---------- */
+.rci-page-host .toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 26px;
+}
+
+.rci-page-host .toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.rci-page-host .toggle-switch .slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--app-color-input-border);
+  transition: background-color 0.2s ease;
+  border-radius: 26px;
+}
+
+.rci-page-host .toggle-switch .slider::before {
+  position: absolute;
+  content: '';
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease;
+  border-radius: 50%;
+}
+
+.rci-page-host .toggle-switch input:checked + .slider {
+  background-color: var(--app-color-primary);
+}
+
+.rci-page-host .toggle-switch input:checked + .slider::before {
+  transform: translateX(24px);
+}
+
+.rci-page-host .toggle-label {
+  font-size: var(--app-font-body);
+  font-weight: 600;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.rci-page-host .date-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--app-color-text-muted);
+  pointer-events: none;
+}
+
+/* ---------- Profile Avatar Header ---------- */
+.rci-page-host .profile-page-top {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+
+.rci-page-host .profile-header-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.rci-page-host .profile-account-icon {
+  font-size: 68px;
+  line-height: 1;
+  color: var(--app-color-navy);
+}
+
+/* ---------- Action Bars & Unified Buttons ---------- */
+.rci-page-host .app-form-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.rci-page-host .app-form-actions.is-single {
+  display: flex;
+  justify-content: center;
+}
+
+.rci-page-host .app-form-actions.is-single .app-btn-primary {
+  max-width: 280px;
+}
+
+.rci-page-host .clinic-details-form-newscreening .buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+  width: 100%;
+}
+
 .rci-page-host .app-btn-primary,
+.rci-page-host .app-btn-outline {
+  width: 100%;
+  min-height: var(--app-btn-height);
+  padding: 11px 20px;
+  border-radius: var(--app-btn-radius);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button);
+  font-weight: 600;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.rci-page-host .app-btn-text {
+  display: inline-block;
+  min-width: 190px;
+  text-align: left;
+}
+
+.rci-page-host .app-btn-primary,
+.rci-page-host .app-search-btn,
 .rci-page-host button.search-button,
 .rci-page-host button.search-button_common,
 .rci-page-host button.full-width-search-button,
@@ -231,18 +823,36 @@
   background-color: var(--app-color-primary);
   border: 1.5px solid var(--app-color-primary);
   color: #ffffff;
-  border-radius: 10px;
+  border-radius: var(--app-btn-radius);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
+.rci-page-host .app-search-btn,
 .rci-page-host button.search-button,
 .rci-page-host button.search-button_common {
+  width: auto;
+  min-height: 42px;
+  height: 42px;
+  padding: 0 22px;
+  margin-left: 0;
   font-size: var(--app-font-body);
-  border-radius: 8px;
+  border-radius: var(--app-input-radius);
+  flex-shrink: 0;
+}
+
+.rci-page-host .app-record-actions .app-btn-primary,
+.rci-page-host .clinic-details .edit-button {
+  width: auto;
+  min-width: 160px;
+  max-width: 240px;
+  min-height: auto;
+  padding: 11px 28px;
+  margin-top: 0;
 }
 
 .rci-page-host .app-btn-primary:hover:not(:disabled),
+.rci-page-host .app-search-btn:hover:not(:disabled),
 .rci-page-host button.search-button:hover:not(:disabled),
 .rci-page-host button.search-button_common:hover:not(:disabled),
 .rci-page-host button.full-width-search-button:hover:not(:disabled),
@@ -268,7 +878,6 @@
   color: #ffffff;
 }
 
-/* ---------- Unified Secondary / Outline Pink Buttons ---------- */
 .rci-page-host .app-btn-outline,
 .rci-page-host button.Next-button,
 .rci-page-host button.Next-button_home,
@@ -281,10 +890,10 @@
   font-family: var(--app-font-family);
   font-size: var(--app-font-button);
   font-weight: 600;
-  background-color: #ffffff;
+  background-color: var(--app-color-surface);
   border: 1.5px solid var(--app-color-primary-border);
   color: var(--app-color-primary-text);
-  border-radius: 10px;
+  border-radius: var(--app-btn-radius);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -303,45 +912,20 @@
   color: var(--app-color-primary-text);
 }
 
-/* ---------- Toggle / Choice / Back / Pagination Buttons ---------- */
-.rci-page-host .gender-btn,
-.rci-page-host .toggle-btn,
-.rci-page-host .exam-button,
-.rci-page-host .radio-button {
-  font-family: var(--app-font-family);
-  font-size: var(--app-font-body);
-  font-weight: 500;
-  color: var(--app-color-text);
+.rci-page-host .clinic-details-form-newscreening .Next-button,
+.rci-page-host .clinic-details-form-newscreening .Finish-button {
+  min-width: 150px;
+  min-height: 44px;
 }
 
-.rci-page-host .gender-btn.active,
-.rci-page-host .gender-btn.yes-active,
-.rci-page-host .gender-btn.no-active,
-.rci-page-host .gender-btn.owned-active,
-.rci-page-host .gender-btn.rental-active,
-.rci-page-host .toggle-btn.yes-active,
-.rci-page-host .toggle-btn.no-active,
-.rci-page-host .toggle-btn.owned-active,
-.rci-page-host .toggle-btn.rental-active,
-.rci-page-host .exam-button.selected,
-.rci-page-host .radio-button.selected {
-  background-color: var(--app-color-primary) !important;
-  border-color: var(--app-color-primary) !important;
-  color: #ffffff !important;
-  font-weight: 600;
+.rci-page-host .submit-button1 {
+  min-height: var(--app-btn-height);
 }
 
-.rci-page-host .app-back-link,
-.rci-page-host button.back-button {
-  font-family: var(--app-font-family);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--app-color-navy);
-}
-
-.rci-page-host .app-back-link:hover,
-.rci-page-host button.back-button:hover {
-  color: var(--app-color-primary-text);
+.rci-page-host .app-btn-primary:focus-visible,
+.rci-page-host .app-btn-outline:focus-visible {
+  outline: 2px solid var(--app-color-primary);
+  outline-offset: 2px;
 }
 
 .rci-page-host .page-btn {
@@ -359,9 +943,15 @@
 }
 
 /* ---------- Disabled Action Button State ---------- */
-.rci-page-host .app-btn-primary:disabled,
 .rci-page-host .app-btn-outline:disabled,
-.rci-page-host .app-btn-disabled,
+.rci-page-host .app-btn-outline.app-btn-disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.rci-page-host .app-btn-primary:disabled,
+.rci-page-host .app-btn-primary.app-btn-disabled,
+.rci-page-host .app-search-btn:disabled,
 .rci-page-host button.search-button:disabled,
 .rci-page-host button.search-button_common:disabled,
 .rci-page-host button.full-width-search-button:disabled,
@@ -390,4 +980,738 @@
   border-color: var(--app-color-disabled-bg) !important;
   color: var(--app-color-disabled-text) !important;
   cursor: not-allowed;
+}
+
+/* ---------- Mobile Adjustments (<= 600px) ---------- */
+@media (max-width: 600px) {
+  .rci-page-host .app-menu-card {
+    gap: 14px;
+  }
+
+  .rci-page-host .app-form-actions {
+    gap: 10px;
+  }
+
+  .rci-page-host .app-form-actions.is-single .app-btn-primary {
+    max-width: 100%;
+  }
+
+  .rci-page-host .app-search-bar,
+  .rci-page-host .search-section,
+  .rci-page-host .search-section_common {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .rci-page-host .app-search-btn,
+  .rci-page-host .search-section .search-button,
+  .rci-page-host .search-section_common .search-button_common {
+    width: 100%;
+  }
+
+  .rci-page-host .app-record-row,
+  .rci-page-host .clinic-details p {
+    gap: 10px;
+  }
+
+  .rci-page-host .app-choice-group {
+    gap: 8px;
+  }
+
+  .rci-page-host .profile-account-icon {
+    font-size: 56px;
+  }
+}
+
+/* ==========================================================================
+   Consolidated Feature & Clinical Layout Styles
+   Moved from legacy per-page CSS files so CommonTheme.css is the single source.
+   ========================================================================== */
+
+/* ---------- Participant Info Banners & MultiSelect / Date Icons ---------- */
+.rci-page-host .participant-container,
+.rci-page-host .participant-info-container {
+  width: 100%;
+  margin: 0 auto 16px;
+  background-color: var(--app-color-surface-muted);
+  padding: 14px 18px;
+  text-align: center;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-record-radius);
+  box-sizing: border-box;
+}
+
+.rci-page-host .multi-select-dropdown {
+  width: 100%;
+  padding: 3px;
+  border-radius: var(--app-input-radius);
+  border: 1px solid var(--app-color-border);
+  background-color: var(--app-color-input-bg);
+  box-sizing: border-box;
+}
+
+.rci-page-host .input-with-icon img.clinic-id-icon,
+.rci-page-host .clinic-id-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.rci-page-host .dob-group {
+  position: relative;
+}
+
+.rci-page-host .dob-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.rci-page-host .calendar-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: var(--app-color-navy);
+  cursor: pointer;
+}
+
+.rci-page-host .center-message {
+  text-align: center !important;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.rci-page-host .error-messages {
+  margin-top: 12px;
+  color: var(--app-color-error);
+}
+
+.rci-page-host .buttons_resource {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+/* ---------- Gender / Toggle / Social Habits / Family Details ---------- */
+.rci-page-host .gender-group,
+.rci-page-host .toggle-group,
+.rci-page-host .radio-buttons,
+.rci-page-host .exam-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rci-page-host .social-habits-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rci-page-host .social-habits-container {
+  background-color: var(--app-color-surface-muted);
+  padding: 18px;
+  border-radius: var(--app-record-radius);
+  border: 1px solid var(--app-color-border);
+  margin-top: 16px;
+}
+
+.rci-page-host .social-habits-container legend {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--app-color-navy);
+}
+
+.rci-page-host .habit-box {
+  background-color: var(--app-color-surface-muted);
+  padding: 16px;
+  border-radius: var(--app-record-radius);
+  border: 1px solid var(--app-color-border);
+  margin-top: 14px;
+}
+
+.rci-page-host .habits {
+  background-color: var(--app-color-primary-soft);
+  border: 1px solid var(--app-color-primary-border);
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+}
+
+.rci-page-host .habits i {
+  color: var(--app-color-primary-text);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.rci-page-host .button-container-addhabit {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.rci-page-host .family-personal-details-container {
+  padding: 16px 0;
+}
+
+.rci-page-host .family-personal-details-content {
+  background: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-record-radius);
+  padding: 18px;
+}
+
+.rci-page-host .button-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.rci-page-host .finish-next-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 16px;
+  gap: 10px;
+}
+
+/* ---------- Screening / Disease Frozen Fields & Date Fields ---------- */
+.rci-page-host .req-star {
+  color: var(--app-color-error);
+  margin-left: 2px;
+}
+
+.rci-page-host .error-message {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--app-color-error);
+}
+
+.rci-page-host .frozen-field {
+  position: relative;
+}
+
+.rci-page-host .frozen-field .frozen-badge {
+  display: inline-block;
+  font-size: 11px;
+  background: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-input-border);
+  color: var(--app-color-text-secondary);
+  border-radius: 10px;
+  padding: 2px 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.rci-page-host .frozen-field select,
+.rci-page-host .frozen-field input,
+.rci-page-host .frozen-field .p-inputtext,
+.rci-page-host .frozen-field .p-inputtext:disabled,
+.rci-page-host .frozen-field .p-select,
+.rci-page-host .frozen-field .p-select:disabled,
+.rci-page-host .frozen-field .p-calendar,
+.rci-page-host .frozen-field .p-calendar:disabled {
+  background-color: var(--app-color-input-disabled-bg) !important;
+  color: var(--app-color-text-muted) !important;
+  cursor: not-allowed !important;
+  border-color: var(--app-color-input-border) !important;
+}
+
+.rci-page-host .frozen-field .gender-btn {
+  opacity: 0.6;
+  cursor: not-allowed !important;
+}
+
+.rci-page-host .clinic-details-form-newscreening .disease-date-calendar {
+  display: block;
+  width: 100%;
+}
+
+.rci-page-host .clinic-details-form-newscreening .disease-date-calendar-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--app-input-height);
+}
+
+/* ---------- Custom Modals (Duplicate Clinic / Enrollment / Confirmation) ---------- */
+.rci-page-host .modal,
+.rci-page-host .custom-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1100;
+}
+
+.rci-page-host .modal-content,
+.rci-page-host .custom-modal-content,
+.rci-page-host .custom-modal-outreach {
+  background: var(--app-color-surface);
+  padding: 28px;
+  border-radius: var(--app-card-radius);
+  width: min(640px, 92vw);
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.22);
+  box-sizing: border-box;
+}
+
+.rci-page-host .custom-modal-title,
+.rci-page-host .custom-modal-title-duplicate {
+  text-align: center;
+  font-size: var(--app-font-title);
+  font-weight: 700;
+  color: var(--app-color-navy);
+  width: 100%;
+  margin-top: 8px;
+}
+
+.rci-page-host .custom-form-group {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+.rci-page-host .custom-select {
+  width: min(440px, 90%);
+  padding: 10px 12px;
+  border-radius: var(--app-input-radius);
+  border: 1px solid var(--app-color-border);
+  background-color: var(--app-color-input-bg);
+}
+
+.rci-page-host .modal-buttons,
+.rci-page-host .custom-modal-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.rci-page-host .modal-buttons button,
+.rci-page-host .custom-modal-button,
+.rci-page-host .custom-modal-button-duplicate {
+  min-width: 130px;
+  padding: 10px 18px;
+  border-radius: var(--app-btn-radius);
+  cursor: pointer;
+}
+
+.rci-page-host .checkbox-group {
+  margin-top: 6px;
+}
+
+.rci-page-host .checkbox-item {
+  margin-bottom: 10px;
+}
+
+.rci-page-host .checkbox-item input[type="checkbox"] {
+  margin-right: 10px;
+}
+
+/* ---------- Clinical Patient Search List & Pagination ---------- */
+.rci-page-host .patient-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rci-page-host .patient-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rci-page-host .patient-box {
+  display: grid;
+  grid-template-columns: 1.5fr 1.5fr 0.8fr 1.3fr 1.2fr 1.5fr;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  background-color: var(--app-color-surface-muted);
+  padding: 14px 18px;
+  border-radius: var(--app-record-radius);
+  border: 1px solid var(--app-color-border);
+  min-height: 56px;
+  box-sizing: border-box;
+}
+
+.rci-page-host .patient-box > div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rci-page-host .revisit-date {
+  overflow: visible !important;
+  text-overflow: unset !important;
+  white-space: nowrap;
+}
+
+.rci-page-host .stage-dropdown {
+  margin-top: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rci-page-host .stage-dropdown select {
+  width: 100%;
+  min-height: var(--app-input-height);
+  padding: 8px 12px;
+  border-radius: var(--app-input-radius);
+  border: 1px solid var(--app-color-input-border);
+  background-color: var(--app-color-surface);
+  cursor: pointer;
+}
+
+.rci-page-host .pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+.rci-page-host .pagination-controls {
+  display: none;
+}
+
+.rci-page-host .pagination-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.rci-page-host .pagination-summary {
+  order: 0;
+  font-size: 13px;
+  color: var(--app-color-text-secondary);
+}
+
+.rci-page-host .pagination-prev {
+  order: 1;
+}
+
+.rci-page-host .pagination-pages {
+  order: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.rci-page-host .pagination-next {
+  order: 3;
+}
+
+.rci-page-host .pagination-summary-mobile {
+  display: none;
+  font-size: 13px;
+  color: var(--app-color-text-secondary);
+}
+
+.rci-page-host .page-btn {
+  min-width: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--app-color-input-border);
+  background: var(--app-color-surface);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.rci-page-host .page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Clinical Examination & Oral Exam Views ---------- */
+.rci-page-host .patient-info,
+.rci-page-host .form-section {
+  margin-bottom: 18px;
+}
+
+.rci-page-host .input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rci-page-host .patient-input,
+.rci-page-host .patient-select {
+  width: 100%;
+  max-width: 360px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-color-input-border);
+  border-radius: var(--app-input-radius);
+  background-color: var(--app-color-surface);
+}
+
+.rci-page-host .dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: min(360px, 100%);
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-input-radius);
+  max-height: 160px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  margin-top: 4px;
+}
+
+.rci-page-host .dropdown-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--app-color-text);
+}
+
+.rci-page-host .dropdown-item:hover {
+  background-color: var(--app-color-primary);
+  color: #ffffff;
+}
+
+.rci-page-host .note {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--app-color-text-muted);
+}
+
+.rci-page-host .details {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-record-radius);
+  background-color: var(--app-color-surface-muted);
+}
+
+.rci-page-host .details p {
+  margin: 6px 0;
+}
+
+.rci-page-host .examinations {
+  margin-top: 18px;
+}
+
+.rci-page-host .exam-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0;
+}
+
+.rci-page-host .status {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rci-page-host .status .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.rci-page-host .status.not-selected,
+.rci-page-host .status.not-selected .dot {
+  color: #dc2626;
+}
+.rci-page-host .status.not-selected .dot {
+  background-color: #dc2626;
+}
+
+.rci-page-host .status.yet-to-be-done {
+  color: #d97706;
+}
+.rci-page-host .status.yet-to-be-done .dot {
+  background-color: #d97706;
+}
+
+.rci-page-host .status.done {
+  color: #16a34a;
+}
+.rci-page-host .status.done .dot {
+  background-color: #16a34a;
+}
+
+.rci-page-host .select-exam {
+  margin-top: 18px;
+}
+
+@media (max-width: 768px) {
+  .rci-page-host .patient-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    height: auto;
+  }
+
+  .rci-page-host .buttons_resource {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 600px) {
+  .rci-page-host .pagination-center {
+    flex-direction: row;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rci-page-host .pagination-summary {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+
+  .rci-page-host .pagination-summary-mobile {
+    display: block;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .rci-page-host .pagination-center .page-btn {
+    width: auto;
+    max-width: 48px;
+  }
+}
+
+/* ---------- Dark Mode Portal & Third-Party Widget Overrides ---------- */
+[data-theme="dark"] .rci-page-host .status.not-selected,
+[data-theme="dark"] .rci-page-host .status.not-selected .dot {
+  color: #f87171;
+}
+
+[data-theme="dark"] .rci-page-host .status.not-selected .dot {
+  background-color: #f87171;
+}
+
+[data-theme="dark"] .rci-page-host .status.yet-to-be-done {
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .rci-page-host .status.yet-to-be-done .dot {
+  background-color: #fbbf24;
+}
+
+[data-theme="dark"] .rci-page-host .status.done {
+  color: #4ade80;
+}
+
+[data-theme="dark"] .rci-page-host .status.done .dot {
+  background-color: #4ade80;
+}
+
+[data-theme="dark"] .MuiDialog-paper {
+  background-color: var(--app-color-surface) !important;
+  color: var(--app-color-text) !important;
+  border: 1px solid var(--app-color-card-border);
+}
+
+[data-theme="dark"] .MuiDialogTitle-root,
+[data-theme="dark"] .MuiDialogContent-root,
+[data-theme="dark"] .MuiDialogContentText-root {
+  color: var(--app-color-text) !important;
+}
+
+[data-theme="dark"] .p-datepicker,
+[data-theme="dark"] .p-datepicker-header,
+[data-theme="dark"] .p-multiselect-panel,
+[data-theme="dark"] .p-multiselect-header,
+[data-theme="dark"] .p-dropdown-panel {
+  background-color: var(--app-color-surface) !important;
+  color: var(--app-color-text) !important;
+  border-color: var(--app-color-input-border) !important;
+}
+
+[data-theme="dark"] .p-datepicker table td > span,
+[data-theme="dark"] .p-datepicker table th,
+[data-theme="dark"] .p-datepicker-title button,
+[data-theme="dark"] .p-multiselect-item,
+[data-theme="dark"] .p-dropdown-item {
+  color: var(--app-color-text) !important;
+}
+
+[data-theme="dark"] .p-datepicker table td > span:hover,
+[data-theme="dark"] .p-multiselect-item:hover,
+[data-theme="dark"] .p-dropdown-item:hover {
+  background-color: var(--app-color-surface-muted) !important;
+}
+
+[data-theme="dark"] .p-datepicker .p-datepicker-header button {
+  color: var(--app-color-text-secondary) !important;
+}
+
+[data-theme="dark"] .rci-page-host [class*="-control"] {
+  background-color: var(--app-color-input-bg);
+  border-color: var(--app-color-input-border);
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-menu"] {
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-input-border);
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-option"] {
+  background-color: transparent;
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-option"]:hover {
+  background-color: var(--app-color-surface-muted);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-singleValue"],
+[data-theme="dark"] .rci-page-host [class*="-input-container"],
+[data-theme="dark"] .rci-page-host [class*="-Input"] {
+  color: var(--app-color-text);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-placeholder"] {
+  color: var(--app-color-text-muted);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-multiValue"] {
+  background-color: var(--app-color-primary-soft);
+}
+
+[data-theme="dark"] .rci-page-host [class*="-multiValueLabel"] {
+  color: var(--app-color-primary-text);
 }

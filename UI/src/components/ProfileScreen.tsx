@@ -1,10 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import "./ProfileScreen.css";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { useDispatch, useSelector } from 'react-redux';
 import { setShowLocalName } from '../store/userSlice';
-import './HomePage.css';
 import config from '../config';
 import Header1 from "./Header1";
 import Loader from "./common/Loader";
@@ -113,49 +111,48 @@ const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="container2 profile-page-container">
+    <div className="app-card">
       <Loader isLoading={loading} />
       <Header1 />
 
       <div className="profile-page-top">
-        <h1 className="new-screening-title">Edit Profile</h1>
+        <h1 className="app-page-title">Edit Profile</h1>
         <div className="profile-header-container">
-          <div className="profile-account-icon-wrapper">
-            <div className="profile-account-icon">
-              <i className="fa fa-user-circle" aria-hidden="true"></i>
-            </div>
+          <div className="profile-account-icon">
+            <i className="fa fa-user-circle" aria-hidden="true"></i>
           </div>
         </div>
       </div>
 
-      {error && <p className="errors_message">{error}</p>}
+      {error && <p className="app-error-text">{error}</p>}
 
       <form
-        className="clinic-details-form-newscreening profile-form-container"
+        className="app-form"
         onSubmit={(e) => {
           e.preventDefault();
           handleUpdate();
         }}
       >
-        <div className="form-group">
-          <label htmlFor="profile-username">Username:</label>
+        <div className="app-form-group">
+          <label className="app-label" htmlFor="profile-username">Username:</label>
           <input
             id="profile-username"
             type="text"
+            className="app-input"
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
         </div>
 
-        <div className="form-group">
-          <label>Gender:</label>
-          <div className="gender-button-group">
+        <div className="app-form-group">
+          <label className="app-label">Gender:</label>
+          <div className="app-choice-group">
             {["MALE", "FEMALE", "OTHER"].map((option) => (
               <button
                 key={option}
                 type="button"
-                className={`gender-btn gender-button ${
-                  (gender || "").toUpperCase() === option ? "active" : ""
+                className={`app-choice-btn ${
+                  (gender || "").toUpperCase() === option ? "is-active" : ""
                 }`}
                 onClick={() => setGender(option)}
               >
@@ -165,69 +162,56 @@ const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="profile-mobile">Mobile Number:</label>
+        <div className="app-form-group">
+          <label className="app-label" htmlFor="profile-mobile">Mobile Number:</label>
           <input
             id="profile-mobile"
             type="text"
             inputMode="numeric"
+            className="app-input"
             value={phoneNo}
             onChange={(e) => setPhoneNo(e.target.value)}
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="profile-role">Role:</label>
+        <div className="app-form-group">
+          <label className="app-label" htmlFor="profile-role">Role:</label>
           <input
             id="profile-role"
             type="text"
+            className="app-input"
             value={roleName}
             disabled
-            className="profile-disabled-input"
           />
         </div>
 
-        <div className="form-group">
-          <label htmlFor="profile-password">Change Password:</label>
-          <div className="password-field-wrapper">
+        <div className="app-form-group">
+          <label className="app-label" htmlFor="profile-password">Change Password:</label>
+          <div className="app-password-wrap">
             <input
               id="profile-password"
               type={showPassword ? "text" : "password"}
+              className="app-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
             <button
               type="button"
-              className="profile-eye-btn"
+              className="app-password-toggle"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? (
-                <VisibilityOff className="eye-icon" />
-              ) : (
-                <Visibility className="eye-icon" />
-              )}
+              {showPassword ? <VisibilityOff /> : <Visibility />}
             </button>
           </div>
         </div>
 
-        <div className="profile-actions">
-          <button type="submit" className="app-btn-primary profile-update-btn">
+        <div className="app-form-actions is-single">
+          <button type="submit" className="app-btn-primary">
             Update
           </button>
         </div>
       </form>
-
-      <footer className="footer-container-fixed">
-        <div className="footer-content">
-          <p className="footer-text">Powered By</p>
-          <img
-            src="/assets/Curable logo - rectangle with black text.png"
-            alt="Curable Logo"
-            className="footer-logo"
-          />
-        </div>
-      </footer>
     </div>
   );
 };
