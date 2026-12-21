@@ -10,6 +10,7 @@ import 'primereact/resources/themes/saga-blue/theme.css'; // Theme
 import 'primereact/resources/primereact.min.css'; // Core CSS
 import 'primeicons/primeicons.css'; // Icons
 import Loader from './common/Loader';
+import RegistrationStepper from './common/RegistrationStepper';
 
 
 interface FinalVisitscall {
@@ -487,12 +488,13 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
       <div className="container2">
         <Loader isLoading={isLoading} text={loadingText} />
         <Header1 />
+        <RegistrationStepper currentStep={1} />
         <form className="clinic-details-form-newscreening" onSubmit={handleSubmit}>
           
           <h1 className="new-screening-title">New Screening Enrollment</h1>
 
       <div className="form-group">
-      <label style={{ color: 'black' }}> <strong>Name</strong><span style={{ color: 'red' }}>*</span>:</label>
+      <label> <strong>Name</strong><span style={{ color: 'red' }}>*</span>:</label>
       <input
         type="text"
         placeholder="Enter Name"
@@ -504,7 +506,7 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
       </div>
 
           <div className="form-group">
-  <label style={{ color: 'black' }}><strong>Mobile Number</strong> <span style={{ color: 'red' }}>*</span>:</label>
+  <label><strong>Mobile Number</strong> <span style={{ color: 'red' }}>*</span>:</label>
 <input
   type="text" // Use text to enable maxLength
   inputMode="numeric" // Mobile number keyboard
@@ -529,7 +531,7 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
 </div>
 
           <div className="form-group">
-            <label style={{ color: 'black' }}><strong>Gender</strong> <span style={{ color: 'red' }}>*</span>:</label>
+            <label><strong>Gender</strong> <span style={{ color: 'red' }}>*</span>:</label>
             <div className="gender-group">
               {['Male', 'Female', 'Other'].map((value) => (
                 <button
@@ -550,7 +552,7 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
           </div>
     
           <div className="form-group">
-            <label style={{ color: 'black' }}><strong>Age</strong> <span style={{ color: 'red' }}>*</span>:</label>
+            <label><strong>Age</strong> <span style={{ color: 'red' }}>*</span>:</label>
             <input
               type="number"
               placeholder="Enter Age"
@@ -581,7 +583,7 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
         
 
           <div className="form-group">
-            <label style={{ color: 'black' }}><strong>Address:</strong> </label>
+            <label><strong>Address:</strong> </label>
             <textarea
               placeholder="Enter Address"
               value={address}
@@ -590,7 +592,7 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
           </div>
 
           <div className="form-group">
-            <label style={{ color: 'black', marginTop:'-7px', marginBottom:'-2px' }}><strong>Street ID:</strong> </label>
+            <label><strong>Street ID:</strong> </label>
       <input
   type="text"
   placeholder="Enter Street ID"
@@ -665,30 +667,29 @@ console.log(searchNameFromBox,"searchNameFromBox3",response.data)
 
 
 
-          <center>
-            <div className="buttons">
-           
-             {enrolled && searchflow? <button
+          <div className="buttons">
+            {enrolled && searchflow ? (
+              <button
                 type="button"
                 className="Next-button"
- onClick={(e) => finalvisitcall(e)}
+                onClick={(e) => finalvisitcall(e)}
               >
                 Go to screening
-              </button>:<button
+              </button>
+            ) : (
+              <button
                 type="button"
                 className="Next-button"
                 onClick={openModal}
-
               >
                 Save
-              </button>}
-              <button type="submit" className="Finish-button">
-                Enroll
               </button>
-            </div>
-          </center>
+            )}
+            <button type="submit" className="Finish-button">
+              Enroll
+            </button>
+          </div>
         </form>
-        <br/>
       <footer className="footer-container-fixed">
         <div className="footer-content">
           <p className="footer-text">Powered By</p>

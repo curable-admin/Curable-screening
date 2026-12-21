@@ -52,7 +52,7 @@ const SuccessMessageModifyFInal = () => {
           />
           <br />
 
-          <h1>{titleName} Completed Successfully!</h1>
+          <h1>{titleName} completed successfully!</h1>
 
           <p>
             Patient: {searchNameFromBox} (ID: {registraionId})

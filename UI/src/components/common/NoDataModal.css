@@ -9,29 +9,38 @@
 }
 
 .no-data-box {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px 16px;
+  background: var(--app-color-surface, #fff);
+  border: 1px solid var(--app-color-card-border, #eef0f4);
+  border-radius: var(--app-card-radius, 14px);
+  padding: 28px 24px;
   width: 90%;
   max-width: 420px;
   text-align: center;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  font-family: var(--app-font-family, 'Figtree', sans-serif);
 }
 
 .no-data-text {
-  margin-bottom: 30px;
-  color: #1f2937;
-  font-size: 24px;
-  font-weight: 600;
+  margin-bottom: 24px;
+  color: var(--app-color-navy, #0a3161);
+  font-size: var(--app-font-title, 18px);
+  font-weight: 700;
 }
 
 .Finish-button_modal {
+  min-height: var(--app-btn-height, 44px);
   padding: 10px 30px;
   border: none;
-  background-color: #d774ad; /* Pink background for 'Next' */
-  color: white; /* White text color */
-  border-radius: 10px; /* Rounded corners */
-  font-size: 16px;
+  background-color: var(--app-color-primary, #d774ad);
+  color: #ffffff;
+  border-radius: var(--app-btn-radius, 10px);
+  font-family: var(--app-font-family, 'Figtree', sans-serif);
+  font-size: var(--app-font-button, 14.5px);
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.2s ease;
+}
+
+.Finish-button_modal:hover {
+  background-color: var(--app-color-primary-hover, #c8609c);
 }

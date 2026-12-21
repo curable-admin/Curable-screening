@@ -67,8 +67,8 @@ const HomeNavIcon: React.FC = () => (
     className="rci-nav-icon"
     viewBox="0 0 24 24"
     fill="none"
-    stroke="#c34c91"
-    strokeWidth="1.75"
+    stroke="#d27cb2"
+    strokeWidth="1.35"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -83,18 +83,18 @@ const ModifyScreeningIcon: React.FC<{ className: string }> = ({ className }) => 
     className={className}
     viewBox="0 0 24 24"
     fill="none"
-    strokeWidth="1.75"
+    strokeWidth="1.35"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
   >
     <path
       d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"
-      stroke="#ee7f31"
+      stroke="#f59c5b"
     />
     <path
       d="M17.5 3.5a2.121 2.121 0 0 1 3 3L11 16l-4 1 1-4 9.5-9.5z"
-      stroke="#c34c91"
+      stroke="#d27cb2"
     />
   </svg>
 );
@@ -104,19 +104,19 @@ const PatientsEditIcon: React.FC<{ className: string }> = ({ className }) => (
     className={className}
     viewBox="0 0 24 24"
     fill="none"
-    strokeWidth="1.75"
+    strokeWidth="1.35"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
   >
-    <circle cx="10" cy="7.5" r="3.5" stroke="#ee7f31" />
+    <circle cx="10" cy="7.5" r="3.5" stroke="#f59c5b" />
     <path
       d="M3.5 19.5c0-3.1 2.9-5.2 6.5-5.2 1.15 0 2.2.22 3.1.62"
-      stroke="#c34c91"
+      stroke="#d27cb2"
     />
     <path
       d="M18.2 13.8a1.55 1.55 0 0 1 2.2 2.2l-4.9 4.9-2.8.65.65-2.8 4.85-4.95z"
-      stroke="#c34c91"
+      stroke="#d27cb2"
     />
   </svg>
 );

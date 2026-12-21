@@ -8,6 +8,7 @@ import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import config from '../config';
+import ParticipantBanner from './common/ParticipantBanner';
 import { useSelector } from 'react-redux';
 import { selectPrivilegeFlags, canAll } from '../store/userSlice';
 import Loader from "./common/Loader";
@@ -456,13 +457,12 @@ console.log(titleName,"titleNametamil")
     <div className="container2">
       <Header1 />
 
-      <div className="participant-info-container">
-        <p className="participant-info-text"><strong>Participant: </strong>{pName} {patientAge}/{patientgender}</p>
-        <p className="participant-info-text"><strong>ID:</strong> {regId}</p>
-      </div>
-      <br/>
+      <ParticipantBanner
+        participant={`${pName || ''} ${patientAge || ''}/${patientgender || ''}`.trim()}
+        registrationId={regId}
+      />
 
-      <h1 style={{ color: 'darkblue' }}>{titleName}</h1>
+      <h1>{titleName}</h1>
       
 
       <form className="clinic-form" onSubmit={(e) => e.preventDefault()}>
@@ -476,7 +476,7 @@ console.log(titleName,"titleNametamil")
 
           return (
             <div key={field.testName} className="form-group">
-              <label style={{ color: 'black' }}>
+              <label>
                 {field.testName}
                 {field.isMandatory && <span style={{ color: 'red' }}> *</span>}
               </label>

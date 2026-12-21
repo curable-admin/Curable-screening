@@ -20,7 +20,7 @@
   --app-color-primary-text: #b83b7c;
   --app-color-primary-soft: #faeef5;
   --app-color-primary-soft-hover: #fdf6fa;
-  --app-color-primary-border: #e2a4c7;
+  --app-color-primary-border: #d774ad;
 
   /* Surfaces & Borders */
   --app-color-surface: #ffffff;
@@ -84,7 +84,7 @@
   --app-color-primary-text: #f4a3d0;
   --app-color-primary-soft: rgba(215, 116, 173, 0.16);
   --app-color-primary-soft-hover: rgba(215, 116, 173, 0.24);
-  --app-color-primary-border: #9d4b7b;
+  --app-color-primary-border: #d774ad;
 
   /* Surfaces & Borders */
   --app-color-surface: #162032;
@@ -103,10 +103,9 @@
   --app-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- Unified Font Family (Excluding Questionnaire & Icon Fonts) ---------- */
-.rci-page-host > :not(.questionnaire-home-page),
+/* ---------- Unified Font Family (All Screens, Protecting Icon Fonts) ---------- */
+.rci-page-host,
 .rci-page-host
-  > :not(.questionnaire-home-page)
   :not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.pi):not(.p-icon):not(.material-icons) {
   font-family: var(--app-font-family);
 }
@@ -189,8 +188,12 @@
 
 .rci-page-host > :not(.questionnaire-home-page) h2,
 .rci-page-host > :not(.questionnaire-home-page) h3 {
-  color: var(--app-color-navy);
+  font-size: var(--app-font-title);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--app-color-navy) !important;
   font-weight: 700;
+  margin: 0 0 16px 0;
 }
 
 .rci-page-host .app-back-link,
@@ -375,8 +378,15 @@
 }
 
 .rci-page-host .patient-item.selected .patient-box {
-  background-color: var(--app-color-primary-soft);
-  border-color: var(--app-color-primary);
+  background-color: var(--app-color-surface);
+  border-color: var(--app-color-border);
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.18);
+}
+
+.rci-page-host .patient-item.selected .patient-box,
+.rci-page-host .patient-item.selected .patient-box > div,
+.rci-page-host .patient-item.selected .patient-box strong {
+  color: var(--app-color-primary);
 }
 
 .rci-page-host .select-label,
@@ -422,6 +432,9 @@
 .rci-page-host > :not(.questionnaire-home-page) .clinic-form label:not(.oc-tr-l):not(.toggle-switch),
 .rci-page-host > :not(.questionnaire-home-page) .clinic-details-form label:not(.oc-tr-l):not(.toggle-switch),
 .rci-page-host > :not(.questionnaire-home-page) .clinic-details-form-newscreening label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .form-group label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) .form-item label:not(.oc-tr-l):not(.toggle-switch),
+.rci-page-host > :not(.questionnaire-home-page) fieldset label:not(.oc-tr-l):not(.toggle-switch),
 .rci-page-host > :not(.questionnaire-home-page) .form-group .label,
 .rci-page-host > :not(.questionnaire-home-page) .form-label,
 .rci-page-host > :not(.questionnaire-home-page) .report-label,
@@ -452,7 +465,7 @@
 .rci-page-host
   > :not(.questionnaire-home-page)
   label
-  > span:not([style*="red"]):not(.report-required):not(.oc-tree-label):not(.slider) {
+  > span:not([style*="red"]):not(.report-required):not(.req-star):not(.oc-tree-label):not(.slider) {
   color: var(--app-color-label) !important;
   font-family: var(--app-font-family) !important;
   font-size: var(--app-font-label) !important;
@@ -460,6 +473,7 @@
 }
 
 .rci-page-host .report-required,
+.rci-page-host .req-star,
 .rci-page-host label span[style*="red"] {
   color: var(--app-color-error) !important;
 }
@@ -536,7 +550,7 @@
 }
 
 .rci-page-host .app-input:focus,
-.rci-page-host input:not([type="checkbox"]):not([type="radio"]):focus,
+.rci-page-host input:not([type="checkbox"]):not([type="radio"]):not(.searchbox-input):focus,
 .rci-page-host select:focus,
 .rci-page-host textarea:focus,
 .rci-page-host .p-inputtext:focus {
@@ -612,20 +626,33 @@
 .rci-page-host .radio-button {
   font-family: var(--app-font-family);
   font-size: var(--app-font-body);
-  font-weight: 500;
-  color: var(--app-color-text);
-  background-color: var(--app-color-surface-muted);
-  border: 1px solid var(--app-color-input-border);
-  border-radius: var(--app-btn-radius);
-  min-height: 42px;
-  padding: 8px 14px;
+  font-weight: 600;
+  color: var(--app-color-navy);
+  background-color: var(--app-color-input-disabled-bg);
+  border: 1.5px solid transparent;
+  border-radius: 9999px;
+  min-height: 40px;
+  padding: 8px 22px;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.rci-page-host .app-choice-btn:hover:not(:disabled):not(.is-active):not(.active) {
-  background-color: var(--app-color-primary-soft-hover);
-  border-color: var(--app-color-primary-border);
+.rci-page-host .app-choice-btn:hover:not(:disabled):not(.is-active):not(.active),
+.rci-page-host .gender-btn:hover:not(:disabled):not(.active):not(.yes-active):not(.no-active):not(.owned-active):not(.rental-active),
+.rci-page-host .toggle-btn:hover:not(:disabled):not(.yes-active):not(.no-active):not(.owned-active):not(.rental-active),
+.rci-page-host .exam-button:hover:not(:disabled):not(.selected),
+.rci-page-host .radio-button:hover:not(:disabled):not(.selected) {
+  background-color: var(--app-color-primary-soft);
+  color: var(--app-color-primary-text);
+}
+
+[data-theme="dark"] .rci-page-host .app-choice-btn:not(.is-active):not(.active),
+[data-theme="dark"] .rci-page-host .gender-btn:not(.active):not(.yes-active):not(.no-active):not(.owned-active):not(.rental-active),
+[data-theme="dark"] .rci-page-host .toggle-btn:not(.yes-active):not(.no-active):not(.owned-active):not(.rental-active),
+[data-theme="dark"] .rci-page-host .exam-button:not(.selected),
+[data-theme="dark"] .rci-page-host .radio-button:not(.selected) {
+  background-color: var(--app-color-surface-muted);
+  color: var(--app-color-text);
 }
 
 .rci-page-host .app-choice-btn.is-active,
@@ -763,12 +790,43 @@
   max-width: 280px;
 }
 
+/* ---------- Unified Form Action Bar (Applies to ALL Registration, Screening & Clinical pages) ---------- */
+.rci-page-host .buttons,
 .rci-page-host .clinic-details-form-newscreening .buttons {
   display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 24px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
   width: 100%;
+  margin: 28px 0 0 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--app-color-border);
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.rci-page-host .buttons > button.reg-btn-finish,
+.rci-page-host .buttons > button.reg-btn-prev-left {
+  margin-right: auto;
+}
+
+.rci-page-host .buttons > button.reg-btn-prev {
+  background-color: var(--app-color-surface) !important;
+  border: 2px solid var(--app-color-primary-border) !important;
+  color: var(--app-color-primary) !important;
+}
+
+.rci-page-host .buttons > button.reg-btn-prev:hover:not(:disabled) {
+  background-color: var(--app-color-primary-soft-hover) !important;
+  border-color: var(--app-color-primary-hover) !important;
+  color: var(--app-color-primary-text) !important;
+}
+
+/* Single button inside .buttons stays neatly aligned right on desktop */
+.rci-page-host .buttons > button:only-child {
+  margin-left: auto;
 }
 
 .rci-page-host .app-btn-primary,
@@ -821,7 +879,7 @@
   font-size: var(--app-font-button);
   font-weight: 600;
   background-color: var(--app-color-primary);
-  border: 1.5px solid var(--app-color-primary);
+  border: 2px solid var(--app-color-primary);
   color: #ffffff;
   border-radius: var(--app-btn-radius);
   cursor: pointer;
@@ -891,11 +949,11 @@
   font-size: var(--app-font-button);
   font-weight: 600;
   background-color: var(--app-color-surface);
-  border: 1.5px solid var(--app-color-primary-border);
-  color: var(--app-color-primary-text);
+  border: 2px solid var(--app-color-primary-border);
+  color: var(--app-color-primary);
   border-radius: var(--app-btn-radius);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .rci-page-host .app-btn-outline:hover:not(:disabled),
@@ -912,10 +970,64 @@
   color: var(--app-color-primary-text);
 }
 
+.rci-page-host .buttons .Next-button,
+.rci-page-host .buttons .Finish-button,
+.rci-page-host .buttons .reg-btn-prev,
+.rci-page-host .buttons .submit-button1,
+.rci-page-host .buttons .allocate-button,
 .rci-page-host .clinic-details-form-newscreening .Next-button,
 .rci-page-host .clinic-details-form-newscreening .Finish-button {
-  min-width: 150px;
-  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  min-height: var(--app-btn-height);
+  height: var(--app-btn-height);
+  padding: 0 24px;
+  border-radius: var(--app-btn-radius);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.rci-page-host .buttons .Finish-button {
+  box-shadow: 0 2px 8px rgba(215, 116, 173, 0.28);
+}
+
+.rci-page-host .buttons .Finish-button:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(200, 96, 156, 0.34);
+}
+
+.rci-page-host .buttons .Finish-button:disabled {
+  box-shadow: none;
+}
+
+.rci-page-host .Next-button_familydetails {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border-radius: var(--app-btn-radius);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-body);
+  font-weight: 600;
+  background-color: var(--app-color-primary-soft);
+  border: 2px solid var(--app-color-primary-border);
+  color: var(--app-color-primary-text);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.rci-page-host .Next-button_familydetails:hover:not(:disabled) {
+  background-color: var(--app-color-primary-soft-hover);
+  border-style: solid;
+  border-color: var(--app-color-primary);
 }
 
 .rci-page-host .submit-button1 {
@@ -988,6 +1100,15 @@
     gap: 14px;
   }
 
+  .rci-page-host .app-btn-text {
+    min-width: 155px;
+    text-align: left;
+  }
+
+  .rci-page-host .app-menu-card[aria-label="User Data Management"] .app-btn-text {
+    min-width: 125px;
+  }
+
   .rci-page-host .app-form-actions {
     gap: 10px;
   }
@@ -1033,13 +1154,37 @@
 .rci-page-host .participant-container,
 .rci-page-host .participant-info-container {
   width: 100%;
-  margin: 0 auto 16px;
+  margin: 0 auto 20px;
   background-color: var(--app-color-surface-muted);
-  padding: 14px 18px;
-  text-align: center;
+  padding: 12px 20px;
+  text-align: left;
   border: 1px solid var(--app-color-border);
+  border-left: 3.5px solid var(--app-color-primary);
   border-radius: var(--app-record-radius);
+  box-shadow: none !important;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.rci-page-host .participant-container .participant-info-text,
+.rci-page-host .participant-info-container .participant-info-text {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  color: var(--app-color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rci-page-host .participant-container .participant-info-text strong,
+.rci-page-host .participant-info-container .participant-info-text strong {
+  color: var(--app-color-navy);
+  font-weight: 600;
 }
 
 .rci-page-host .multi-select-dropdown {
@@ -1714,4 +1859,510 @@
 
 [data-theme="dark"] .rci-page-host [class*="-multiValueLabel"] {
   color: var(--app-color-primary-text);
+}
+
+/* ==========================================================================
+   Patient Registration Design System
+   Stepper, Participant Banner, Form Spacing, Accordions & Action Bar Polish
+   ========================================================================== */
+
+/* ---------- Registration Progress Stepper ---------- */
+.rci-page-host .reg-stepper {
+  width: 100%;
+  margin: 0 0 22px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--app-color-card-border);
+  box-sizing: border-box;
+}
+
+.rci-page-host .reg-stepper-desktop {
+  position: relative;
+  width: 100%;
+}
+
+.rci-page-host .reg-stepper-track {
+  position: absolute;
+  top: 15px;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 2px;
+  background-color: var(--app-color-border);
+  z-index: 0;
+}
+
+.rci-page-host .reg-stepper-track-fill {
+  height: 100%;
+  background-color: var(--app-color-primary);
+  transition: width 0.25s ease;
+}
+
+.rci-page-host .reg-stepper-list {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rci-page-host .reg-stepper-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.rci-page-host .reg-stepper-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  background-color: var(--app-color-surface);
+  border: 2px solid var(--app-color-input-border);
+  color: var(--app-color-text-muted);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rci-page-host .reg-stepper-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--app-color-text-muted);
+}
+
+.rci-page-host .reg-stepper-item.is-completed .reg-stepper-circle {
+  background-color: var(--app-color-primary-soft);
+  border-color: var(--app-color-primary);
+  color: var(--app-color-primary-text);
+}
+
+.rci-page-host .reg-stepper-item.is-completed .reg-stepper-label {
+  color: var(--app-color-text-secondary);
+  font-weight: 500;
+}
+
+.rci-page-host .reg-stepper-item.is-active .reg-stepper-circle {
+  background-color: var(--app-color-primary);
+  border-color: var(--app-color-primary);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(215, 116, 173, 0.2);
+}
+
+.rci-page-host .reg-stepper-item.is-active .reg-stepper-label {
+  color: var(--app-color-navy);
+  font-weight: 700;
+}
+
+.rci-page-host .reg-stepper-mobile {
+  display: none;
+}
+
+/* ---------- Modern Participant Banner (Global — works inside pages & bottom sheets) ---------- */
+.pb-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 14px 20px;
+  margin: 0 0 22px 0;
+  background-color: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-border);
+  border-left: 4px solid var(--app-color-primary);
+  border-radius: var(--app-record-radius);
+  box-sizing: border-box;
+  font-family: var(--app-font-family);
+}
+
+.pb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pb-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--app-color-primary-soft);
+  color: var(--app-color-primary-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pb-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pb-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-color-text-muted);
+}
+
+.pb-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pb-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--app-color-navy);
+  word-break: break-word;
+}
+
+.pb-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--app-color-text-secondary);
+}
+
+.pb-id-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 7px 14px;
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: 9px;
+}
+
+.pb-id-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-color-text-muted);
+}
+
+.pb-id-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--app-color-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Registration Form Polish (Field Spacing, Fieldsets, Selects, Accordions) ---------- */
+.rci-page-host .clinic-form .form-item,
+.rci-page-host .clinic-form .form-group {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.rci-page-host .clinic-form .form-item:last-of-type {
+  margin-bottom: 0;
+}
+
+.rci-page-host .clinic-form fieldset {
+  border: none;
+  padding: 0;
+  margin: 0 0 18px 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rci-page-host .clinic-form fieldset:last-of-type {
+  margin-bottom: 0;
+}
+
+.rci-page-host .clinic-form select {
+  cursor: pointer;
+}
+
+.rci-page-host .validation-error {
+  margin: 0 0 14px 0;
+  padding: 10px 14px;
+  background-color: rgba(211, 47, 47, 0.08);
+  border: 1px solid rgba(211, 47, 47, 0.25);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--app-color-error) !important;
+}
+
+.rci-page-host .reg-page-subtitle {
+  margin: -10px 0 18px 0;
+  font-size: 13.5px;
+  color: var(--app-color-text-muted);
+  display: block;
+}
+
+.rci-page-host .clinic-form .family-member-row,
+.rci-page-host .clinic-form .family-member-form {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+.rci-page-host .clinic-form .family-member-form {
+  background-color: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-record-radius);
+  overflow: hidden;
+}
+
+.rci-page-host .clinic-form .family-member-form .form-fields,
+.rci-page-host .clinic-form .family-member-form .form-group {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.rci-page-host .clinic-form .family-member-form .form-fields {
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+
+.rci-page-host .clinic-form .family-member-form .form-fields .form-group {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.rci-page-host .clinic-form .family-member-form > .form-group:last-child {
+  padding-bottom: 16px;
+  margin-bottom: 0;
+}
+
+.rci-page-host .clinic-form .member-name,
+.rci-page-host .clinic-form .member-header,
+.rci-page-host .clinic-form .family-member-form > p {
+  cursor: pointer;
+  margin: 0 !important;
+  padding: 12px 18px !important;
+  background-color: var(--app-color-surface-muted) !important;
+  border: 1px solid var(--app-color-border) !important;
+  border-radius: var(--app-record-radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--app-color-navy) !important;
+  transition: background-color 0.15s ease;
+}
+
+.rci-page-host .clinic-form .family-member-form .member-header,
+.rci-page-host .clinic-form .family-member-form > p {
+  border: none !important;
+  border-bottom: 1px solid var(--app-color-border) !important;
+  border-radius: 0 !important;
+}
+
+.rci-page-host .clinic-form .member-name:hover,
+.rci-page-host .clinic-form .member-header:hover,
+.rci-page-host .clinic-form .family-member-form > p:hover {
+  background-color: var(--app-color-primary-soft-hover) !important;
+}
+
+.rci-page-host .clinic-form .fa-trash-can {
+  color: var(--app-color-text-muted);
+  padding: 6px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.rci-page-host .clinic-form .fa-trash-can:hover {
+  color: var(--app-color-error);
+  background-color: rgba(211, 47, 47, 0.1);
+}
+
+.rci-page-host .clinic-form .button-container {
+  display: flex;
+  justify-content: flex-start;
+  margin: 6px 0 4px 0;
+}
+
+/* Confirmation modals inside registration forms */
+.rci-page-host .custom-modal-content h1 {
+  text-align: center !important;
+  font-size: 17px !important;
+  line-height: 1.45 !important;
+  margin: 0 0 8px 0 !important;
+}
+
+.rci-page-host .modal-buttons .Finish-button,
+.rci-page-host .modal-buttons .Next-button,
+.rci-page-host .custom-modal-buttons .custom-modal-button,
+.rci-page-host .custom-modal-buttons .Next-button {
+  min-width: 126px;
+  min-height: 42px;
+  padding: 9px 22px;
+}
+
+/* ---------- Responsive: Stepper, Banner & Action Bar ---------- */
+@media (max-width: 768px) {
+  .rci-page-host .reg-stepper-desktop {
+    display: none;
+  }
+
+  .rci-page-host .reg-stepper-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rci-page-host .reg-stepper-mobile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rci-page-host .reg-stepper-mobile-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background-color: var(--app-color-primary-soft);
+    color: var(--app-color-primary-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .rci-page-host .reg-stepper-mobile-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--app-color-navy);
+  }
+
+  .rci-page-host .reg-stepper-mobile-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: var(--app-color-border);
+    overflow: hidden;
+  }
+
+  .rci-page-host .reg-stepper-mobile-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--app-color-primary);
+    transition: width 0.25s ease;
+  }
+
+  .pb-banner {
+    padding: 12px 14px;
+    align-items: flex-start;
+  }
+
+  .pb-id-chip {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rci-page-host .buttons,
+  .rci-page-host .clinic-details-form-newscreening .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    margin-top: 22px;
+  }
+
+  .rci-page-host .buttons > button.reg-btn-finish {
+    order: 3;
+    flex: 1 1 100% !important;
+    margin-right: 0;
+  }
+
+  .rci-page-host .buttons > button.reg-btn-prev-left {
+    margin-right: 0;
+  }
+
+  .rci-page-host .buttons > button.reg-btn-prev {
+    order: 1;
+  }
+
+  .rci-page-host .buttons > button.Finish-button {
+    order: 2;
+  }
+
+  .rci-page-host .buttons .Next-button,
+  .rci-page-host .buttons .Finish-button,
+  .rci-page-host .buttons .reg-btn-prev,
+  .rci-page-host .buttons .submit-button1,
+  .rci-page-host .buttons .allocate-button,
+  .rci-page-host .clinic-details-form-newscreening .Next-button,
+  .rci-page-host .clinic-details-form-newscreening .Finish-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 14px;
+  }
+
+  .rci-page-host .buttons > button:only-child {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .rci-page-host .participant-container,
+  .rci-page-host .participant-info-container {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+}
+
+/* ---------- Dark Mode Additions ---------- */
+[data-theme="dark"] .rci-page-host .reg-stepper-circle {
+  background-color: var(--app-color-surface-muted);
+}
+
+[data-theme="dark"] .rci-page-host .reg-stepper-item.is-completed .reg-stepper-circle {
+  background-color: var(--app-color-primary-soft);
+  border-color: var(--app-color-primary);
+}
+
+[data-theme="dark"] .rci-page-host .reg-stepper-item.is-active .reg-stepper-circle {
+  background-color: var(--app-color-primary);
+  border-color: var(--app-color-primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .rci-page-host .buttons > button.reg-btn-prev {
+  background-color: var(--app-color-surface-muted) !important;
+  border: 2px solid var(--app-color-primary-border) !important;
+  color: var(--app-color-primary-text) !important;
+}
+
+[data-theme="dark"] .rci-page-host .buttons > button.reg-btn-prev:hover:not(:disabled) {
+  border-color: var(--app-color-primary) !important;
+  color: var(--app-color-text) !important;
+}
+
+[data-theme="dark"] .pb-id-chip,
+[data-theme="dark"] .pb-meta-pill {
+  background-color: var(--app-color-surface);
+  border-color: var(--app-color-input-border);
 }

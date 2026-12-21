@@ -4,6 +4,8 @@ import axios from 'axios';
 import { useNavigate, useLocation } from "react-router-dom";
 import config from '../config';
 import NoDataModal from './common/NoDataModal';
+import RegistrationStepper from './common/RegistrationStepper';
+import ParticipantBanner from './common/ParticipantBanner';
 
 
 interface FamilyMetricsParam {
@@ -207,17 +209,10 @@ const registrationId = location.state?.registrationId || "";
   return (
     <div className="container2">
       <Header1 />
+      <RegistrationStepper currentStep={2} />
+      <ParticipantBanner participant={participantValue} registrationId={registraionId} />
 
-      <div className="participant-container">
-        <p className="participant-info-text">
-          <strong>Participant: </strong> {participantValue}
-        </p>
-        <p className="participant-info-text">
-          <strong>ID:</strong> {registraionId}
-        </p>
-      </div>
-
-      <h1 style={{ color: 'darkblue', fontWeight: 'bold' }}>Disease Specific Details</h1>
+      <h1>Disease Specific Details</h1>
       {error && <div className="error-message">{error}</div>}
       <NoDataModal show={showNoDataModal} onOk={handleNoDataOk} />
       {validationError && <div className="validation-error" style={{ color: 'red' }}>{validationError}</div>}
@@ -225,7 +220,7 @@ const registrationId = location.state?.registrationId || "";
       <form className="clinic-form" onSubmit={(e) => handleSubmit(e, '/ParticipantDetails')}>
         {formData.map((field, index) => (
           <div key={index} className="form-item">
-            <label style={{ color: 'darkblue' }}>{field.testName}*:</label>
+            <label>{field.testName}<span className="req-star">*</span>:</label>
             {field.valueType === 'SingleSelect' ? (
               <select
                 id={field.testName.toLowerCase().replace(' ', '-')}
@@ -256,7 +251,7 @@ const registrationId = location.state?.registrationId || "";
         {showModal && (
           <div className="custom-modal">
             <div className="custom-modal-content">
-              <h1 style={{ marginTop: '1px', textAlign: 'center', color: 'darkblue' }}>
+              <h1>
                 Non-mandatory fields are not provided. Are you sure you want to finish registration?
               </h1>
               <div className="modal-buttons">
@@ -268,11 +263,8 @@ const registrationId = location.state?.registrationId || "";
           </div>
         )}
 
-        <center className="buttons">
-        {/* <button type="button" className="Finish-button" onClick={handlePrevClick}>
-        Prev
-      </button>           */}
-      <button type="button" className="Next-button" onClick={openModal}>Finish</button>
+        <div className="buttons">
+          <button type="button" className="Next-button" onClick={openModal}>Finish</button>
           <button type="submit" className="Finish-button" onClick={(e) => {
             if (Object.keys(formValues).length < formData.length) {
               setValidationError('Please fill in all mandatory fields.');
@@ -281,9 +273,8 @@ const registrationId = location.state?.registrationId || "";
               setValidationError(null);
             }
           }}>Next</button>
-        </center>
+        </div>
       </form>
-      <br/>
 
       <footer className="footer-container-fixed">
         <div className="footer-content">

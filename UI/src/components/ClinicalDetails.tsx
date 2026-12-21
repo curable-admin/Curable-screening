@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header1 from './Header1';
-import config from '../config'; 
+import config from '../config';
+import ParticipantBanner from './common/ParticipantBanner'; 
 const ClinicalDetails: React.FC = () => {
   const [houseType, setHouseType] = useState<string>('');
   const [selectedToggle1, setSelectedToggle1] = useState<string | null>(null);
@@ -89,13 +90,10 @@ const ClinicalDetails: React.FC = () => {
   return (
     <div className="container2">
       <Header1 />
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong> {patientId}</p>
-      <p className="participant-info-text"><strong>ID:</strong> {patientName}</p>
-            </div>
+      <ParticipantBanner participant={patientId} registrationId={patientName} />
       <form className="clinic-form" onSubmit={handleFormSubmit}>
         
-        <h1 style={{ color: 'darkblue' }}>General Details</h1>
+        <h1>General Details</h1>
         <div className="form-group">
           <label htmlFor="father-name">Father Name:</label>
           <input

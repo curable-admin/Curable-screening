@@ -5,6 +5,7 @@ import './PatientView.css';
 import Header1 from './Header1';
 import config from '../config';
 import Loader from './common/Loader';
+import ParticipantBanner from './common/ParticipantBanner';
 
 const PatientView: React.FC = () => {
   const navigate = useNavigate();
@@ -94,20 +95,20 @@ const PatientView: React.FC = () => {
       <Header1 />
       {loading && <Loader isLoading={loading} />}
       <div className="pv-scroll-area">
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong> {name} {age}/{gender}</p>
-        <p className="participant-info-text"><strong>ID:</strong> {registrationId}</p>
-      </div>
-      <h1 className="pv-heading" style={{ color: 'darkblue' }}>Patient history</h1>
+      <ParticipantBanner
+        participant={`${name || ''} ${age || ''}/${gender || ''}`.trim()}
+        registrationId={registrationId}
+      />
+      <h1 className="pv-heading">Patient history</h1>
       <div className="pv-timeline">
         <div className="pv-line" />
         <div className="pv-event">
           <div className="pv-circle" />
           <div className="pv-event-content">
             <div className="pv-date-row">
-              <span className="pv-date" style={{ fontSize: '16px', color: 'black' }}>{createdDate}</span>
+              <span className="pv-date">{createdDate}</span>
             </div>
-            <div className="pv-event-title" style={{ fontSize: '17px', color: 'black', fontWeight: '700' }}>Registered</div>
+            <div className="pv-event-title">Registered</div>
           </div>
         </div>
         {history.map((h, i) => (
@@ -115,25 +116,25 @@ const PatientView: React.FC = () => {
             <div className="pv-circle" />
             <div className="pv-event-content">
               <div className="pv-date-row">
-                <span className="pv-date" style={{ fontSize: '16px', color: 'black' }}>{h.createdDate || h.date}</span>
+                <span className="pv-date">{h.createdDate || h.date}</span>
                 {h.status && (
                   <span className="pv-badge-slot">
-                    <span className={`pv-badge ${String(h.status).toLowerCase() === 'completed' ? 'pv-completed' : 'pv-pending'}`} style={{ fontSize: '15px', fontWeight: '600', color: String(h.status).toLowerCase() === 'completed' ? '#087A55' : '#A85A00' }}>
+                    <span className={`pv-badge ${String(h.status).toLowerCase() === 'completed' ? 'pv-completed' : 'pv-pending'}`}>
                       {h.status}
                     </span>
                   </span>
                 )}
               </div>
-              <div className="pv-event-title" style={{ fontSize: '17px', color: 'black', fontWeight: '700' }}>{h.title || h.screeningName || h.name}</div>
-              {h.referral && <div className="pv-referral" style={{ fontSize: '16px', color: 'black' }}>Referral: {h.referral}</div>}
+              <div className="pv-event-title">{h.title || h.screeningName || h.name}</div>
+              {h.referral && <div className="pv-referral">Referral: {h.referral}</div>}
             </div>
           </div>
         ))}
       </div>
       </div>
       <div className="pv-buttons">
-        <button className="pv-btn pv-edit" style={{ fontSize: '16px', fontWeight: '600' }} onClick={() => navigate('/PatientEdit', { state: { searchName: searchNameFromBox, searchflow, enrolled, registrationId: registrationId } })}>Back</button>
-        <button className="pv-btn pv-start" style={{ fontSize: '16px', fontWeight: '700' }} onClick={handleStageButtonClick}>{currentStage || 'Start screening'}</button>
+        <button className="pv-btn pv-edit" onClick={() => navigate('/PatientEdit', { state: { searchName: searchNameFromBox, searchflow, enrolled, registrationId: registrationId } })}>Back</button>
+        <button className="pv-btn pv-start" onClick={handleStageButtonClick}>{currentStage || 'Start screening'}</button>
       </div>
       <footer className="footer-container-fixed">
         <div className="footer-content">

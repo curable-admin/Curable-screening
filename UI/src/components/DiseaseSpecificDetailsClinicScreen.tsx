@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header1 from './Header1';
 import axios from 'axios';
-import config from '../config'; 
+import config from '../config';
+import ParticipantBanner from './common/ParticipantBanner'; 
 // Define types for API response
 interface FamilyMetricsParam {
   testName: string;
@@ -123,12 +124,7 @@ function DiseaseSpecificDetailsClinic() {
   return (
     <div className="container2">
       <Header1 />
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong> {patientId}</p>
-      <p className="participant-info-text"><strong>ID:</strong> {patientName}</p>
-      
-
-      </div>
+      <ParticipantBanner participant={patientId} registrationId={patientName} />
 
       {error && <div className="error-message">{error}</div>} {/* Display error message if there's an issue */}
 
@@ -138,7 +134,7 @@ function DiseaseSpecificDetailsClinic() {
         {/* Dynamically render form fields based on the API response */}
         {formData.map((field, index) => (
           <div key={index} className="form-group">
-            <label style={{ color: 'darkblue' }}>{field.testName}:</label>
+            <label>{field.testName}:</label>
 
             {field.valueType === 'SingleSelect' ? (
               <select

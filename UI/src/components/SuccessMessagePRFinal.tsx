@@ -5,10 +5,10 @@ import './SuccessMessage.css';
 const SuccessMessagePRFinal = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { clickId, hideNextEnrollment ,searchNameFromBox,
-  searchflow} = location.state || {};
+  const { hideNextEnrollment, searchNameFromBox, searchflow } = location.state || {};
 
   const [registraionId, setRegistraionId] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const id = localStorage.getItem('registraionId');
@@ -17,42 +17,87 @@ const SuccessMessagePRFinal = () => {
     }
   }, []);
 
+  const handleCopyId = async () => {
+    if (!registraionId) return;
+    try {
+      await navigator.clipboard.writeText(String(registraionId));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <div className='container5'>
+    <div className="container5">
       <main className="content">
-        <img src='./Curable Icons/PNG/Group 261.png' alt="Success Icon" className="icon" />
-        
-        <h1>Registration has been Completed successfully!</h1>
+        <div className="success-badge-ring" aria-hidden="true">
+          <span className="success-badge-circle">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12.5L9.5 17L19 7"
+                stroke="currentColor"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+
+        <h1>Registration has been completed successfully!</h1>
+        <p className="success-subtitle">
+          All participant details have been saved and the patient is ready for screening.
+        </p>
 
         {registraionId && (
-          <p className="reg-id-text">Registration ID: <strong>{registraionId}</strong></p>
+          <div className="success-id-card">
+            <div className="success-id-meta">
+              <span className="success-id-label">Registration ID</span>
+              <span className="success-id-value">{registraionId}</span>
+            </div>
+            <button
+              type="button"
+              className={`success-copy-btn ${copied ? 'is-copied' : ''}`}
+              onClick={handleCopyId}
+              aria-label="Copy Registration ID"
+            >
+              {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
         )}
 
-        {!hideNextEnrollment && (
-         <button
-  className="primary-button"
-  onClick={() => {
-    if (searchflow) {
-      navigate('/PatientSearchPage', {
-        state: {
-          searchName:searchNameFromBox,
-          searchflow:true,
-          registrationId:registraionId,
-          
-        finalsearch: true,
-        }
-      });
-    } else {
-      navigate('/NewScreeningEnrollment');
-    }
-  }}
->
- {searchflow?"Go to screening":"Begin Next Enrollment"}
-</button>
-        )}
-        <button className="secondary-button" onClick={() => navigate('/responsive-cancer-institute')}>
-          Back To Home
-        </button>
+        <div className="success-actions">
+          {!hideNextEnrollment && (
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => {
+                if (searchflow) {
+                  navigate('/PatientSearchPage', {
+                    state: {
+                      searchName: searchNameFromBox,
+                      searchflow: true,
+                      registrationId: registraionId,
+                      finalsearch: true,
+                    },
+                  });
+                } else {
+                  navigate('/NewScreeningEnrollment');
+                }
+              }}
+            >
+              {searchflow ? 'Go to screening' : 'Begin Next Enrollment'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => navigate('/responsive-cancer-institute')}
+          >
+            Back To Home
+          </button>
+        </div>
       </main>
     </div>
   );

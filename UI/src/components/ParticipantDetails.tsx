@@ -3,6 +3,8 @@ import { NavigateOptions, useNavigate,useLocation } from 'react-router-dom';
 import Header1 from './Header1';
 import axios from 'axios';
 import config from '../config';
+import RegistrationStepper from './common/RegistrationStepper';
+import ParticipantBanner from './common/ParticipantBanner';
 
 interface Habit {
   habit: string;
@@ -503,17 +505,10 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
   return (
     <div className="container2">
       <Header1 />
+      <RegistrationStepper currentStep={3} />
+      <ParticipantBanner participant={participant} registrationId={registraionId} />
 
-      <div className="participant-container">
-        <p className="participant-info-text">
-          <strong>Participant: </strong> {participant}
-        </p>
-        <p className="participant-info-text">
-          <strong>ID:</strong> {registraionId}
-        </p>
-      </div>
-
-      <h1 style={{ color: 'darkblue', fontWeight: 'bold' }}>General Details</h1>
+      <h1>General Details</h1>
 
       <div className="clinic-form" onSubmit={(e) => handleFormSubmit(e, '/MedicalomenHealthDetails', {
   state: {
@@ -647,7 +642,7 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
         {/* Aadhaar — EXACTLY 12, inline error while typing */}
         <div className="form-group">
                     <br/>
-                    <h2 style={{ marginBottom: '1px' }}>ID Proof</h2>
+                    <h2>ID Proof</h2>
 
           <label htmlFor="aadhaar">Aadhaar Number:</label>
           <input
@@ -703,7 +698,7 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
 
         <div>
           <br/>
-          <h2 style={{ marginBottom: '12px' }}>Social Habits</h2>
+          <h2>Social Habits</h2>
           <div className="social-habits-row">
             <label className="label-text">Tobacco/Alcohol Habits:</label>
             <div className="toggle-group">
@@ -855,7 +850,7 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
         {showModal && (
           <div className="custom-modal">
             <div className="custom-modal-content">
-              <p style={{ textAlign: 'center', color: 'darkblue', fontWeight: 'bold' }}>
+              <p style={{ textAlign: 'center', fontWeight: 600 }}>
                 Non mandatory fields are not provided. Are you sure you want to finish registration?
               </p>
 
@@ -883,11 +878,11 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
       </div>
 
       <div className="buttons">
-        <button type="button" className="Finish-button" onClick={handlePrevClick}>
-          Prev
-        </button>
-        <button type="button" className="Next-button" onClick={openModal}>
+        <button type="button" className="Next-button reg-btn-finish" onClick={openModal}>
           Finish
+        </button>
+        <button type="button" className="reg-btn-prev" onClick={handlePrevClick}>
+          Prev
         </button>
         <button
           type="submit"

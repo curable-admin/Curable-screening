@@ -3,6 +3,8 @@ import axios from 'axios';
 import { useNavigate, useLocation } from "react-router-dom";
 import Header1 from './Header1';
 import config from '../config';
+import RegistrationStepper from './common/RegistrationStepper';
+import ParticipantBanner from './common/ParticipantBanner';
 
 interface FamilyMetricsParam {
   testName: string;
@@ -343,16 +345,10 @@ const registrationId = location.state?.registrationId || "";
   return (
     <div className="container3">
       <Header1 />
-      <div className="participant-container">
-        <p className="participant-info-text">
-          <strong>Participant: </strong> {participant}
-        </p>
-        <p className="participant-info-text">
-          <strong>ID:</strong> {registraionId}
-        </p>
-      </div>
+      <RegistrationStepper currentStep={5} />
+      <ParticipantBanner participant={participant} registrationId={registraionId} />
 
-      <h1 style={{ color: 'darkblue', fontWeight: 'bold' }}>Family Personal Details</h1>
+      <h1>Family Personal Details</h1>
       {error && <div className="error-message">{error}</div>}
 
       <form className="clinic-form" onSubmit={handleSubmit}>
@@ -416,7 +412,7 @@ const registrationId = location.state?.registrationId || "";
                     const isNameField = index === 0;
                     return (
                       <div key={index} className="form-group">
-                        <label style={{ color: 'darkblue' }}>{field.testName}:</label>
+                        <label>{field.testName}:</label>
                         {field.valueType === 'SingleSelect' ? (
                           <select
                             value={value}
@@ -497,19 +493,17 @@ const registrationId = location.state?.registrationId || "";
           </button>
         </div>
 
-        <center className="buttons">
-          <button type="button" className="Finish-button" onClick={handlePrevClick}>
-            Prev
-          </button>
-          <button type="button" className="Next-button" onClick={handleFinish}>
+        <div className="buttons">
+          <button type="button" className="Next-button reg-btn-finish" onClick={handleFinish}>
             Finish
+          </button>
+          <button type="button" className="reg-btn-prev" onClick={handlePrevClick}>
+            Prev
           </button>
           <button type="submit" className="Finish-button">
             Next
           </button>
-        </center>
-        <br />
-        <br />
+        </div>
       </form>
 
       <footer className="footer-container-fixed">

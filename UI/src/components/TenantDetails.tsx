@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Header1 from './Header1';
+import ParticipantBanner from './common/ParticipantBanner';
 
 const TenantDetails: React.FC = () => {
   const [habitType, setHabitType] = useState<string>('');
@@ -14,13 +15,8 @@ const TenantDetails: React.FC = () => {
 
   return (
     <div className="container2">
-      <Header1/>
-
-      <div className="participant-container">
-        <h1>Tenant Name</h1>
-        <p><strong>Participant: </strong> Sudha, 36/F</p>
-        <p><strong>ID:</strong> 123456890123456</p>
-      </div>
+      <Header1 />
+      <ParticipantBanner participant="Sudha, 36/F" registrationId="123456890123456" />
 
       <form className="clinic-form">
         <fieldset className="general-details">

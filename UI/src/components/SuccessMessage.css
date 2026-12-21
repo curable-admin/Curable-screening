@@ -1,276 +1,459 @@
+/* ==========================================================================
+   SuccessMessage.css — Unified Success Confirmation Screens
+   Applies to Patient Tag, Registration Final, Outreach Clinic,
+   Screening, Clinical Evaluation & Modify Screening success pages.
+   ========================================================================== */
+
+@keyframes successBadgePop {
+  0% {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* Base container styling */
-.container5 {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    background-color: #ffffff;
-    font-family: Arial, sans-serif;
-    padding: 0 20px;
-}
-
-/* Content styling */
-.content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-.contentPatient {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
-
-
-/* Icon styling */
-.icon {
-    width: 80px;
-    height: 80px;
-    margin-bottom: 30px;
-     display: block;
- margin: 0 30px 20px auto;
-}
-.reg-id-text {
-  font-size: 16px;
-  color: #444;
-  margin-top: 10px;
-}
-
-/* Header text */
-h1 {
-    font-size: 20px;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 10px;
-}
-
-/* Clinic ID text */
-.clinic-id {
-    font-size: 14px;
-    color: #888888;
-    margin-bottom: 30px;
-}
-
-/* Primary button styling */
-.primary-button {
-    background-color: #d774ad;
-    color: white;
-    font-size: 16px;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 8px;
-    margin-bottom: 10px;
-    cursor: pointer;
-    width: 100%;
-    max-width: 300px;
-}
-
-/* Secondary button styling */
-.secondary-button {
-    background-color: white;
-    color: #d774ad;
-    font-size: 16px;
-    padding: 10px 20px;
-    border: 2px solid #d774ad;
-    border-radius: 8px;
-    cursor: pointer;
-    width: 100%;
-    max-width: 300px;
-}
-
-/* Responsive styling */
-@media (max-width: 480px) {
-    .content {
-        padding: 0 15px;
-        margin-top: 30px;
-    }
-
-    .contentPatient {
-        padding: 0 15px;
-    }
-
-    h1 {
-        font-size: 18px;
-    }
-
-    .clinic-id {
-        font-size: 13px;
-    }
-
-    .primary-button,
-    .secondary-button {
-        font-size: 15px;
-        padding: 10px;
-        max-width: 500px;
-    }
-}
-
+.container5,
 .screening-success-page {
-  min-height: 100vh;
-  background: #ffffff;
-  padding: 52px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 420px;
+  background-color: var(--app-color-surface, #ffffff);
+  font-family: var(--app-font-family, 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif);
+  padding: 48px 24px;
   box-sizing: border-box;
 }
-.screening-success-card {
-  width: 100%;
-  min-height: 475px;
-  border-radius: 10px;
-  background:white;
+
+.rci-page-host > .container5,
+.rci-page-host > div > .container5,
+.rci-page-host > .screening-success-page,
+.rci-page-host > div > .screening-success-page {
+  min-height: 440px !important;
+  padding: 52px 32px !important;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-.screening-success-icon {
-  width: 95px;
-  height: 95px;
+/* Centered content stack (scoped strictly to success pages) */
+.container5 .content,
+.screening-success-page .content {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Legacy PNG icon fallback (kept centered for all sibling success pages) */
+.container5 .icon,
+.screening-success-page .icon {
+  width: 76px;
+  height: 76px;
+  display: block;
+  margin: 0 auto 20px;
+  object-fit: contain;
+  animation: successBadgePop 0.35s ease-out;
+}
+
+/* Modern vector checkmark badge with soft halo ring */
+.success-badge-ring {
+  width: 88px;
+  height: 88px;
+  border-radius: 9999px;
+  background-color: var(--app-color-primary-soft, #faeef5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 22px;
+  animation: successBadgePop 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.success-badge-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #df85b9 0%, #c85c9a 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(200, 92, 154, 0.32);
+}
+
+/* Scoped Heading (does NOT leak globally outside success pages) */
+.container5 h1,
+.screening-success-page h1,
+.rci-page-host > .container5 h1,
+.rci-page-host > div > .container5 h1,
+.rci-page-host > .screening-success-page h1,
+.rci-page-host > div > .screening-success-page h1 {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  color: var(--app-color-navy, #0a3161) !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.015em;
+  text-align: center !important;
+  margin: 0 auto 8px !important;
+  max-width: 460px;
+}
+
+.success-subtitle {
+  font-size: 14.5px;
+  color: var(--app-color-text-muted, #6b7280);
+  line-height: 1.5;
+  text-align: center;
+  margin: 0 auto 22px;
+  max-width: 420px;
+}
+
+/* Structured Registration ID badge with Copy action */
+.success-id-card {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin: 0 auto 26px;
+  background-color: var(--app-color-surface-muted, #f8fafc);
+  border: 1px solid var(--app-color-border, #e6e9ef);
+  border-radius: 12px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.success-id-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.success-id-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--app-color-text-muted, #6b7280);
+}
+
+.success-id-value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--app-color-navy, #0a3161);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  word-break: break-all;
+}
+
+.success-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--app-color-input-border, #cbd5e1);
+  background-color: var(--app-color-surface, #ffffff);
+  color: var(--app-color-text-secondary, #334155);
+  font-family: var(--app-font-family, inherit);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.success-copy-btn:hover {
+  border-color: var(--app-color-primary, #d774ad);
+  color: var(--app-color-primary-text, #b83b7c);
+  background-color: var(--app-color-primary-soft-hover, #fdf6fa);
+}
+
+.success-copy-btn.is-copied {
+  border-color: #16a34a;
+  color: #15803d;
+  background-color: #f0fdf4;
+}
+
+/* Legacy ID / Clinic ID text on sibling success pages */
+.reg-id-text,
+.clinic-id {
+  display: inline-block;
+  font-size: 14.5px;
+  color: var(--app-color-text-secondary, #334155);
+  background-color: var(--app-color-surface-muted, #f8fafc);
+  border: 1px solid var(--app-color-border, #e6e9ef);
   border-radius: 10px;
-  background: linear-gradient(145deg, #37bf83, #68e0a0);
-  color: #fff;
-  font-size: 74px;
+  padding: 10px 18px;
+  margin: 12px auto 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.reg-id-text strong,
+.clinic-id strong {
+  color: var(--app-color-navy, #0a3161);
   font-weight: 700;
-  line-height: 90px;
-  text-align: center;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  margin-bottom: 36px;
 }
 
-.screening-success-card h1 {
-  margin: 0 0 14px;
-  font-size: 34px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.screening-success-card p {
-  margin: 0 0 36px;
-  font-size: 22px;
-  color: #1f2933;
-  text-align: center;
-}
-
+/* Clean Button Stack */
+.success-actions,
 .screening-success-actions {
   display: flex;
-  flex-direction: column; /* buttons one below another */
+  flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
 }
+
+/* Primary button styling */
+.container5 .primary-button,
+.screening-success-page .primary-button {
+  background-color: var(--app-color-primary, #d774ad);
+  color: #ffffff;
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button, 14.5px);
+  font-weight: 600;
+  min-height: var(--app-btn-height, 44px);
+  padding: 10px 24px;
+  border: 2px solid var(--app-color-primary, #d774ad);
+  border-radius: var(--app-btn-radius, 10px);
+  margin: 0;
+  cursor: pointer;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 3px 10px rgba(215, 116, 173, 0.28);
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.container5 .primary-button:hover,
+.screening-success-page .primary-button:hover {
+  background-color: var(--app-color-primary-hover, #c8609c);
+  border-color: var(--app-color-primary-hover, #c8609c);
+  box-shadow: 0 5px 14px rgba(200, 96, 156, 0.34);
+}
+
+/* Add clean spacing when legacy pages render buttons without .success-actions wrapper */
+.container5 .primary-button + .secondary-button,
+.screening-success-page .primary-button + .secondary-button {
+  margin-top: 12px;
+}
+
+.success-actions .primary-button + .secondary-button {
+  margin-top: 0;
+}
+
+/* Secondary button styling */
+.container5 .secondary-button,
+.screening-success-page .secondary-button {
+  background-color: var(--app-color-surface, #ffffff);
+  color: var(--app-color-primary, #d774ad);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button, 14.5px);
+  font-weight: 600;
+  min-height: var(--app-btn-height, 44px);
+  padding: 10px 24px;
+  border: 2px solid var(--app-color-primary-border, #d774ad);
+  border-radius: var(--app-btn-radius, 10px);
+  margin: 0;
+  cursor: pointer;
+  width: 100%;
+  max-width: 380px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.container5 .secondary-button:hover,
+.screening-success-page .secondary-button:hover {
+  background-color: var(--app-color-primary-soft-hover, #fdf6fa);
+  border-color: var(--app-color-primary, #d774ad);
+}
+
+/* Screening flow success card & buttons */
+.screening-success-card {
+  width: 100%;
+  min-height: 360px;
+  border-radius: 12px;
+  background: var(--app-color-surface, #ffffff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.screening-success-icon {
+  width: 82px;
+  height: 82px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #37bf83, #68e0a0);
+  color: #fff;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 82px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(55, 191, 131, 0.3);
+  margin: 0 auto 24px;
+}
+
+.screening-success-page .content > p:not(.reg-id-text):not(.success-subtitle) {
+  margin: 0 auto 24px;
+  font-size: 15px;
+  color: var(--app-color-text-secondary, #334155);
+  text-align: center;
+}
+
 .screening-next-btn,
 .screening-home-btn {
-   width: 500px !important;
-  max-width: 500px !important;
-  min-width: 500px !important;
-  height: 56px;
-  border-radius: 6px;
-  font-size: 21px;
+  width: 100%;
+  max-width: 380px;
+  min-height: var(--app-btn-height, 44px);
+  padding: 10px 24px;
+  border-radius: var(--app-btn-radius, 10px);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button, 14.5px);
+  font-weight: 600;
   cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .screening-next-btn {
-  background: #d774ad;
-  color: #fff;
-  border: none;
-  font-weight: 600;
+  background: var(--app-color-primary, #d774ad);
+  color: #ffffff;
+  border: 2px solid var(--app-color-primary, #d774ad);
+  box-shadow: 0 3px 10px rgba(215, 116, 173, 0.28);
+}
+
+.screening-next-btn:hover {
+  background: var(--app-color-primary-hover, #c8609c);
+  border-color: var(--app-color-primary-hover, #c8609c);
 }
 
 .screening-home-btn {
-  background: #fff;
-  color: #1f2933;
-  border: 1px solid #d8d8d8;
+  background: var(--app-color-surface, #ffffff);
+  color: var(--app-color-primary, #d774ad);
+  border: 2px solid var(--app-color-primary-border, #d774ad);
 }
 
-@media (max-width: 768px) {
-  .screening-success-page {
-    padding: 20px 12px;
+.screening-home-btn:hover {
+  background: var(--app-color-primary-soft-hover, #fdf6fa);
+  border-color: var(--app-color-primary, #d774ad);
+}
+
+/* Remove stray <br /> spacing inside legacy success content */
+.container5 .content > br,
+.screening-success-page .content > br {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .rci-page-host > .container5,
+  .rci-page-host > div > .container5,
+  .rci-page-host > .screening-success-page,
+  .rci-page-host > div > .screening-success-page {
+    min-height: 360px !important;
+    padding: 36px 18px !important;
   }
 
-  .screening-success-card {
-    min-height: 520px;
-    padding: 30px 16px;
-    margin-top: 30%;
+  .container5 h1,
+  .screening-success-page h1,
+  .rci-page-host > .container5 h1,
+  .rci-page-host > div > .container5 h1,
+  .rci-page-host > .screening-success-page h1,
+  .rci-page-host > div > .screening-success-page h1 {
+    font-size: 19px !important;
   }
 
-   .screening-next-btn,
-  .screening-home-btn {
-    width: 90% !important;
-    min-width: unset !important;
-    max-width: unset !important;
-  }
- .content {
-        padding: 30px 16px;
-        margin-top: 150px;
-         min-height: 520px;
-    }
-
-    .contentPatient{
-       padding: 30px 16px;
-         min-height: 520px;
-
-    }
-  .screening-success-card h1 {
-    font-size: 19px;
+  .success-badge-ring {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
   }
 
-  .screening-success-card p {
-    font-size: 18px;
+  .success-badge-circle {
+    width: 54px;
+    height: 54px;
   }
 
-  .screening-success-actions {
+  .success-id-card {
     flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 14px;
+  }
+
+  .success-id-meta {
     align-items: center;
   }
 
+  .success-actions,
+  .screening-success-actions,
+  .container5 .primary-button,
+  .container5 .secondary-button,
   .screening-next-btn,
   .screening-home-btn {
-    width: 100%;
-    min-width: unset;
-    font-size: 16px;
+    max-width: 100%;
   }
 }
 
 /* ---------- Dark Mode Overrides ---------- */
-[data-theme="dark"] .content {
-  background-color: var(--app-color-surface);
-  color: var(--app-color-text);
+[data-theme="dark"] .success-badge-ring {
+  background-color: rgba(215, 116, 173, 0.16);
 }
 
-[data-theme="dark"] .content p,
+[data-theme="dark"] .success-id-card,
 [data-theme="dark"] .reg-id-text,
-[data-theme="dark"] .screening-success-card p {
-  color: var(--app-color-text-secondary);
+[data-theme="dark"] .clinic-id {
+  background-color: var(--app-color-surface-muted);
+  border-color: var(--app-color-input-border);
 }
 
-[data-theme="dark"] .content h1,
-[data-theme="dark"] .screening-success-card h1 {
+[data-theme="dark"] .success-id-value,
+[data-theme="dark"] .reg-id-text strong,
+[data-theme="dark"] .clinic-id strong {
   color: var(--app-color-navy);
 }
 
-[data-theme="dark"] .clinic-id {
-  color: var(--app-color-text-muted);
+[data-theme="dark"] .success-copy-btn {
+  background-color: var(--app-color-surface);
+  border-color: var(--app-color-input-border);
+  color: var(--app-color-text-secondary);
 }
 
-[data-theme="dark"] .done-button,
-[data-theme="dark"] .home-button {
+[data-theme="dark"] .success-copy-btn.is-copied {
+  background-color: rgba(22, 163, 74, 0.16);
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+[data-theme="dark"] .container5 .secondary-button,
+[data-theme="dark"] .screening-success-page .secondary-button,
+[data-theme="dark"] .screening-home-btn {
   background-color: var(--app-color-surface-muted);
   color: var(--app-color-primary-text);
   border-color: var(--app-color-primary-border);
 }
 
-[data-theme="dark"] .screening-success-page {
-  background: transparent;
-}
-
-[data-theme="dark"] .screening-success-card {
-  background: var(--app-color-surface);
-  border: 1px solid var(--app-color-card-border);
-}
-
-[data-theme="dark"] .screening-success-secondary {
-  background: var(--app-color-surface-muted);
-  color: var(--app-color-text);
-  border-color: var(--app-color-input-border);
+[data-theme="dark"] .container5 .secondary-button:hover,
+[data-theme="dark"] .screening-success-page .secondary-button:hover,
+[data-theme="dark"] .screening-home-btn:hover {
+  background-color: var(--app-color-primary-soft);
+  border-color: var(--app-color-primary);
 }

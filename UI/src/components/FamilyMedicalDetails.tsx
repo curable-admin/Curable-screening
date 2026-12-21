@@ -3,6 +3,8 @@ import Header1 from './Header1';
 import axios from 'axios';
 import { useNavigate, useLocation } from "react-router-dom";
 import config from '../config';
+import RegistrationStepper from './common/RegistrationStepper';
+import ParticipantBanner from './common/ParticipantBanner';
 
 // ----- Types -----
 interface FamilyMedicalParam {
@@ -256,13 +258,11 @@ const registrationIds = location.state?.registrationId || "";
   return (
     <div className="container2">
       <Header1 />
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong>{participant}</p>
-        <p className="participant-info-text"><strong>ID:</strong> {registrationId}</p>
-      </div>
+      <RegistrationStepper currentStep={6} />
+      <ParticipantBanner participant={participant} registrationId={registrationId} />
 
-      <h1 style={{ color: 'darkblue', fontWeight: 'bold' }}>Family Medical Details</h1>
-      <span style={{ marginBottom: '10px' }}>
+      <h1>Family Medical Details</h1>
+      <span className="reg-page-subtitle">
         Provide the details if any of the family members has cancer history
       </span>
       {error && <div className="error-message">{error}</div>}
@@ -304,7 +304,7 @@ const registrationIds = location.state?.registrationId || "";
 
                   return (
                     <div key={index} className="form-group">
-                      <label style={{ color: 'darkblue' }}>{field.testName}:</label>
+                      <label>{field.testName}:</label>
 
                       {field.valueType === 'SingleSelect' ? (
                         <select
@@ -362,16 +362,14 @@ const registrationIds = location.state?.registrationId || "";
           </button>
         </div>
 
-        <center className="buttons">
-          <button type="button" className="Next-button" onClick={handlePrevClick}>
+        <div className="buttons">
+          <button type="button" className="reg-btn-prev reg-btn-prev-left" onClick={handlePrevClick}>
             Prev
           </button>
           <button type="submit" className="Finish-button">
             Finish
           </button>
-        </center>
-        <br />
-        <br />
+        </div>
       </form>
 
       <footer className="footer-container-fixed">

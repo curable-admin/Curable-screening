@@ -8,6 +8,7 @@ import "primereact/resources/primereact.min.css";
 import "primeicons/primeicons.css";
 import config from "../config";
 import Loader from "./common/Loader";
+import ParticipantBanner from "./common/ParticipantBanner";
 import { useNavigate, useLocation } from "react-router-dom";
 
 /* ------------------------------------------------------------------ *
@@ -584,18 +585,13 @@ const DiseaseSpecificDetailsModifyPrefill: React.FC = () => {
   return (
     <div className="container2">
       <Header1 />
-      <div className="participant-info-container">
-        <p>
-          <strong>Participant: </strong>
-          {pName} {patientAge}/{patientgender}
-        </p>
-        <p>
-          <strong>ID:</strong> {regId}
-        </p>
-      </div>
+      <ParticipantBanner
+        participant={`${pName || ''} ${patientAge || ''}/${patientgender || ''}`.trim()}
+        registrationId={regId}
+      />
 
       <div className="clinic-details-form-newscreening">
-        <h1 style={{ color: "darkblue", marginTop: "15px" }}>{titleName}</h1>
+        <h1>{titleName}</h1>
 
         {isLoading ? (
           <Loader isLoading />
@@ -611,7 +607,7 @@ const DiseaseSpecificDetailsModifyPrefill: React.FC = () => {
                   key={field.testName}
                   className={`form-group${frozen ? " frozen-field" : ""}`}
                 >
-                  <label style={{ fontSize: "15px" }}>
+                  <label>
                     {field.testName}{" "}
                     {frozen && (
                       <span className="frozen-badge">Read-only</span>

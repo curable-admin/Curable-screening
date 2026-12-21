@@ -247,8 +247,7 @@ const Login: React.FC = () => {
           ) : (
             <>
               <h1 className="login-hero-title">
-                Screening &amp;
-                Management
+                Screening Management
               </h1>
               <p className="login-hero-subtitle login-hero-tags" aria-label="Screening workflow stages">
                 <span>Screening</span>

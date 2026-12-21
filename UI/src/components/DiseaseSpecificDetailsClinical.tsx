@@ -3,7 +3,8 @@ import Header1 from './Header1';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Select, { MultiValue } from 'react-select';
-import config from '../config'; 
+import config from '../config';
+import ParticipantBanner from './common/ParticipantBanner'; 
 
 // Define types for API response
 interface Condition {
@@ -165,10 +166,10 @@ const DiseaseSpecificDetails: React.FC = () => {
   return (
     <div className="container2">
       <Header1 />
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong> {localStorage.getItem('ptName')}</p>
-      <p className="participant-info-text"><strong>ID:</strong> {localStorage.getItem('registrationId')}</p>
-            </div>
+      <ParticipantBanner
+        participant={localStorage.getItem('ptName')}
+        registrationId={localStorage.getItem('registrationId')}
+      />
 
       {error && <div className="error-message">{error}</div>}
 
@@ -177,7 +178,7 @@ const DiseaseSpecificDetails: React.FC = () => {
 
         {formData.map((field, index) => (
           <div key={index} className="form-group">
-            <label style={{ color: 'darkblue' }}>{field.testName}:</label>
+            <label>{field.testName}:</label>
 
             {field.valueType === 'SingleSelect' ? (
               <select

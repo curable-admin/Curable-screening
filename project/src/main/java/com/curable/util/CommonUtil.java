@@ -37,7 +37,7 @@ public class CommonUtil {
 			templateName = null;
 		}
 	}
-	
+
 	public static String getDate(Instant date) {
 		if (date == null)
 			return null;
@@ -56,7 +56,8 @@ public class CommonUtil {
 
 	public static String filter(SearchCustomDTO searchCustomDTO) {
 		String filter = null;
-		if (Constant.PROGRAM_COORDINATOR == searchCustomDTO.getRoleId()) {
+		if (Constant.PROGRAM_COORDINATOR == searchCustomDTO.getRoleId()
+				|| Constant.HOSPITAL_ADMIN == searchCustomDTO.getRoleId()) {
 			filter = handleProgramCoordinatorRoleOrCampCoordinator(searchCustomDTO, filter, true);
 
 		} else if (Constant.CAMP_COORDINATOR == searchCustomDTO.getRoleId()) {

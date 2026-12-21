@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import config from '../config';
 import './PatientView.css';
+import ParticipantBanner from './common/ParticipantBanner';
 
 export interface PatientHistorySheetPatient {
   id: number;
@@ -92,14 +93,10 @@ const PatientHistorySheet: React.FC<PatientHistorySheetProps> = ({
           </button>
         </div>
 
-        <div className="participant-container">
-          <p className="participant-info-text">
-            <strong>Participant: </strong> {patient.name} {patient.age}/{patient.gender}
-          </p>
-          <p className="participant-info-text">
-            <strong>ID:</strong> {registrationId || 'N/A'}
-          </p>
-        </div>
+        <ParticipantBanner
+          participant={`${patient.name || ''} ${patient.age || ''}/${patient.gender || ''}`.trim()}
+          registrationId={registrationId || 'N/A'}
+        />
 
         {loading ? (
           <div className="pv-sheet-loading">Loading...</div>

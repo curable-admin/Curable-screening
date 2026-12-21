@@ -369,7 +369,7 @@ const OutreachClinicCreation: React.FC = () => {
                 </button>
                 <h1 className="app-page-title">Outreach Clinic Creation</h1>
                 <label>
-                    <span style={{ color: "black" }}>  Outreach Clinic Name*:</span> <span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
+                    <span>Outreach Clinic Name</span><span className="req-star">*</span><span>:</span>
                     <input
                         type="text"
                         placeholder="Enter Outreach Clinic Name"
@@ -380,7 +380,7 @@ const OutreachClinicCreation: React.FC = () => {
                     {clinicNameError && <p className="errors_message">{clinicNameError}</p>}
                 </label>
                 <label>
-                    <span style={{ color: "black" }}>Pincode*:</span><span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
+                    <span>Pincode</span><span className="req-star">*</span><span>:</span>
                     <input
     type="text"
     inputMode="numeric" 
@@ -396,7 +396,7 @@ const OutreachClinicCreation: React.FC = () => {
   />
                 </label>
                 <label>
-                    <span style={{ color: "black" }}>State Name*:</span><span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
+                    <span>State Name</span><span className="req-star">*</span><span>:</span>
                     <select value={state} onChange={(e) => handleStateChange(e.target.value)} required>
                         <option value="">Select State</option>
                         {states.map((state) => (
@@ -407,7 +407,7 @@ const OutreachClinicCreation: React.FC = () => {
                     </select>
                 </label>
                 <label>
-                    <span style={{ color: "black" }}>District Name*:</span><span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
+                    <span>District Name</span><span className="req-star">*</span><span>:</span>
                     <select value={district} onChange={(e) => handleDistrictChange(e.target.value)} required disabled={!state || loadingDistricts}>
                         <option value="">Select District</option>
                         {districts.map((district) => (
@@ -418,7 +418,7 @@ const OutreachClinicCreation: React.FC = () => {
                     </select>
                 </label>
                 <label>
-                    <span style={{ color: "black" }}>Taluk/Block Name*:</span><span style={{ color: 'darkred', fontWeight: 'bold', }}></span>
+                    <span>Taluk/Block Name</span><span className="req-star">*</span><span>:</span>
                     <select value={taluk} onChange={(e) => handleTalukChange(e.target.value)} required disabled={!district || loadingTaluks}>
                         <option value="">Select Taluk</option>
                         {taluks.map((taluk) => (
@@ -440,7 +440,7 @@ const OutreachClinicCreation: React.FC = () => {
                     </select>
                 </label> */}
                 <label htmlFor="panchayat-select">
-                    <span style={{ color: 'black' }}>Panchayat/Village Name*:</span>
+                    <span>Panchayat/Village Name</span><span className="req-star">*</span><span>:</span>
                     <span style={{ color: 'darkred', fontWeight: 'bold' }}></span>
                     <select
                         id="panchayat-select"
@@ -467,7 +467,7 @@ const OutreachClinicCreation: React.FC = () => {
 
 
                 <label>
-                    <span style={{ color: 'black' }}>Outreach Clinic Start Date*:</span>
+                    <span>Outreach Clinic Start Date</span><span className="req-star">*</span><span>:</span>
                     <span style={{ color: 'darkred', fontWeight: 'bold' }}></span>
                     <div className="input-with-icon">
                         <Calendar
@@ -494,7 +494,7 @@ const OutreachClinicCreation: React.FC = () => {
                 </label>
 
                 <label>
-                    <span style={{ color: 'black' }}>Outreach Clinic End Date:</span>
+                    <span>Outreach Clinic End Date:</span>
                     <span style={{ color: 'darkred', fontWeight: 'bold' }}></span>
                     <div className="input-with-icon">
                         {/* <DatePicker
@@ -532,7 +532,7 @@ const OutreachClinicCreation: React.FC = () => {
                 </label> */}
 
                 <label>
-                    <span style={{ color: 'black' }}>Outreach Clinic ID:</span>
+                    <span>Outreach Clinic ID:</span>
                     <span style={{ color: 'darkred', fontWeight: 'bold' }}></span>
                     <div className="input-with-icon">
                                              <input
@@ -558,8 +558,8 @@ const OutreachClinicCreation: React.FC = () => {
                     </div>
                 </label>
                 <label>
-                    <span style={{ color: 'black' }}>Screenings offered at this clinic:</span>
-                    <div className="meta" style={{ marginBottom: '6px', fontSize: '13px', color: '#5A6680' }}>
+                    <span>Screenings offered at this clinic:</span>
+                    <div className="meta" style={{ marginBottom: '6px' }}>
                         {selectedScreenings.length} chosen{selectedScreenings.length ? ': ' + diseaseTypes
                             .flatMap(dt => dt.subDiseaseTypes.filter(s => selectedScreenings.includes(s.id)))
                             .map(s => s.description)

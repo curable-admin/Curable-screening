@@ -68,7 +68,7 @@ const handleNextScreening = () => {
     <main className="content">
         <img src='./Curable Icons/PNG/Group 261.png' alt="Success Icon" className="icon" /><br/>
 
-     <h1>{titleName} Completed Successfully!</h1>
+     <h1>{titleName} completed successfully!</h1>
 
       <p>
         Patient: {searchNameFromBox} (ID: {registraionId})
@@ -92,7 +92,7 @@ const handleNextScreening = () => {
     </main>
   ) :(<main className="content">
         <img src='./Curable Icons/PNG/Group 261.png' alt="Success Icon" className="icon" /><br/>
-        <h1>Clinical Evaluation has been Completed successfully!</h1>
+        <h1>Clinical evaluation has been completed successfully!</h1>
         
         <button className="primary-button" onClick={() => navigate('/ClinicSearchPage')}>
           Begin Clinical Evaluation

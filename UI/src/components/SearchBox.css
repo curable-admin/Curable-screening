@@ -3,46 +3,59 @@
   max-width: 1400px;
   margin: 32px auto;
   padding: 16px;
+  font-family: var(--app-font-family);
 }
 
 .searchbox-input-wrapper {
   display: flex;
   align-items: center;
-  background: #fff;
-  border: 1.5px solid #d774ad;
-  border-radius: 6px;
-  padding: 0 12px;
+  background: var(--app-color-surface, #fff);
+  border: 2px solid var(--app-color-primary, #d774ad);
+  border-radius: var(--app-input-radius, 8px);
+  padding: 0 14px;
   margin-bottom: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.searchbox-input-wrapper:focus-within {
+  border-color: var(--app-color-primary, #d774ad);
+  box-shadow: 0 0 0 3px rgba(215, 116, 173, 0.16);
 }
 
 .searchbox-icon {
-  font-size: 1.3rem;
-  margin-right: 8px;
+  font-size: 1.15rem;
+  margin-right: 10px;
+  flex-shrink: 0;
 }
 
-.searchbox-input {
+.searchbox-input,
+.rci-page-host .searchbox-input,
+.rci-page-host .searchbox-input:focus {
   flex: 1;
-  border: none;
-  outline: none;
-  font-size: 1.1rem;
-  padding: 12px 0;
-  background: transparent;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  font-size: var(--app-font-body);
+  padding: 11px 0;
+  background: transparent !important;
+  color: var(--app-color-text);
 }
 
 .searchbox-input.error {
   border: none;
-  color: #d32f2f;
+  color: var(--app-color-error);
 }
 
 .searchbox-error {
-  color: #d32f2f;
-  font-size: 0.98rem;
+  color: var(--app-color-error);
+  font-size: var(--app-font-label);
   margin-bottom: 8px;
 }
 
 .searchbox-loading {
-  color: #d774ad;
-  font-size: 1rem;
+  color: var(--app-color-primary);
+  font-size: var(--app-font-body);
   margin-bottom: 8px;
 }
 
@@ -55,32 +68,34 @@
 }
 
 .searchbox-patient-name {
-  font-size: 1rem;
+  font-size: var(--app-font-body);
   font-weight: 600;
+  color: var(--app-color-navy);
   margin-bottom: 4px;
 }
 
 .searchbox-patient-reg {
-  color: #888;
-  font-size: 1.01rem;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-label);
   margin-bottom: 8px;
 }
 
 
 .searchbox-next-btn {
   width: 100%;
-  background: #d774ad;
+  background: var(--app-color-primary);
   color: #fff;
   border: none;
-  border-radius: 6px;
-  padding: 8px 0;
-  font-size: 1.1rem;
-  font-weight: 500;
+  border-radius: var(--app-btn-radius);
+  min-height: var(--app-btn-height);
+  padding: 8px 16px;
+  font-size: var(--app-font-button);
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
 .searchbox-next-btn:hover {
-  background: #d774ad;
+  background: var(--app-color-primary-hover);
 }
 
 .searchbox-no-result {
@@ -99,28 +114,30 @@
   margin-bottom: 10px;
 }
 .searchbox-no-result-title {
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: var(--app-font-title);
+  font-weight: 700;
+  color: var(--app-color-navy);
   margin-bottom: 4px;
 }
 .searchbox-no-result-desc {
-  color: #888;
-  font-size: 1.01rem;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-body);
   margin-bottom: 18px;
 }
 .searchbox-create-btn {
-  background: #d774ad;
+  background: var(--app-color-primary);
   color: #fff;
   border: none;
-  border-radius: 6px;
-  padding: 12px 24px;
-  font-size: 1.05rem;
-  font-weight: 500;
+  border-radius: var(--app-btn-radius);
+  min-height: var(--app-btn-height);
+  padding: 11px 24px;
+  font-size: var(--app-font-button);
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
 .searchbox-create-btn:hover {
-  background: #d774ad;
+  background: var(--app-color-primary-hover);
 }
 
 @media (max-width: 600px) {
@@ -132,32 +149,25 @@
     padding: 14px 8px 18px 8px;
   }
   .searchbox-input {
-    font-size: 1rem;
+    font-size: var(--app-font-body);
     padding: 10px 0;
   }
   .searchbox-next-btn, .searchbox-create-btn {
     padding: 12px 0;
-    font-size: 1rem;
+    font-size: var(--app-font-button);
   }
 
   .searchbox-create-btn {
     width: 100%;
     max-width: 100%;
-    font-size: 0.95rem;
-    padding: 14px 10px;
-    border-radius: 10px;
+    font-size: var(--app-font-button);
+    padding: 12px 10px;
+    border-radius: var(--app-btn-radius);
   }
 
   .searchbox-input-wrapper {
-  display: flex;
-  align-items: center;
-  background: #fff;
-  border: 1.5px solid #d774ad;
-  border-radius: 6px;
-  padding: 0 12px;
-  margin-bottom: 8px;
-  margin-top: -40px;
-}
+    margin-top: -40px;
+  }
 }
 
 /* ---------- Dark Mode Overrides ---------- */

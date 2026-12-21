@@ -65,7 +65,7 @@ const handleNextScreening = () => {
     <main className="content">
         <img src='./Curable Icons/PNG/Group 261.png' alt="Success Icon" className="icon" /><br/>
 
-      <h1>{titleName} Completed Successfully!</h1>
+      <h1>{titleName} completed successfully!</h1>
 
       <p>
         Patient: {searchNameFromBox} (ID: {registraionId})
@@ -92,7 +92,7 @@ const handleNextScreening = () => {
           <main className="content">
 
         <img src='./Curable Icons/PNG/Group 261.png' alt="Success Icon" className="icon" /><br/>
-        <h1>Screening has been Completed successfully!</h1>
+        <h1>Screening has been completed successfully!</h1>
 
         {registraionId && (
           <p className="reg-id-text">Registration ID: <strong>{registraionId}</strong></p>

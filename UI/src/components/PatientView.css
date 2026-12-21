@@ -24,15 +24,15 @@
   border: 1px solid #ddd;
   border-radius: 8px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  font-family: Arial, sans-serif;
-  color: #333;
+  font-family: var(--app-font-family);
+  color: var(--app-color-text);
 }
 
 .participant-info-text {
   margin: 0;
   padding: 5px 0;
-  font-size: 16px;
-  color: #333;
+  font-size: var(--app-font-body);
+  color: var(--app-color-text-secondary);
 }
 
 .pv-timeline {
@@ -96,15 +96,15 @@
   display: inline-block;
   padding: 5px 8px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--app-font-label);
   font-weight: 600;
   text-align: left;
   box-sizing: border-box;
 }
 
 .pv-date {
-  font-size: 16px;
-  color: black;
+  font-size: var(--app-font-body);
+  color: var(--app-color-text-secondary);
 }
 
 .pv-completed {
@@ -119,8 +119,8 @@
 
 .pv-event-title {
   margin-top: 4px;
-  font-size: 17px;
-  color: black;
+  font-size: var(--app-font-body);
+  color: var(--app-color-navy);
   font-weight: 700;
 }
 
@@ -130,39 +130,60 @@
 
 .pv-referral {
   margin-top: 2px;
-  font-size: 16px;
-  color: black;
+  font-size: var(--app-font-body);
+  color: var(--app-color-text-secondary);
 }
 
 .pv-buttons {
   display: flex;
-  gap: 15px;
-  /* No horizontal padding so Back touches the left (start) edge and
-     Start screening touches the right (end) edge, matching the header. */
-  padding: 0 0 23px;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 22px 0 0;
+  margin-top: 24px;
+  border-top: 1px solid var(--app-color-border);
   flex-wrap: wrap;
 }
 
 .pv-btn {
-  /* Each button flexes to fill half the row, so together they span the
-     full width from the start margin to the end margin. */
-  flex: 1 1 0;
-  height: 44px;
-  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  height: var(--app-btn-height);
+  padding: 0 24px;
+  border-radius: var(--app-btn-radius);
+  font-family: var(--app-font-family);
+  font-size: var(--app-font-button);
+  font-weight: 600;
   cursor: pointer;
   border: none;
+  box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .pv-edit {
-  background: #FFFFFF;
-  color: #D76CAF;
-  border: 2px solid #D76CAF;
+  background: var(--app-color-surface);
+  color: var(--app-color-primary);
+  border: 2px solid var(--app-color-primary-border);
+}
+
+.pv-edit:hover {
+  background: var(--app-color-primary-soft-hover);
+  border-color: var(--app-color-primary-hover);
+  color: var(--app-color-primary-text);
 }
 
 .pv-start {
-  background: #D76CAF;
+  background: var(--app-color-primary);
+  border: 2px solid var(--app-color-primary);
   color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(215, 116, 173, 0.28);
+}
+
+.pv-start:hover {
+  background: var(--app-color-primary-hover);
+  border-color: var(--app-color-primary-hover);
 }
 
 /* ── Patient history half-popup (bottom sheet) ──
@@ -171,8 +192,8 @@
 .pv-sheet-bg {
   position: fixed;
   inset: 0;
-  background: rgba(20, 30, 50, 0.3);
-  z-index: 1000;
+  background: rgba(15, 23, 42, 0.42);
+  z-index: 1080;
 }
 
 .pv-sheet {
@@ -184,13 +205,14 @@
   overflow: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  background: #fff;
-  z-index: 1001;
+  background: var(--app-color-surface, #fff);
+  z-index: 1081;
   border-radius: 18px 18px 0 0;
   padding: 16px;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.15);
-  color: #333;
-  font-family: Arial, sans-serif;
+  color: var(--app-color-text);
+  font-family: var(--app-font-family);
+  box-sizing: border-box;
   animation: pvSheetUp 0.25s ease;
 }
 
@@ -223,23 +245,23 @@
 }
 
 .pv-sheet-header b {
-  font-size: 18px;
-  color: darkblue;
+  font-size: var(--app-font-title);
+  color: var(--app-color-navy);
 }
 
 .pv-sheet-close {
   border: none;
   background: none;
-  color: darkblue;
-  font-size: 16px;
-  font-weight: bold;
+  color: var(--app-color-navy);
+  font-size: var(--app-font-body);
+  font-weight: 600;
   cursor: pointer;
   padding: 4px 8px;
 }
 
 .pv-sheet-patient {
-  background: #f2f4f4;
-  border: 1px solid #ddd;
+  background: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-border);
   border-radius: 8px;
   padding: 10px 12px;
   text-align: center;
@@ -247,21 +269,21 @@
 }
 
 .pv-sheet-patient-name {
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
+  font-size: var(--app-font-body);
+  font-weight: 700;
+  color: var(--app-color-navy);
 }
 
 .pv-sheet-patient-id {
-  font-size: 14px;
-  color: #555;
+  font-size: var(--app-font-label);
+  color: var(--app-color-text-secondary);
   margin-top: 2px;
 }
 
 .pv-sheet-loading {
   text-align: center;
-  color: #555;
-  font-size: 15px;
+  color: var(--app-color-text-muted);
+  font-size: var(--app-font-body);
   padding: 20px 0;
 }
 
@@ -278,31 +300,28 @@
    touched, so nothing else in the app is affected.
    ───────────────────────────────────────────────────────────── */
 
-/* Large / desktop: keep the journey readable instead of full-bleed. */
+/* Large / desktop: full-width layout aligned edge-to-edge with ParticipantBanner & AppShell card. */
 @media only screen and (min-width: 992px) {
-  /* Include the header so the hamburger lines up with the "Patient journey"
-     heading and the timeline circles (all share the same left edge). */
   .container21 .header,
   .container21 .pv-timeline,
   .container21 .pv-buttons,
-  .container21 .pv-heading {
-    max-width: 760px;
-    margin-left: auto;
-    margin-right: auto;
+  .container21 .pv-heading,
+  .container21 .participant-container,
+  .container21 .pb-banner {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
   }
-  .container21 .participant-container {
-    max-width: 760px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  /* On desktop keep the sheet as a half-popup (bottom-anchored, full-width)
-     so it looks the same as the mobile view instead of a centered modal. */
+  /* On desktop, anchor the bottom sheet strictly over the main content area
+     (clear of the 248px persistent sidebar) so nothing is ever clipped. */
   .pv-sheet {
-    left: 0;
+    left: 248px;
     right: 0;
     bottom: 0;
-    width: 100%;
+    width: calc(100% - 248px);
     max-height: 78vh;
+    padding: 24px clamp(20px, 5vw, 72px) 28px;
     border-radius: 18px 18px 0 0;
     animation: pvSheetUp 0.25s ease;
   }
@@ -359,9 +378,19 @@
   /* Action buttons: fixed (non-shrinking) row, always visible, never clipped. */
   .pv-buttons {
     flex: 0 0 auto;
-    /* Respect the iPhone home-indicator safe area at the bottom. */
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
-    background: #fff;
+    margin-top: 12px;
+    padding: 14px 0 calc(10px + env(safe-area-inset-bottom));
+    background: var(--app-color-surface);
+  }
+
+  .pv-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 14px;
+  }
+
+  .pv-edit {
+    margin-right: 0;
   }
 
   /* Footer becomes a normal flow item below the buttons (no overlap).

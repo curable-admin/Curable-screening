@@ -6,6 +6,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Header1 from './Header1';
 import config from '../config'; 
 import Select from 'react-select';
+import RegistrationStepper from './common/RegistrationStepper';
+import ParticipantBanner from './common/ParticipantBanner';
 
 
 
@@ -425,13 +427,9 @@ console.log(age,participant,ageString,"skkksa")
   return (
     <div className="container2">
        <Header1 />
-      
-
-      <div className="participant-container">
-        <p className="participant-info-text"><strong>Participant: </strong> {participant}</p>
-      <p className="participant-info-text"><strong>ID:</strong> {registraionId}</p>
-            </div>
-      <h1 style={{ color: 'darkblue', fontWeight: 'bold', }}>Medical Details</h1>
+      <RegistrationStepper currentStep={4} />
+      <ParticipantBanner participant={participant} registrationId={registraionId} />
+      <h1>Medical Details</h1>
 <form
   className="clinic-form"
   onSubmit={(e) =>
@@ -600,7 +598,7 @@ console.log(age,participant,ageString,"skkksa")
 <br/>
         {/* Women's Health Section */}
         {(gender === 'FEMALE' || gender === 'OTHER') && (<fieldset>
-          <h1 style={{ color: 'darkblue', fontWeight: 'bold', }}>Women's Health</h1>
+          <h1>Women's Health</h1>
           <label>Age at Menarche:</label>
         <input
   type="text"
@@ -866,7 +864,7 @@ console.log(age,participant,ageString,"skkksa")
           <div className="custom-modal">
             <div className="custom-modal-content">
              
-               <h1 style={{ marginTop: '1px', textAlign: 'center', color: 'darkblue' }}>
+               <h1>
                 Non-mandatory fields are not provided. Are you sure you want to finish registration?
               </h1>
               <div  className="modal-buttons">
@@ -889,18 +887,16 @@ console.log(age,participant,ageString,"skkksa")
           </div>
         )}
         <div className="buttons">
-        <button type="button" className="Finish-button" onClick={handlePrevClick} >Prev</button>
-
-          <button type="button" className="Next-button" onClick={openModal}>
+          <button type="button" className="Next-button reg-btn-finish" onClick={openModal}>
             Finish
+          </button>
+          <button type="button" className="reg-btn-prev" onClick={handlePrevClick}>
+            Prev
           </button>
           <button type="submit" className="Finish-button">
             Next
           </button>
-          </div>
-          <br/> <br/>
-
-       
+        </div>
       </form>
       <footer className="footer-container-fixed">
         <div className="footer-content">
