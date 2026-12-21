@@ -5,6 +5,8 @@ import './Login.css';
 import LockIcon from '@mui/icons-material/Lock';
 import MailIcon from '@mui/icons-material/Mail';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CloseIcon from '@mui/icons-material/Close';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Visibility from '@mui/icons-material/Visibility';
@@ -28,6 +30,7 @@ const Login: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   // --- Auth POST response (from /authenticate)
   interface AuthResponse {
@@ -67,6 +70,7 @@ const Login: React.FC = () => {
     e.preventDefault();
     if (isSubmitting) return;
     setError('');
+    setSuccessMessage('');
     setIsSubmitting(true);
 
     try {
@@ -133,6 +137,7 @@ const Login: React.FC = () => {
     if (e) e.preventDefault();
     if (isSubmitting) return;
     setError('');
+    setSuccessMessage('');
 
     if (!userName.trim()) {
       setError('Please enter your email ID.');
@@ -154,12 +159,13 @@ const Login: React.FC = () => {
         password: newPassword,
       });
 
-      if (resp.data) {
-        alert('Password reset successful. Please log in with your new password.');
+      if (resp.status === 200 || resp.status === 201) {
         setNewPassword('');
         setConfirmPassword('');
+        setPassword('');
         setShowPassword(false);
         setShowConfirmPassword(false);
+        setSuccessMessage('Password reset successful. Please log in with your new password.');
         setIsForgotPassword(false);
       } else {
         setError('Password reset failed. Please try again.');
@@ -175,6 +181,7 @@ const Login: React.FC = () => {
   const handleOpenForgotPassword = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setError('');
+    setSuccessMessage('');
     setShowPassword(false);
     setShowConfirmPassword(false);
     setIsForgotPassword(true);
@@ -183,6 +190,7 @@ const Login: React.FC = () => {
   const handleBackToLogin = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     setError('');
+    setSuccessMessage('');
     setNewPassword('');
     setConfirmPassword('');
     setShowPassword(false);
@@ -295,6 +303,21 @@ const Login: React.FC = () => {
               className="login-form"
               onSubmit={isForgotPassword ? handleForgotPassword : handleSignIn}
             >
+            {!isForgotPassword && successMessage && (
+              <div className="login-success-box" role="status" aria-live="polite">
+                <CheckCircleOutlineIcon className="login-success-icon" fontSize="small" />
+                <p className="success-message">{successMessage}</p>
+                <button
+                  type="button"
+                  className="login-success-close"
+                  onClick={() => setSuccessMessage('')}
+                  aria-label="Dismiss success message"
+                >
+                  <CloseIcon fontSize="inherit" />
+                </button>
+              </div>
+            )}
+
             <div className="input-group">
               <label htmlFor="email" className="input-label">
                 Email ID

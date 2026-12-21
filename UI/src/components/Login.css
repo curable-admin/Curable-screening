@@ -312,6 +312,69 @@
   margin: 0;
 }
 
+.login-container .login-success-box {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  box-sizing: border-box;
+  animation: login-status-fade-in 0.25s ease-out;
+}
+
+.login-container .login-success-icon {
+  color: #059669;
+  font-size: 20px !important;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.login-container .success-message {
+  flex: 1;
+  color: #065f46;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  margin: 0;
+}
+
+.login-container .login-success-close {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  color: #047857;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.login-container .login-success-close:hover {
+  background-color: #d1fae5;
+  color: #064e3b;
+}
+
+@keyframes login-status-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Mobile Bottom Illustration */
 .login-mobile-illustration {
   display: flex;
@@ -684,6 +747,15 @@
 
   .login-container .error-message {
     color: #be123c;
+    font-size: 13px;
+  }
+
+  .login-container .login-success-box {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+  }
+
+  .login-container .success-message {
     font-size: 13px;
   }
 
