@@ -1,5 +1,6 @@
 package com.curable.service;
 
+import com.curable.repository.CandidateTestRepository;
 import com.curable.repository.DiseaseMasterRepository;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -39,6 +40,9 @@ public class DiseaseTestMasterService {
 	private final DiseaseTestMasterMapper diseaseTestMasterMapper;
 
 	private final ApplicationEventPublisher eventPublisher;
+
+	@Autowired
+	CandidateTestRepository candidateTestRepository;
 
 	public DiseaseTestMasterService(DiseaseTestMasterMapper diseaseTestMasterMapper,
 			DiseaseMasterRepository diseaseMasterRepository,
@@ -167,12 +171,20 @@ public class DiseaseTestMasterService {
 		if (diseaseTestMaster.getCondition().equals(">=0")) {
 			diseaseTestMaster.setCondition("");
 		}
+		Long pendingScreening = candidateTestRepository
+				.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(id, 0);
+		// If screening is pendinng then return true else false
+		diseaseTestMaster.setDefalutTest(pendingScreening > 0);
 		result.add(diseaseTestMasterMapper.toDto(diseaseTestMaster));
 
 		Long diseaseTestId = diseaseTestMaster.getDiseaseTestId();
 		if (diseaseTestId != null) {
 			DiseaseTestMaster subDiseases = diseaseTestMasterRepository
 					.findByIdAndIsRecordDeletedFalse(diseaseTestId);
+			Long pendingClinical = candidateTestRepository
+					.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(id, 0);
+			// If clinical is pendinng then return true else false
+			diseaseTestMaster.setDefalutTest(pendingClinical > 0);
 			result.add(diseaseTestMasterMapper.toDto(subDiseases));
 		}
 
