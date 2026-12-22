@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Calendar } from "primereact/calendar";
 import {
-  MultiSelect,
-  MultiSelectChangeEvent,
-  MultiSelectFilterEvent,
-} from "primereact/multiselect";
+  components,
+  GroupBase,
+  InputActionMeta,
+  MultiValue,
+  MultiValueProps,
+} from "react-select";
 import axios from "axios";
 import Header1 from "./Header1";
+import AppMultiSelect from "./common/AppMultiSelect";
 import config from "../config";
 
 interface ClinicOption {
@@ -14,6 +17,18 @@ interface ClinicOption {
   campIdPrefix: string;
   campName: string;
 }
+
+interface CampSelectOption {
+  value: number;
+  label: string;
+}
+
+const ReportMultiValue = (
+  props: MultiValueProps<CampSelectOption, true, GroupBase<CampSelectOption>>
+) => {
+  if (props.data.value === -1) return null;
+  return <components.MultiValue {...props} />;
+};
 
 const Reports: React.FC = () => {
   const [campOptions, setCampOptions] = useState<ClinicOption[]>([]);
@@ -26,6 +41,8 @@ const Reports: React.FC = () => {
 
   const token = localStorage.getItem("token");
   const didFetch = useRef(false);
+  const campLabelMap = useRef<Map<number, string>>(new Map());
+  const lastFilterRef = useRef<string>("");
 
   // Our synthetic "Select All" option
   const selectAllOption: ClinicOption = {
@@ -54,7 +71,9 @@ const Reports: React.FC = () => {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setCampOptions(response.data || []);
+      const camps = response.data || [];
+      camps.forEach((camp) => campLabelMap.current.set(camp.campId, camp.campName));
+      setCampOptions(camps);
     } catch (error) {
       console.error("Error fetching camps:", error);
       alert("Failed to fetch camps. Please try again.");
@@ -70,7 +89,19 @@ const Reports: React.FC = () => {
     }
   }, []);
 
-  const handleFilter = (searchTerm: string) => fetchCamps(searchTerm);
+  const handleCampInputChange = (inputValue: string, meta: InputActionMeta) => {
+    if (meta.action === "input-change") {
+      lastFilterRef.current = inputValue;
+      fetchCamps(inputValue);
+    }
+  };
+
+  const handleCampMenuClose = () => {
+    if (lastFilterRef.current) {
+      lastFilterRef.current = "";
+      fetchCamps("");
+    }
+  };
 
   // --- Utils ---
   const formatDate = (date: Date | null) => {
@@ -98,34 +129,49 @@ const Reports: React.FC = () => {
   }, [campOptions]);
 
   // --- MultiSelect change handler (with Select All tick logic) ---
- const handleCampChange = (e: MultiSelectChangeEvent) => {
-  const next = (e.value as number[]) ?? [];
-  const wasAll = selectedCamps.includes(selectAllOption.campId); // had -1 before?
-  const hasAllMarkerNow = next.includes(selectAllOption.campId); // has -1 now?
+  const handleCampChange = (selectedOptions: MultiValue<CampSelectOption>) => {
+    const next = (selectedOptions || []).map((opt) => opt.value);
+    const wasAll = selectedCamps.includes(selectAllOption.campId); // had -1 before?
+    const hasAllMarkerNow = next.includes(selectAllOption.campId); // has -1 now?
 
-  // User just turned "Select All" ON
-  if (!wasAll && hasAllMarkerNow) {
-    setSelectedCamps([
-      selectAllOption.campId,
-      ...campOptions.map((c) => c.campId),
-    ]);
-    return;
-  }
+    // User just turned "Select All" ON
+    if (!wasAll && hasAllMarkerNow) {
+      setSelectedCamps([
+        selectAllOption.campId,
+        ...campOptions.map((c) => c.campId),
+      ]);
+      return;
+    }
 
-  // User just turned "Select All" OFF
-  if (wasAll && !hasAllMarkerNow) {
-    setSelectedCamps([]);
-    return;
-  }
+    // User just turned "Select All" OFF
+    if (wasAll && !hasAllMarkerNow) {
+      setSelectedCamps([]);
+      return;
+    }
 
-  // Normal option clicked
-  const cleaned = next.filter((v) => v !== selectAllOption.campId);
-  if (isAllSelected(cleaned, campOptions)) {
-    setSelectedCamps([selectAllOption.campId, ...cleaned]); // show -1 tick
-  } else {
-    setSelectedCamps(cleaned); // ensure -1 is absent
-  }
-};
+    // Normal option clicked
+    const cleaned = next.filter((v) => v !== selectAllOption.campId);
+    if (isAllSelected(cleaned, campOptions)) {
+      setSelectedCamps([selectAllOption.campId, ...cleaned]); // show -1 tick
+    } else {
+      setSelectedCamps(cleaned); // ensure -1 is absent
+    }
+  };
+
+  const campSelectOptions: CampSelectOption[] = [
+    { value: selectAllOption.campId, label: selectAllOption.campName },
+    ...campOptions.map((c) => ({ value: c.campId, label: c.campName })),
+  ];
+
+  const selectedCampValues: CampSelectOption[] = selectedCamps.map((id) => ({
+    value: id,
+    label:
+      id === selectAllOption.campId
+        ? selectAllOption.campName
+        : campLabelMap.current.get(id) ||
+          campOptions.find((c) => c.campId === id)?.campName ||
+          String(id),
+  }));
 
 
   // --- Download ---
@@ -165,9 +211,9 @@ const Reports: React.FC = () => {
           : campOptions.map((camp) => camp.campId);
 
       const response = await axios.post(
-        `${config.appURL}/curable/api/reports/dynamic-screening/csv`,
+        `${config.appURL}/curable/camps-report`,
         {
-          campIds: idsToSend,
+          ids: idsToSend,
           startDate: formatDate(startDate),
           endDate: formatDate(endDate),
           reportType: downloadBy,
@@ -264,9 +310,9 @@ const Reports: React.FC = () => {
             <option value="Outreachclinic">Outreach Clinic</option>
             <option value="Patientregistration">Patient Registration</option>
             <option value="Screening">Screening</option>
-            <option value="Clinical">Clinical Evaluation</option>
+            <option value="Clinical_Evaluation">Clinical Evaluation</option>
             <option value="SavedPatient">Saved Patient</option>
-            <option value="CONSOLIDATION">Consolidated Report</option>
+            <option value="Consolidated">Consolidated Report</option>
           </select>
         </div>
 
@@ -275,22 +321,16 @@ const Reports: React.FC = () => {
           <label className="app-label">
             Outreach Clinic Name:
           </label>
-          <div className="input-with-icon">
-            <MultiSelect
-              value={selectedCamps}
-              options={[selectAllOption, ...campOptions]}
-              onChange={handleCampChange}
-              optionLabel="campName"
-              optionValue="campId"
-              filter
-              filterBy="campName"
-              onFilter={(e: MultiSelectFilterEvent) => handleFilter(e.filter)}
-              placeholder={loading ? "Loading camps..." : "Select Outreach Clinics"}
-              className="multi-select-dropdown"
-              showSelectAll={false}
-              resetFilterOnHide={true}
-            />
-          </div>
+          <AppMultiSelect<CampSelectOption>
+            options={campSelectOptions}
+            value={selectedCampValues}
+            onChange={handleCampChange}
+            onInputChange={handleCampInputChange}
+            onMenuClose={handleCampMenuClose}
+            isLoading={loading}
+            placeholder={loading ? "Loading camps..." : "Select Outreach Clinics"}
+            components={{ MultiValue: ReportMultiValue }}
+          />
         </div>
 
         {errorMsg && (

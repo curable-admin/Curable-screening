@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Header1 from './Header1';
-import Select, { MultiValue } from 'react-select';
+import { MultiValue } from 'react-select';
+import AppMultiSelect from './common/AppMultiSelect';
 import { Calendar } from 'primereact/calendar';
 import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
@@ -481,8 +482,7 @@ const App: React.FC = () => {
 
                   {field.valueType === 'Multi Select' && (
                     <>
-                      <Select
-                        isMulti
+                      <AppMultiSelect
                         options={field.values.map((val) => ({ value: val, label: val }))}
                         value={
                           Array.isArray(selectedValues[key])

@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from 'axios';
 import Header1 from './Header1';
-import Select, { MultiValue } from 'react-select';
+import { MultiValue } from 'react-select';
+import AppMultiSelect from './common/AppMultiSelect';
 import { Calendar } from 'primereact/calendar';
 import 'primereact/resources/themes/saga-blue/theme.css';
 import 'primereact/resources/primereact.min.css';
@@ -463,8 +464,7 @@ console.log(titleName,"titleNametamil")
               {/* Multi Select */}
               {field.valueType === 'Multi Select' && (
                 <>
-                  <Select
-                    isMulti
+                  <AppMultiSelect
                     name={field.testName}
                     options={field.values.map((v) => ({ value: v, label: v }))}
                     value={
@@ -475,7 +475,6 @@ console.log(titleName,"titleNametamil")
                     onChange={(option: MultiValue<ColourOption>) =>
                       handleSelectChange(field.testName, (option || []).map(opt => opt.value))
                     }
-                    className="form-group"
                   />
                   {formErrors.includes(field.testName) && (
                     <span className="error-message">This field is required</span>

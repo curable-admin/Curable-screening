@@ -238,6 +238,17 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const visibleMenus = menus.filter((m) => !isPatientsMenu(m?.menu, m?.url));
   const patientsMenu = menus.find((m) => isPatientsMenu(m?.menu, m?.url));
+  const modifyScreeningIndex = visibleMenus.findIndex((m) =>
+    isModifyScreeningMenu(m?.menu)
+  );
+  const sidebarMenus = [...visibleMenus];
+  if (patientsMenu) {
+    if (modifyScreeningIndex >= 0) {
+      sidebarMenus.splice(modifyScreeningIndex, 0, patientsMenu);
+    } else {
+      sidebarMenus.push(patientsMenu);
+    }
+  }
 
   const activeRouteKey = getActiveRouteKey(location.pathname);
   const isHomeActive = activeRouteKey === '/responsive-cancer-institute';
@@ -344,8 +355,9 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
               <span className="rci-nav-label">Home</span>
             </button>
 
-            {visibleMenus.map((m) => {
+            {sidebarMenus.map((m) => {
               const active = isMenuActive(m.url);
+              const label = isPatientsMenu(m.menu, m.url) ? 'Patients' : m.menu;
               return (
                 <button
                   key={m.menu}
@@ -355,22 +367,10 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   onClick={() => handleNavigate(m.url)}
                 >
                   {renderMenuIcon(m.menu, m.url, 'rci-nav-icon')}
-                  <span className="rci-nav-label">{m.menu}</span>
+                  <span className="rci-nav-label">{label}</span>
                 </button>
               );
             })}
-
-            {patientsMenu && (
-              <button
-                type="button"
-                className={`rci-nav-item ${isMenuActive(patientsMenu.url) ? 'is-active' : ''}`}
-                aria-current={isMenuActive(patientsMenu.url) ? 'page' : undefined}
-                onClick={() => handleNavigate(patientsMenu.url)}
-              >
-                {renderMenuIcon(patientsMenu.menu, patientsMenu.url, 'rci-nav-icon')}
-                <span className="rci-nav-label">Patients</span>
-              </button>
-            )}
           </nav>
         </aside>
 

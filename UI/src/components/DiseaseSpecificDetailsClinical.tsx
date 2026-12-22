@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import Header1 from './Header1';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import Select, { MultiValue } from 'react-select';
+import { MultiValue } from 'react-select';
+import AppMultiSelect from './common/AppMultiSelect';
 import config from '../config';
 import ParticipantBanner from './common/ParticipantBanner'; 
 
@@ -195,8 +196,7 @@ const DiseaseSpecificDetails: React.FC = () => {
                 ))}
               </select>
             ) : field.valueType === 'MultiSelect' ? (
-              <Select
-                isMulti
+              <AppMultiSelect
                 name={field.testName}
                 options={field.values.map((value) => ({ value, label: value }))}
                 value={formValues[field.testName] as MultiValue<SelectOption> || []}

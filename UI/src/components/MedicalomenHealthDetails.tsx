@@ -5,7 +5,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import Header1 from './Header1';
 import config from '../config'; 
-import Select from 'react-select';
+import AppMultiSelect from './common/AppMultiSelect';
 import RegistrationStepper from './common/RegistrationStepper';
 import ParticipantBanner from './common/ParticipantBanner';
 
@@ -444,8 +444,7 @@ console.log(age,participant,ageString,"skkksa")
         <fieldset>
           {/* <legend>Medical Details</legend> */}
           <label>Medical History:</label>
-         <Select
-  isMulti
+         <AppMultiSelect
   options={medicalHistoryOptions}
   value={medicalHistoryOptions.filter(option => selectedHistory.includes(option.label))}
   onChange={(selectedOptions) => {

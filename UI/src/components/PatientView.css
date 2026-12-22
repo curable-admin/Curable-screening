@@ -313,16 +313,22 @@
     margin-left: 0;
     margin-right: 0;
   }
-  /* On desktop, anchor the bottom sheet strictly over the main content area
-     (clear of the 248px persistent sidebar) so nothing is ever clipped. */
+  /* On desktop, keep it as a bottom-anchored half-popup aligned horizontally
+     with the inner page card (.rci-page-host). */
   .pv-sheet {
-    left: 248px;
-    right: 0;
+    left: calc(248px + clamp(20px, 5vw, 72px));
+    right: clamp(20px, 5vw, 72px);
     bottom: 0;
-    width: calc(100% - 248px);
-    max-height: 78vh;
-    padding: 24px clamp(20px, 5vw, 72px) 28px;
+    width: auto;
+    max-width: 1360px;
+    margin-left: auto;
+    margin-right: auto;
+    max-height: min(72vh, calc(100dvh - 88px));
+    padding: 24px 36px 28px;
+    border: 1px solid var(--app-color-card-border);
+    border-bottom: none;
     border-radius: 18px 18px 0 0;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.15);
     animation: pvSheetUp 0.25s ease;
   }
 }

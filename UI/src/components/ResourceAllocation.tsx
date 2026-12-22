@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import Header1 from './Header1';
 import { useLocation, useNavigate } from 'react-router-dom';
-import Select, { MultiValue, GroupBase } from 'react-select';
+import { MultiValue } from 'react-select';
+import AppMultiSelect from './common/AppMultiSelect';
 import config from '../config'; 
 import NoDataModal from './common/NoDataModal';
 
@@ -229,8 +230,7 @@ useEffect(() => {
         <h1 className="app-page-title">Resource Allocation</h1>
         <div className="app-form-group">
           <label className="app-label">Program Co-ordinator:</label>
-          <Select<SelectOption, true, GroupBase<SelectOption>>
-            isMulti
+          <AppMultiSelect<SelectOption>
             name="programCoordinators"
             value={formData.programCoordinators.map((coordinator) => ({
               value: coordinator.id,
@@ -246,8 +246,7 @@ useEffect(() => {
 
         <div className="form-group">
           <label className="label">Outreach Clinic Co-ordinator:</label>
-          <Select<SelectOption, true, GroupBase<SelectOption>>
-            isMulti
+          <AppMultiSelect<SelectOption>
             name="campCoordinators"
             value={formData.campCoordinators.map((coordinator) => ({
               value: coordinator.id,
@@ -265,8 +264,7 @@ useEffect(() => {
 
         <div className="form-group">
           <label className="label">Social Workers:</label>
-          <Select<SelectOption, true, GroupBase<SelectOption>>
-            isMulti
+          <AppMultiSelect<SelectOption>
             name="socialWorkers"
             value={formData.socialWorkers.map((worker) => ({
               value: worker.id,
@@ -284,8 +282,7 @@ useEffect(() => {
 
         <div className="form-group">
           <label className="label">Nurses:</label>
-          <Select<SelectOption, true, GroupBase<SelectOption>>
-            isMulti
+          <AppMultiSelect<SelectOption>
             name="nurses"
             value={formData.nurses.map((nurse) => ({
               value: nurse.id,
@@ -302,8 +299,7 @@ useEffect(() => {
 
         <div className="form-group">
           <label className="label">Doctors:</label>
-          <Select<SelectOption, true, GroupBase<SelectOption>>
-            isMulti
+          <AppMultiSelect<SelectOption>
             name="doctors"
             value={formData.doctors.map((doctor) => ({
               value: doctor.id,
