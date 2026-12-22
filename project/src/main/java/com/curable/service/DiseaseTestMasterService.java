@@ -174,7 +174,7 @@ public class DiseaseTestMasterService {
 		Long pendingScreening = candidateTestRepository
 				.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(id, 0);
 		// If screening is pendinng then return true else false
-		diseaseTestMaster.setDefalutTest(pendingScreening > 0);
+		diseaseTestMaster.setDefalutTest(pendingScreening == null ? false : pendingScreening > 0);
 		result.add(diseaseTestMasterMapper.toDto(diseaseTestMaster));
 
 		Long diseaseTestId = diseaseTestMaster.getDiseaseTestId();
@@ -184,7 +184,7 @@ public class DiseaseTestMasterService {
 			Long pendingClinical = candidateTestRepository
 					.countByDiseaseTestMaster_IdAndCompletedAndIsRecordDeletedFalse(id, 0);
 			// If clinical is pendinng then return true else false
-			diseaseTestMaster.setDefalutTest(pendingClinical > 0);
+			diseaseTestMaster.setDefalutTest(pendingClinical == null ? false : pendingClinical > 0);
 			result.add(diseaseTestMasterMapper.toDto(subDiseases));
 		}
 
