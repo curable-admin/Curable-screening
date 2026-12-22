@@ -6,6 +6,7 @@ import config from '../../config';
 import { useSelector } from 'react-redux';
 import { selectPrivilegeFlags } from '../../store/userSlice';
 import Loader from "../common/Loader";
+import StageDropdown from "../common/StageDropdown";
 import PatientHistorySheet from "../PatientHistorySheet";
 import { useDoubleTap } from "../../hooks/useDoubleTap";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -181,8 +182,7 @@ const handlePatientClick = (patient: Patient) => {
 
 
   // ⬇️ replace your handleStageChange with this
-const handleStageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-  const selectedStageValue = event.target.value;
+const handleStageChange = (selectedStageValue: string) => {
   setSelectedStage(selectedStageValue);
   const selectedDisease = selectedPatient?.eligibleDiseases?.find(
   (d) => d.stage === selectedStageValue
@@ -349,18 +349,13 @@ console.log(selectedCandidateTestId,"selectedCandidateTestId")
 
           <div className="stage-dropdown">
             <label className="select-label">Clinical</label>
-            <select
+            <StageDropdown
+              options={stageList.map((stage) => ({ value: stage, label: stage }))}
               value={selectedStage || ""}
               onChange={handleStageChange}
-              aria-label="Select Stage"
-            >
-              <option value="">Select Stage</option>
-              {stageList.map((stage, index) => (
-                <option key={index} value={stage}>
-                  {stage}
-                </option>
-              ))}
-            </select>
+              placeholder="Select Stage"
+              ariaLabel="Select Stage"
+            />
 
             <button
               className={`app-btn-primary next-button ${!allowAllThree ? 'app-btn-disabled' : ''}`}

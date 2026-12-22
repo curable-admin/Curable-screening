@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import { canAll, can, Privilege } from '../../store/userSlice';
 import Loader from "../common/Loader";
+import StageDropdown from "../common/StageDropdown";
 import PatientHistorySheet from "../PatientHistorySheet";
 import { useDoubleTap } from "../../hooks/useDoubleTap";
 
@@ -193,8 +194,7 @@ const handleSearch = async (value?: string) => {
       setSelectedStage(null);
     }
   };
-const handleStageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-  const selectedStageValue = event.target.value;
+const handleStageChange = (selectedStageValue: string) => {
   setSelectedStage(selectedStageValue);
 
   console.log(selectedPatient,selectedStageValue,"selectedPatient")
@@ -445,18 +445,13 @@ navigate("/DiseaseSpecificDetailsScreening", {
 
           <div className="stage-dropdown">
             <label className="select-label">Screening</label>
-            <select
+            <StageDropdown
+              options={stageList.map((stage) => ({ value: stage, label: stage }))}
               value={selectedStage || ""}
               onChange={handleStageChange}
-              aria-label="Select Stage"
-            >
-              <option value="">Select Stage</option>
-              {stageList.map((stage, index) => (
-                <option key={index} value={stage}>
-                  {stage}
-                </option>
-              ))}
-            </select>
+              placeholder="Select Stage"
+              ariaLabel="Select Stage"
+            />
 
             <button
               disabled={!allowAllThree}

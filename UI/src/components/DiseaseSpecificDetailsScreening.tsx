@@ -9,6 +9,7 @@ import 'primeicons/primeicons.css';
 import config from '../config';
 import Loader from './common/Loader';
 import ParticipantBanner from './common/ParticipantBanner';
+import { parseStageInfo } from './common/StageDropdown';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 interface Condition {
@@ -66,6 +67,7 @@ const App: React.FC = () => {
   const [fieldData, setFieldData] = useState<Field[]>([]);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [titleName, setTitleName] = useState('Disease Specific Details');
+  const [specialtyName, setSpecialtyName] = useState<string | null>(null);
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [apiStage, setApiStage] = useState<string | null>(null);
@@ -378,60 +380,14 @@ const App: React.FC = () => {
     }
   };
 
-  // Titles for 3 stages (robust)
+  // Titles for stages (robust)
   useEffect(() => {
-
-    if (finalsearch) {
-
-      const dtoStage =
-        diseaseEligibilityDTO?.stage?.toLowerCase().trim() || '';
-
-      if (dtoStage.includes('breast')) {
-        setTitleName('Breast Screening');
-
-      } else if (dtoStage.includes('oral')) {
-        setTitleName('Oral Screening');
-
-      } else if (dtoStage.includes('cervical')) {
-        setTitleName('Cervical Screening');
-
-      } else if (dtoStage.includes('general')) {
-        setTitleName('General Screening');
-
-      } else if (dtoStage.includes('symptoms')) {
-        setTitleName('Symptoms based referral screening');
-
-      } else {
-        setTitleName('Disease Specific Details');
-      }
-
-    } else {
-
-      const raw =
-        (localStorage.getItem('selectedStage') || '')
-          .toLowerCase()
-          .trim();
-
-      if (raw === 'breast screening') {
-        setTitleName('Breast Screening');
-
-      } else if (raw === 'oral screening') {
-        setTitleName('Oral Screening');
-
-      } else if (raw === 'cervical screening') {
-        setTitleName('Cervical Screening');
-
-      } else if (raw === 'general screening') {
-        setTitleName('General Screening');
-
-      } else if (raw.includes('symptoms')) {
-        setTitleName('Symptoms based referral screening');
-
-      } else {
-        setTitleName('Disease Specific Details');
-      }
-    }
-
+    const stageSource = finalsearch
+      ? diseaseEligibilityDTO?.stage
+      : localStorage.getItem('selectedStage');
+    const { title, specialty } = parseStageInfo(stageSource, 'screening');
+    setTitleName(title);
+    setSpecialtyName(specialty);
   }, [finalsearch, diseaseEligibilityDTO]);
 
   // Finish disabled derived
@@ -484,7 +440,12 @@ const App: React.FC = () => {
       />
 
       <div className="clinic-details-form-newscreening">
-        <h1>{titleName}</h1>
+        <div className="stage-title-row">
+          <h1>{titleName}</h1>
+          {specialtyName && (
+            <span className="stage-specialty-badge">{specialtyName}</span>
+          )}
+        </div>
 
         {isLoading ? (
           <Loader isLoading />

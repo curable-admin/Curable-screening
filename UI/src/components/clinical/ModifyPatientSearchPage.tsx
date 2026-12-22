@@ -9,6 +9,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import { canAll, can, Privilege } from '../../store/userSlice';
 import Loader from "../common/Loader";
+import StageDropdown from "../common/StageDropdown";
 
 
 interface Patient {
@@ -215,10 +216,9 @@ const handleSearch = async (value?: string) => {
       setSelectedDiseaseIndex(null);
     }
   };
-const handleStageChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+const handleStageChange = (rawValue: string) => {
   // Options are keyed by disease index so eligible diseases whose stage
   // names are identical (or contained in each other) remain distinguishable.
-  const rawValue = event.target.value;
   const selectedIndex = rawValue === "" ? null : Number(rawValue);
   setSelectedDiseaseIndex(selectedIndex);
 
@@ -574,18 +574,16 @@ const formatDate = (dateValue: string | number | null) => {
 
           <div className="stage-dropdown">
             <label className="select-label">Modify Information</label>
-            <select
-              value={selectedDiseaseIndex ?? ""}
+            <StageDropdown
+              options={stageList.map((stage, index) => ({
+                value: String(index),
+                label: stage,
+              }))}
+              value={selectedDiseaseIndex != null ? String(selectedDiseaseIndex) : ""}
               onChange={handleStageChange}
-              aria-label="Select Stage"
-            >
-              <option value="">Select Stage</option>
-              {stageList.map((stage, index) => (
-                <option key={index} value={index}>
-                  {stage}
-                </option>
-              ))}
-            </select>
+              placeholder="Select Stage"
+              ariaLabel="Select Stage"
+            />
 
             <button
               disabled={!allowAllThree || prefillLoading}

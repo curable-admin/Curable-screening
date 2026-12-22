@@ -9,6 +9,7 @@ import 'primereact/resources/primereact.min.css';
 import 'primeicons/primeicons.css';
 import config from '../config';
 import ParticipantBanner from './common/ParticipantBanner';
+import { parseStageInfo } from './common/StageDropdown';
 import { useSelector } from 'react-redux';
 import { selectPrivilegeFlags, canAll } from '../store/userSlice';
 import Loader from "./common/Loader";
@@ -79,6 +80,7 @@ const App: React.FC = () => {
   const [hiddenFields, setHiddenFields] = useState<string[]>([]);
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const [titleName, setTitleName] = useState('Clinical Evaluation');
+  const [specialtyName, setSpecialtyName] = useState<string | null>(null);
     const location = useLocation();
   const searchNameFromBox = location.state?.searchName || location.state?.searchNameFromBox || "";
 const searchflow = location.state?.searchflow || "";
@@ -224,59 +226,13 @@ const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Titles
   useEffect(() => {
-
-  if (finalsearch) {
-
-    const dtoStage =
-      diseaseEligibilityDTO?.stage?.toLowerCase().trim() || '';
-
-    if (dtoStage.includes('breast')) {
-      setTitleName('Breast Clinical Evaluation');
-
-    } else if (dtoStage.includes('oral')) {
-      setTitleName('Oral Clinical Evaluation');
-
-    } else if (dtoStage.includes('cervical')) {
-      setTitleName('Cervical Clinical Evaluation');
-
-    } else if (dtoStage.includes('general')) {
-      setTitleName('General Clinical Evaluation');
-
-    } else if (dtoStage.includes('symptoms')) {
-      setTitleName('Symptoms based referral Clinical Evaluation');
-
-    } else {
-      setTitleName('Clinical Evaluation');
-    }
-
-  } else {
-
-    const raw =
-      (localStorage.getItem('selectedStage') || '')
-        .toLowerCase()
-        .trim();
-
-    if (raw.includes('breast')) {
-      setTitleName('Breast Clinical Evaluation');
-
-    } else if (raw.includes('oral')) {
-      setTitleName('Oral Clinical Evaluation');
-
-    } else if (raw.includes('cervical')) {
-      setTitleName('Cervical Clinical Evaluation');
-
-    } else if (raw.includes('general')) {
-      setTitleName('General Clinical Evaluation');
-
-    } else if (raw.includes('symptoms')) {
-      setTitleName('Symptoms based referral Clinical Evaluation');
-
-    } else {
-      setTitleName('Clinical Evaluation');
-    }
-  }
-
-}, [finalsearch, diseaseEligibilityDTO]);
+    const stageSource = finalsearch
+      ? diseaseEligibilityDTO?.stage
+      : localStorage.getItem('selectedStage');
+    const { title, specialty } = parseStageInfo(stageSource, 'clinical');
+    setTitleName(title);
+    setSpecialtyName(specialty);
+  }, [finalsearch, diseaseEligibilityDTO]);
 
   // Change handlers
   const handleSelectChange = (testName: string, value: string | string[]) => {
@@ -462,7 +418,12 @@ console.log(titleName,"titleNametamil")
         registrationId={regId}
       />
 
-      <h1>{titleName}</h1>
+      <div className="stage-title-row">
+        <h1>{titleName}</h1>
+        {specialtyName && (
+          <span className="stage-specialty-badge">{specialtyName}</span>
+        )}
+      </div>
       
 
       <form className="clinic-form" onSubmit={(e) => e.preventDefault()}>
