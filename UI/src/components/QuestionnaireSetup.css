@@ -264,6 +264,54 @@
   cursor: not-allowed;
 }
 
+.questionnaire-back-button:disabled {
+  border-color: #d9d9d9;
+  background: #f5f5f5;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.screening-field input:read-only,
+.follow-up-editor textarea:read-only {
+  cursor: default;
+}
+
+.screening-field input:disabled,
+.follow-up-editor textarea:disabled {
+  background: #f0f1f4;
+  border-color: #d9d9d9;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.screening-for-options button:disabled,
+.question-answer-types button:disabled,
+.clinical-level-options button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.add-question-button:disabled {
+  border-color: #d9d9d9;
+  background: #f5f5f5;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.add-answer-option:disabled,
+.follow-up-link:disabled,
+.question-option-row .follow-up-link:disabled,
+.remove-follow-up-button:disabled,
+.question-option-row button:disabled {
+  color: #8a8a8a !important;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.required-question-toggle input:disabled {
+  cursor: not-allowed;
+}
+
 .screening-field {
   margin-top: 1rem;
 }
@@ -450,7 +498,7 @@
   font-weight: 700;
 }
 
-.clinical-level-options button:disabled { opacity: 1; }
+.clinical-level-options button:disabled { opacity: 0.7; cursor: not-allowed; }
 .clinical-level-options button.selected { background: #d774ad; color: #fff; }
 
 .clinical-questions-error {
@@ -900,6 +948,13 @@
   color: var(--app-color-text-muted);
 }
 
+[data-theme="dark"] .screening-field input:disabled,
+[data-theme="dark"] .follow-up-editor textarea:disabled {
+  background: var(--app-color-disabled-bg);
+  border-color: var(--app-color-border);
+  color: var(--app-color-disabled-text);
+}
+
 [data-theme="dark"] .screening-field input,
 [data-theme="dark"] .review-question > select,
 [data-theme="dark"] .review-question > input,
@@ -926,6 +981,26 @@
 [data-theme="dark"] .questionnaire-create-button:disabled {
   background: var(--app-color-disabled-bg);
   color: var(--app-color-disabled-text);
+}
+
+[data-theme="dark"] .questionnaire-back-button:disabled {
+  background: var(--app-color-disabled-bg);
+  border-color: var(--app-color-border);
+  color: var(--app-color-disabled-text);
+}
+
+[data-theme="dark"] .add-question-button:disabled {
+  background: var(--app-color-disabled-bg);
+  border-color: var(--app-color-border);
+  color: var(--app-color-disabled-text);
+}
+
+[data-theme="dark"] .add-answer-option:disabled,
+[data-theme="dark"] .follow-up-link:disabled,
+[data-theme="dark"] .question-option-row .follow-up-link:disabled,
+[data-theme="dark"] .remove-follow-up-button:disabled,
+[data-theme="dark"] .question-option-row button:disabled {
+  color: var(--app-color-disabled-text) !important;
 }
 
 [data-theme="dark"] .questionnaire-steps .active {

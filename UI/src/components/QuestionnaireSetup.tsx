@@ -71,6 +71,7 @@ interface ExistingQuestionnaireTest {
     gender?: string;
     clinical?: boolean | null;
     condition?: string;
+    defalutTest?: boolean | null;
     testMetrics?: { params?: ExistingTestMetric[] };
 }
 
@@ -142,6 +143,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [existingClinicalId, setExistingClinicalId] = useState<number | null>(null);
     const [existingScreeningDiseaseTestId, setExistingScreeningDiseaseTestId] = useState<number | null>(null);
     const [existingClinicalDiseaseTestId, setExistingClinicalDiseaseTestId] = useState<number | null>(null);
+    const [existingScreeningDefaultTest, setExistingScreeningDefaultTest] = useState(false);
+    const [existingClinicalDefaultTest, setExistingClinicalDefaultTest] = useState(false);
     const [originalClinicalEnabled, setOriginalClinicalEnabled] = useState<boolean | null>(null);
     const [isCheckingClinicalPending, setIsCheckingClinicalPending] = useState(false);
     const [existingSubDiseaseTypeId, setExistingSubDiseaseTypeId] = useState<number | null>(null);
@@ -207,6 +210,12 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const selectedSpecialtyLabel = isOtherSpecialty && otherSpecialtyName.trim()
         ? otherSpecialtyName.trim()
         : selectedSpecialty?.name || '';
+    const isScreeningReadOnly = existingScreeningDefaultTest;
+    const isClinicalReadOnly = existingClinicalDefaultTest;
+    const isAllReadOnly = isScreeningReadOnly && (clinicalLevel === 'No' || isClinicalReadOnly);
+    const isQuestionEditorReadOnly = questionEditorScope === 'clinical'
+        ? isClinicalReadOnly
+        : isScreeningReadOnly;
 
     const getGender = () => {
         if (screeningFor === 'Women only') return 'FEMALE';
@@ -303,6 +312,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setExistingClinicalId(clinical?.id ?? null);
             setExistingScreeningDiseaseTestId(screening.diseaseTestId ?? null);
             setExistingClinicalDiseaseTestId(clinical?.diseaseTestId ?? null);
+            setExistingScreeningDefaultTest(Boolean(screening.defalutTest));
+            setExistingClinicalDefaultTest(Boolean(clinical?.defalutTest));
             setExistingSubDiseaseTypeId(subDiseaseType.id);
             setShowExistingDetails(true);
         } catch (error) {
@@ -312,6 +323,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     };
 
     const handleSaveQuestionnaire = async () => {
+        if (isAllReadOnly) return;
         const hospitalId = Number(localStorage.getItem('hospitalId'));
         const token = localStorage.getItem('token');
         const ageCondition = ageFrom || ageTo ? `${ageFrom}-${ageTo}` : '';
@@ -331,7 +343,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             ]);
         const payload = [{
             condition: ageCondition,
-            defalutTest: false,
+            defalutTest: existingScreeningDefaultTest,
             description: `${questionnaireTitle} Screening`,
             diseaseMasterId: specialtyId ?? null,
             dieaseMasterDescription: isOtherSpecialty ? otherSpecialtyName.trim() : null,
@@ -385,7 +397,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         },
         ...(clinicalLevel === 'Yes' ? [{
             condition: ageCondition,
-            defalutTest: false,
+            defalutTest: existingClinicalDefaultTest,
             description: `${questionnaireTitle} Clinical`,
             diseaseMasterId: specialtyId ?? null,
             dieaseMasterDescription: isOtherSpecialty ? otherSpecialtyName.trim() : null,
@@ -480,6 +492,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setExistingClinicalId(null);
         setExistingScreeningDiseaseTestId(null);
         setExistingClinicalDiseaseTestId(null);
+        setExistingScreeningDefaultTest(false);
+        setExistingClinicalDefaultTest(false);
         setOriginalClinicalEnabled(null);
         setExistingSubDiseaseTypeId(null);
         setRetirementError('');
@@ -696,7 +710,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setShowFollowUpEditor(false);
         };
         const saveParentAndStartNested = (triggerValue: string) => {
-            if (!followUpText.trim()) return;
+            if (isQuestionEditorReadOnly || !followUpText.trim()) return;
             const parentId = editingFollowUpId ?? Date.now();
             if (editingFollowUpId !== null) {
                 updateDraftFollowUp(parentId, (followUp) => ({ ...followUp, text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired }));
@@ -716,30 +730,31 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content follow-up-editor">
-                    <h2>{isEditingFollowUp ? 'Edit follow-up' : 'New follow-up'}</h2>
+                    <h2>{isQuestionEditorReadOnly ? 'View follow-up' : isEditingFollowUp ? 'Edit follow-up' : 'New follow-up'}</h2>
                     <p className="follow-up-trigger">Asked only when the selected answer is <strong>{followUpTrigger}</strong></p>
-                    <div className="screening-field"><label>Follow-up question</label><input value={followUpText} onChange={(event) => setFollowUpText(event.target.value)} placeholder="Type the follow-up question" /></div>
-                    <div className="screening-field"><label>Answer type</label><div className="question-answer-types">{['Yes / No', 'Choose one', 'Choose many', 'Number', 'Text', 'Date'].map((type) => <button key={type} type="button" className={followUpAnswerType === type ? 'selected' : ''} onClick={() => setFollowUpAnswerType(type)}>{type}</button>)}</div></div>
-                    {needsOptions && <div className="screening-field"><label>Answers, one per line</label><textarea value={followUpAnswers.join('\n')} onChange={(event) => setFollowUpAnswers(event.target.value.split('\n'))} placeholder={'Answer 1\nAnswer 2'} /></div>}
+                    <div className="screening-field"><label>Follow-up question</label><input value={followUpText} disabled={isQuestionEditorReadOnly} onChange={(event) => { if (!isQuestionEditorReadOnly) setFollowUpText(event.target.value); }} placeholder="Type the follow-up question" /></div>
+                    <div className="screening-field"><label>Answer type</label><div className="question-answer-types">{['Yes / No', 'Choose one', 'Choose many', 'Number', 'Text', 'Date'].map((type) => <button key={type} type="button" disabled={isQuestionEditorReadOnly} className={followUpAnswerType === type ? 'selected' : ''} onClick={() => { if (!isQuestionEditorReadOnly) setFollowUpAnswerType(type); }}>{type}</button>)}</div></div>
+                    {needsOptions && <div className="screening-field"><label>Answers, one per line</label><textarea value={followUpAnswers.join('\n')} disabled={isQuestionEditorReadOnly} onChange={(event) => { if (!isQuestionEditorReadOnly) setFollowUpAnswers(event.target.value.split('\n')); }} placeholder={'Answer 1\nAnswer 2'} /></div>}
                     {canNestFollowUp && (
                         <div className="screening-field nested-answer-list">
                             <label>Answers, and what to ask next</label>
                             <div className="question-option-list">
                                 {nestedValues.map((value) => <React.Fragment key={value}>
-                                    <div className="question-option-row"><strong>{value}</strong><button type="button" className="follow-up-link" disabled={!followUpText.trim()} onClick={() => saveParentAndStartNested(value)}>+ Follow-up</button></div>
+                                    <div className="question-option-row"><strong>{value}</strong><button type="button" className="follow-up-link" disabled={isQuestionEditorReadOnly || !followUpText.trim()} onClick={() => saveParentAndStartNested(value)}>+ Follow-up</button></div>
                                     {editedFollowUp?.followUps.filter((nested) => nested.triggerValue === value).map((nested) => (
                                         <div className="saved-follow-up-child" key={nested.id}>
                                             <span className="saved-follow-up-arrow">→</span>
                                             <div className="saved-follow-up-copy"><strong>{nested.text}</strong><small>{nested.answerType} · {nested.required ? 'required' : 'optional'}</small></div>
-                                            <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(nested.id); setFollowUpTrigger(nested.triggerValue); setFollowUpParentId(editedFollowUp.id); setFollowUpDepth(2); setFollowUpText(nested.text); setFollowUpAnswerType(nested.answerType); setFollowUpAnswers(nested.answers.length ? nested.answers : ['']); setFollowUpRequired(nested.required); }}>Edit</button>
+                                            <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(nested.id); setFollowUpTrigger(nested.triggerValue); setFollowUpParentId(editedFollowUp.id); setFollowUpDepth(2); setFollowUpText(nested.text); setFollowUpAnswerType(nested.answerType); setFollowUpAnswers(nested.answers.length ? nested.answers : ['']); setFollowUpRequired(nested.required); }}>{isQuestionEditorReadOnly ? 'View' : 'Edit'}</button>
                                         </div>
                                     ))}
                                 </React.Fragment>)}
                             </div>
                         </div>
                     )}
-                    <label className="required-question-toggle"><input type="checkbox" checked={followUpRequired} onChange={(event) => setFollowUpRequired(event.target.checked)} /><span>Must be answered</span></label>
-                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToPreviousFollowUp}>Cancel</button><button type="button" className="questionnaire-create-button" disabled={!followUpText.trim()} onClick={() => {
+                    <label className="required-question-toggle"><input type="checkbox" checked={followUpRequired} disabled={isQuestionEditorReadOnly} onChange={(event) => { if (!isQuestionEditorReadOnly) setFollowUpRequired(event.target.checked); }} /><span>Must be answered</span></label>
+                    <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToPreviousFollowUp}>{isQuestionEditorReadOnly ? 'Close' : 'Cancel'}</button><button type="button" className="questionnaire-create-button" disabled={isQuestionEditorReadOnly || !followUpText.trim()} onClick={() => {
+                        if (isQuestionEditorReadOnly) return;
                         if (isEditingFollowUp) {
                             updateDraftFollowUp(editingFollowUpId!, (followUp) => ({ ...followUp, text: followUpText.trim(), answerType: followUpAnswerType, answers: needsOptions ? followUpAnswers.filter(Boolean) : [], required: followUpRequired }));
                         } else {
@@ -761,7 +776,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         }
                         setEditingFollowUpId(null); setShowFollowUpEditor(false);
                     }}>{isEditingFollowUp ? 'Save' : 'Add'}</button></div>
-                    {isEditingFollowUp && <button type="button" className="remove-follow-up-button" onClick={() => { removeDraftFollowUp(editingFollowUpId!); setEditingFollowUpId(null); setShowFollowUpEditor(false); }}>Remove this follow-up</button>}
+                    {isEditingFollowUp && <button type="button" className="remove-follow-up-button" disabled={isQuestionEditorReadOnly} onClick={() => { if (isQuestionEditorReadOnly) return; removeDraftFollowUp(editingFollowUpId!); setEditingFollowUpId(null); setShowFollowUpEditor(false); }}>Remove this follow-up</button>}
                 </main>
             </div>
         );
@@ -783,7 +798,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <label>Answer type</label>
                         <div className="question-answer-types">
                             {(['Choose one', 'Choose many'] as const).map((type) => (
-                                <button type="button" key={type} className={referralAnswerType === type ? 'selected' : ''} onClick={() => setReferralAnswerType(type)}>{type}</button>
+                                <button type="button" key={type} disabled={isScreeningReadOnly} className={referralAnswerType === type ? 'selected' : ''} onClick={() => { if (!isScreeningReadOnly) setReferralAnswerType(type); }}>{type}</button>
                             ))}
                         </div>
                     </div>
@@ -792,16 +807,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <div className="question-option-list">
                             {referralAnswers.map((answer, index) => (
                                 <div className="question-option-row" key={index}>
-                                    <input aria-label={`Referral answer ${index + 1}`} value={answer} onChange={(event) => setReferralAnswers((answers) => answers.map((value, answerIndex) => answerIndex === index ? event.target.value : value))} />
-                                    <button type="button" aria-label={`Remove referral answer ${index + 1}`} onClick={() => setReferralAnswers((answers) => answers.filter((_, answerIndex) => answerIndex !== index))}>×</button>
+                                    <input aria-label={`Referral answer ${index + 1}`} value={answer} disabled={isScreeningReadOnly} onChange={(event) => { if (!isScreeningReadOnly) setReferralAnswers((answers) => answers.map((value, answerIndex) => answerIndex === index ? event.target.value : value)); }} />
+                                    <button type="button" aria-label={`Remove referral answer ${index + 1}`} disabled={isScreeningReadOnly} onClick={() => { if (!isScreeningReadOnly) setReferralAnswers((answers) => answers.filter((_, answerIndex) => answerIndex !== index)); }}>×</button>
                                 </div>
                             ))}
                         </div>
-                        <button type="button" className="add-answer-option" onClick={() => setReferralAnswers((answers) => [...answers, ''])}>+ Add answer</button>
+                        <button type="button" className="add-answer-option" disabled={isScreeningReadOnly} onClick={() => { if (!isScreeningReadOnly) setReferralAnswers((answers) => [...answers, '']); }}>+ Add answer</button>
                     </div>
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowReferralEditor(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button" disabled={!referralAnswers.some(Boolean)} onClick={() => { setReferralError(''); setShowReferralEditor(false); }}>Done</button>
+                        <button type="button" className="questionnaire-create-button" disabled={!isScreeningReadOnly && !referralAnswers.some(Boolean)} onClick={() => { if (!isScreeningReadOnly) setReferralError(''); setShowReferralEditor(false); }}>Done</button>
                     </div>
                 </main>
                 <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
@@ -827,8 +842,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             <div className="questionnaire-home-page"><Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content existing-details-content">
                     {renderSteps(1)}
-                    <h2>Edit {questionnaireTitle} Screening</h2>
-                    <p className="questionnaire-subtitle">These details are fixed. Tap Next to change the questions.</p>
+                    <h2>{isAllReadOnly ? `View ${questionnaireTitle} Screening` : `Edit ${questionnaireTitle} Screening`}</h2>
+                    <p className="questionnaire-subtitle">{isAllReadOnly ? 'This questionnaire is read-only. Tap Next to view the questions.' : 'These details are fixed. Tap Next to change the questions.'}</p>
                     <section className="existing-details-card">
                         <p><span>Specialty</span><strong>{selectedSpecialty.name}</strong></p>
                         <p><span>Screening name</span><strong>{questionnaireTitle} Screening</strong></p>
@@ -920,7 +935,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     {saveMessage && <p className={`questionnaire-save-message ${saveMessage.includes('successfully') ? 'success' : 'error'}`}>{saveMessage}</p>}
                     <div className="questionnaire-create-actions">
                         <button type="button" className="questionnaire-back-button" onClick={() => setShowReview(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button" disabled={isSavingQuestionnaire} onClick={handleSaveQuestionnaire}>
+                        <button type="button" className="questionnaire-create-button" disabled={isSavingQuestionnaire || isAllReadOnly} onClick={handleSaveQuestionnaire}>
                             {isSavingQuestionnaire ? 'Saving...' : 'Save'}
                         </button>
                     </div>
@@ -940,8 +955,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <h2>Is a clinical level needed?</h2>
                     <p className="clinical-level-description">Clinical level means a doctor checks referred patients in Clinical Evaluation.</p>
                     <div className="clinical-level-options">
-                        <button type="button" className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => { setClinicalLevelError(''); setClinicalLevel('Yes'); }}>Yes</button>
-                        <button type="button" className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => { setReferralError(''); setClinicalLevelError(''); setClinicalLevel('No'); }}>No</button>
+                        <button type="button" disabled={isScreeningReadOnly} className={clinicalLevel === 'Yes' ? 'selected' : ''} onClick={() => { if (!isScreeningReadOnly) { setClinicalLevelError(''); setClinicalLevel('Yes'); } }}>Yes</button>
+                        <button type="button" disabled={isScreeningReadOnly} className={clinicalLevel === 'No' ? 'selected' : ''} onClick={() => { if (!isScreeningReadOnly) { setReferralError(''); setClinicalLevelError(''); setClinicalLevel('No'); } }}>No</button>
                     </div>
                     <p className="clinical-level-description">{clinicalLevel === 'Yes' ? 'Staff will mark Referral Yes or No at the end of screening. Referral Yes patients go to Clinical Evaluation.' : 'Screening ends after the questions. No referral step.'}</p>
                     {clinicalLevel === 'Yes' && (
@@ -1004,7 +1019,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                             <span>{index + 1}</span><div><strong>{question.text}</strong><p>{question.answerType}</p></div><span aria-hidden="true">›</span>
                         </button>
                     ))}
-                    <button type="button" className="add-question-button" onClick={() => { setClinicalQuestionsError(''); setQuestionEditorScope('clinical'); setEditingQuestionId(null); setQuestionText(''); setAnswerType('Yes / No'); setAnswerOptions(['']); setDraftFollowUps([]); setMustBeAnswered(true); setShowQuestionEditor(true); }}>+ Add question</button>
+                    <button type="button" className="add-question-button" disabled={isClinicalReadOnly} onClick={() => { if (isClinicalReadOnly) return; setClinicalQuestionsError(''); setQuestionEditorScope('clinical'); setEditingQuestionId(null); setQuestionText(''); setAnswerType('Yes / No'); setAnswerOptions(['']); setDraftFollowUps([]); setMustBeAnswered(true); setShowQuestionEditor(true); }}>+ Add question</button>
                     {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
                     <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => { setShowClinicalQuestions(false); setShowClinicalLevel(true); }}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
                 </main>
@@ -1044,7 +1059,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <input
                             id="question-text"
                             value={questionText}
-                            onChange={(event) => setQuestionText(event.target.value)}
+                            disabled={isQuestionEditorReadOnly}
+                            onChange={(event) => { if (!isQuestionEditorReadOnly) setQuestionText(event.target.value); }}
                             placeholder="Type the question"
                         />
                     </div>
@@ -1055,8 +1071,10 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                 <button
                                     type="button"
                                     key={type}
+                                    disabled={isQuestionEditorReadOnly}
                                     className={answerType === type ? 'selected' : ''}
                                     onClick={() => {
+                                        if (isQuestionEditorReadOnly) return;
                                         const wasChoiceAnswer = answerType === 'Choose one' || answerType === 'Choose many';
                                         setAnswerType(type);
                                         if ((type === 'Choose one' || type === 'Choose many') && (!wasChoiceAnswer || answerOptions.length === 0)) {
@@ -1076,32 +1094,34 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                 {followUpValues.map((option, index) => (
                                     <React.Fragment key={`${option}-${index}`}>
                                         <div className="question-option-row">
-                                            {answerType === 'Yes / No' ? <strong>{option}</strong> : <input aria-label={`Answer option ${index + 1}`} value={option} onChange={(event) => setAnswerOptions((options) => options.map((value, optionIndex) => optionIndex === index ? event.target.value : value))} />}
-                                            {supportsFollowUps && <button type="button" className="follow-up-link" onClick={() => { setEditingFollowUpId(null); setFollowUpTrigger(option); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(''); setFollowUpAnswerType('Yes / No'); setFollowUpAnswers(['']); setFollowUpRequired(true); setShowFollowUpEditor(true); }}>+ Follow-up</button>}
-                                            {answerType !== 'Yes / No' && <button type="button" aria-label={`Remove answer option ${index + 1}`} onClick={() => setAnswerOptions((options) => options.filter((_, optionIndex) => optionIndex !== index))}>×</button>}
+                                            {answerType === 'Yes / No' ? <strong>{option}</strong> : <input aria-label={`Answer option ${index + 1}`} value={option} disabled={isQuestionEditorReadOnly} onChange={(event) => { if (!isQuestionEditorReadOnly) setAnswerOptions((options) => options.map((value, optionIndex) => optionIndex === index ? event.target.value : value)); }} />}
+                                            {supportsFollowUps && <button type="button" className="follow-up-link" disabled={isQuestionEditorReadOnly} onClick={() => { if (isQuestionEditorReadOnly) return; setEditingFollowUpId(null); setFollowUpTrigger(option); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(''); setFollowUpAnswerType('Yes / No'); setFollowUpAnswers(['']); setFollowUpRequired(true); setShowFollowUpEditor(true); }}>+ Follow-up</button>}
+                                            {answerType !== 'Yes / No' && <button type="button" aria-label={`Remove answer option ${index + 1}`} disabled={isQuestionEditorReadOnly} onClick={() => { if (!isQuestionEditorReadOnly) setAnswerOptions((options) => options.filter((_, optionIndex) => optionIndex !== index)); }}>×</button>}
                                         </div>
                                         {draftFollowUps.filter((followUp) => followUp.triggerValue === option).map((followUp) => (
                                             <div className="saved-follow-up" key={followUp.id}>
                                                 <span className="saved-follow-up-arrow">→</span>
                                                 <div className="saved-follow-up-copy"><strong>{followUp.text}</strong><small>{followUp.answerType} · {followUp.required ? 'required' : 'optional'}</small></div>
-                                                <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(followUp.id); setFollowUpTrigger(followUp.triggerValue); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(followUp.text); setFollowUpAnswerType(followUp.answerType); setFollowUpAnswers(followUp.answers.length ? followUp.answers : ['']); setFollowUpRequired(followUp.required); setShowFollowUpEditor(true); }}>Edit</button>
+                                                <button type="button" className="saved-follow-up-edit" onClick={() => { setEditingFollowUpId(followUp.id); setFollowUpTrigger(followUp.triggerValue); setFollowUpParentId(null); setFollowUpDepth(1); setFollowUpText(followUp.text); setFollowUpAnswerType(followUp.answerType); setFollowUpAnswers(followUp.answers.length ? followUp.answers : ['']); setFollowUpRequired(followUp.required); setShowFollowUpEditor(true); }}>{isQuestionEditorReadOnly ? 'View' : 'Edit'}</button>
                                             </div>
                                         ))}
                                     </React.Fragment>
                                 ))}
                             </div>
-                            {answerType !== 'Yes / No' && <button type="button" className="add-answer-option" onClick={() => setAnswerOptions((options) => [...options, ''])}>+ Add answer</button>}
+                            {answerType !== 'Yes / No' && <button type="button" className="add-answer-option" disabled={isQuestionEditorReadOnly} onClick={() => { if (!isQuestionEditorReadOnly) setAnswerOptions((options) => [...options, '']); }}>+ Add answer</button>}
                         </div>
                     )}
                     <label className="required-question-toggle">
-                        <input type="checkbox" checked={mustBeAnswered} onChange={(event) => setMustBeAnswered(event.target.checked)} />
+                        <input type="checkbox" checked={mustBeAnswered} disabled={isQuestionEditorReadOnly} onChange={(event) => { if (!isQuestionEditorReadOnly) setMustBeAnswered(event.target.checked); }} />
                         <span>Must be answered</span>
                     </label>
                     <div className="questionnaire-create-actions">
                         <button
                             type="button"
                             className="questionnaire-back-button"
+                            disabled={isQuestionEditorReadOnly}
                             onClick={() => {
+                                if (isQuestionEditorReadOnly) return;
                                 if (editingQuestionId !== null) {
                                     updateActiveQuestions((questions) => questions.filter((question) => question.id !== editingQuestionId));
                                 }
@@ -1113,8 +1133,12 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <button
                             type="button"
                             className="questionnaire-create-button"
-                            disabled={!questionText.trim()}
+                            disabled={!isQuestionEditorReadOnly && !questionText.trim()}
                             onClick={() => {
+                                if (isQuestionEditorReadOnly) {
+                                    closeEditor();
+                                    return;
+                                }
                                 const question = {
                                     id: editingQuestionId ?? Date.now(),
                                     text: questionText.trim(),
@@ -1185,7 +1209,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <button
                         type="button"
                         className="add-question-button"
+                        disabled={isScreeningReadOnly}
                         onClick={() => {
+                            if (isScreeningReadOnly) return;
                             setScreeningQuestionsError('');
                             setQuestionEditorScope('screening');
                             setEditingQuestionId(null);
@@ -1235,7 +1261,8 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <input
                             id="screening-name"
                             value={screeningName}
-                            onChange={(event) => setScreeningName(event.target.value)}
+                            disabled={isScreeningReadOnly}
+                            onChange={(event) => { if (!isScreeningReadOnly) setScreeningName(event.target.value); }}
                             placeholder="e.g. Glaucoma"
                         />
                     </div>
@@ -1247,8 +1274,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                                 <button
                                     key={option}
                                     type="button"
+                                    disabled={isScreeningReadOnly}
                                     className={screeningFor === option ? 'selected' : ''}
-                                    onClick={() => setScreeningFor(option)}
+                                    onClick={() => { if (!isScreeningReadOnly) setScreeningFor(option); }}
                                 >
                                     {option}
                                 </button>
@@ -1259,9 +1287,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <div className="screening-field">
                         <label>Age <small>(optional)</small></label>
                         <div className="screening-age-range">
-                            <input aria-label="Age from" inputMode="numeric" value={ageFrom} onChange={(event) => setAgeFrom(event.target.value.replace(/[^0-9]/g, ''))} placeholder="From" />
+                            <input aria-label="Age from" inputMode="numeric" value={ageFrom} disabled={isScreeningReadOnly} onChange={(event) => { if (!isScreeningReadOnly) setAgeFrom(event.target.value.replace(/[^0-9]/g, '')); }} placeholder="From" />
                             <span>to</span>
-                            <input aria-label="Age to" inputMode="numeric" value={ageTo} onChange={(event) => setAgeTo(event.target.value.replace(/[^0-9]/g, ''))} placeholder="To" />
+                            <input aria-label="Age to" inputMode="numeric" value={ageTo} disabled={isScreeningReadOnly} onChange={(event) => { if (!isScreeningReadOnly) setAgeTo(event.target.value.replace(/[^0-9]/g, '')); }} placeholder="To" />
                         </div>
                         <small>Leave empty for all ages.</small>
                         {ageFrom && ageTo && parseInt(ageFrom, 10) >= parseInt(ageTo, 10) && (
