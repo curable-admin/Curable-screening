@@ -48,6 +48,7 @@ import ScrollToTop from './ScrollToTop';
 import Reports from "./components/Reports";
 import UserManagement from "./components/UserManagement";
 import AppShell from "./components/AppShell";
+import GlobalLoader from "./components/common/GlobalLoader";
 import './components/CommonTheme.css';
 
 
@@ -65,6 +66,7 @@ const App: React.FC = () => {
 
   return (
     <Router>
+      <GlobalLoader />
       <ScrollToTop />
       <Routes>
         {/* Public Routes */}

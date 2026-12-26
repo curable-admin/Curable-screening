@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header1 from './Header1';
 import config from '../config';
+import { beginGlobalRequest } from '../utils/globalLoader';
 import ParticipantBanner from './common/ParticipantBanner'; 
 const ClinicalDetails: React.FC = () => {
   const [houseType, setHouseType] = useState<string>('');
@@ -55,6 +56,7 @@ const ClinicalDetails: React.FC = () => {
       return;
     }
 
+    const endGlobalRequest = beginGlobalRequest({ isWrite: true });
     try {
       setIsLoading(true);
 
@@ -80,6 +82,7 @@ const ClinicalDetails: React.FC = () => {
       console.error('Error:', error);
       alert('An error occurred while submitting the form. Please try again.');
     } finally {
+      endGlobalRequest();
       setIsLoading(false);
     }
   };

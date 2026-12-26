@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './OutreachClinicCreationTree.css';
 import axios from 'axios';
@@ -9,15 +9,18 @@ import { newDate } from 'react-datepicker/dist/date_utils';
 import ResourcePlanning from './ResourcePlanning';
 import Header1 from './Header1';
 import config from '../config';
+import { attachGlobalLoader, withImmediateLoader } from '../utils/globalLoader';
 import { Calendar } from 'primereact/calendar';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronLeft } from '@fortawesome/free-solid-svg-icons';
 import 'primereact/resources/themes/saga-blue/theme.css'; // Theme
 import 'primereact/resources/primereact.min.css'; // Core CSS
 import 'primeicons/primeicons.css'; // Iconsimport "react-datepicker/dist/react-datepicker.css"; 
-const axiosInstance = axios.create({
-    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-});
+const axiosInstance = attachGlobalLoader(
+    axios.create({
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
+);
 
 interface StateData {
     code: string;
@@ -58,6 +61,8 @@ const OutreachClinicCreation: React.FC = () => {
 
     const [clinicName, setClinicName] = useState('');
     const [pincode, setPincode] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const submitLockRef = useRef(false);
     const [state, setState] = useState('');
     const [district, setDistrict] = useState('');
     const [taluk, setTaluk] = useState('');
@@ -282,6 +287,7 @@ const OutreachClinicCreation: React.FC = () => {
 
     const handleNextClick = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (submitLockRef.current) return;
 
 
         if (!clinicName || !pincode || !state || !district || !taluk || !panchayat || !startDate || !clinicCode) {
@@ -316,14 +322,16 @@ const OutreachClinicCreation: React.FC = () => {
             alert('No hospital ID found. Please ensure hospitalId is set in local storage.');
             return;
         }
+        submitLockRef.current = true;
+        setIsSubmitting(true);
         try {
             const resp = await axios.get(
                 `${config.appURL}/curable/isDuplicateClinic/hospitalId/${hospitalId}/outreachClinicId/${clinicCode}`,
-                {
+                withImmediateLoader({
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
-                }
+                })
             );
             console.log(resp.data, "duplicate check response");
             if (resp.data === true || resp.data === 'true') {
@@ -335,6 +343,9 @@ const OutreachClinicCreation: React.FC = () => {
         } catch (err) {
             alert('Error checking for duplicate Clinic ID.');
             return;
+        } finally {
+            submitLockRef.current = false;
+            setIsSubmitting(false);
         }
         // Not duplicate, proceed
         navigate('/resource-planning', {
@@ -628,8 +639,8 @@ const OutreachClinicCreation: React.FC = () => {
                     >
                         Cancel
                     </button>
-                    <button type="submit" className="app-btn-primary">
-                        Next
+                    <button type="submit" className="app-btn-primary" disabled={isSubmitting}>
+                        {isSubmitting ? 'Please wait...' : 'Next'}
                     </button>
                 </div>
             </form>

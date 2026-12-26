@@ -5,7 +5,8 @@ import Header from './Header';
 import SuccessMessage from './SuccessMessage';
 import ResourceAllocation from './ResourceAllocation';
 import Header1 from './Header1';
-import config from '../config'; 
+import config from '../config';
+import { attachGlobalLoader } from '../utils/globalLoader';
 import Loader from "../components/common/Loader";
 
 const ResourcePlanning: React.FC = () => {
@@ -89,9 +90,11 @@ const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   
     setLoading(true); // Start loading
   
-    const axiosInstance = axios.create({
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-    });
+    const axiosInstance = attachGlobalLoader(
+      axios.create({
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      })
+    );
   
     try {
       const response = await axiosInstance.post<string>(`${config.appURL}/curable/newcamp`, requestData);

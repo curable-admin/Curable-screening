@@ -323,8 +323,13 @@
   font-size: 0.92rem;
 }
 
+.screening-field label:has(> span) {
+  font-weight: 700;
+}
+
 .screening-field label span {
   color: #c62828;
+  font-weight: 700;
 }
 
 .screening-field label small,
@@ -530,7 +535,10 @@
 
 .review-question { margin-top: 1rem; }
 .review-question > label { display: block; margin-bottom: 0.45rem; color: #59657d; }
-.review-question b { color: #c62828; }
+.review-question > label:has(> b),
+.review-follow-up label:has(> b) { font-weight: 700; }
+.review-question b,
+.review-follow-up label b { color: #c62828; font-weight: 700; }
 .review-question > select,
 .review-question > input {
   width: 100%;
@@ -1035,6 +1043,7 @@
 [data-theme="dark"] .clinical-questions-error,
 [data-theme="dark"] .clinical-level-error,
 [data-theme="dark"] .review-question b,
+[data-theme="dark"] .review-follow-up label b,
 [data-theme="dark"] .questionnaire-save-message.error,
 [data-theme="dark"] .retire-dialog .retirement-dialog-error,
 [data-theme="dark"] .questionnaire-specialty-heading button,

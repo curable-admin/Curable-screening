@@ -4,7 +4,8 @@ import Header1 from './Header1';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { MultiValue } from 'react-select';
 import AppMultiSelect from './common/AppMultiSelect';
-import config from '../config'; 
+import config from '../config';
+import { attachGlobalLoader } from '../utils/globalLoader';
 import NoDataModal from './common/NoDataModal';
 
 
@@ -59,9 +60,11 @@ const [errors, setErrors] = useState({
     doctors: [] as Admin[],
   });
 
-  const axiosInstance = axios.create({
-    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-  });
+  const axiosInstance = attachGlobalLoader(
+    axios.create({
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+    })
+  );
 
   const handleNoDataOk = () => {
     setShowNoDataModal(false);

@@ -5,7 +5,10 @@
   align-items: center;
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.55);
-  z-index: 9999;
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+  z-index: 20000;
 }
 
 .loader-stack {

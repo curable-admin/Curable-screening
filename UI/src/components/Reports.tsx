@@ -37,6 +37,8 @@ const Reports: React.FC = () => {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [downloadBy, setDownloadBy] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
+  const downloadLockRef = useRef<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   const token = localStorage.getItem("token");
@@ -177,6 +179,7 @@ const Reports: React.FC = () => {
   // --- Download ---
   const handleDownload = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (downloadLockRef.current) return;
 
     if (!startDate || !endDate || !downloadBy) {
       setErrorMsg("Please fill all fields before downloading.");
@@ -198,6 +201,8 @@ const Reports: React.FC = () => {
     }
 
     setErrorMsg("");
+    downloadLockRef.current = true;
+    setIsDownloading(true);
 
     try {
       const userId = localStorage.getItem("userId");
@@ -248,6 +253,9 @@ const Reports: React.FC = () => {
     } catch (error) {
       console.error("Error downloading report:", error);
       alert("Failed to download report. Please try again.");
+    } finally {
+      downloadLockRef.current = false;
+      setIsDownloading(false);
     }
   };
 
@@ -340,8 +348,8 @@ const Reports: React.FC = () => {
         )}
 
         <div className="app-form-actions is-single">
-          <button type="submit" className="app-btn-primary">
-            Download
+          <button type="submit" className="app-btn-primary" disabled={isDownloading}>
+            {isDownloading ? "Downloading..." : "Download"}
           </button>
         </div>
       </form>

@@ -3,6 +3,7 @@ import { NavigateOptions, useNavigate,useLocation } from 'react-router-dom';
 import Header1 from './Header1';
 import axios from 'axios';
 import config from '../config';
+import { beginGlobalRequest } from '../utils/globalLoader';
 import RegistrationStepper from './common/RegistrationStepper';
 import ParticipantBanner from './common/ParticipantBanner';
 
@@ -335,6 +336,7 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
       return false;
     }
 
+    const endGlobalRequest = beginGlobalRequest({ isWrite: true });
     try {
       setIsLoading(true);
 
@@ -362,6 +364,7 @@ setIncome(data.monthlyIncome === 0 ? '' : (data.monthlyIncome?.toString() || '')
       alert('An error occurred while submitting the form. Please try again.');
       return false;
     } finally {
+      endGlobalRequest();
       setIsLoading(false);
     }
   };

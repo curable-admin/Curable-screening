@@ -1,5 +1,6 @@
 import axios from 'axios';
 import config from '../config';
+import { withSkipLoader } from '../utils/globalLoader';
 
 interface AuthResponse {
   token: string;
@@ -12,10 +13,14 @@ const refreshToken = async (): Promise<void> => {
 
   if (userName && password) {
     try {
-      const response = await axios.post<AuthResponse>(`${config.gatewayURL}/authenticate`, {
-        userName,
-        password,
-      });
+      const response = await axios.post<AuthResponse>(
+        `${config.gatewayURL}/authenticate`,
+        {
+          userName,
+          password,
+        },
+        withSkipLoader()
+      );
 
       if (response.data && response.data.token) {
         localStorage.setItem('token', response.data.token);

@@ -454,7 +454,7 @@
 
 .rci-page-host
   > :not(.questionnaire-home-page)
-  label:not(.oc-tr-l):not(.toggle-switch)
+  label:not(.oc-tr-l):not(.toggle-switch):not(:has(> .report-required)):not(:has(> .req-star)):not(:has(> span[style*="red"]:not(:empty)))
   strong {
   font-family: var(--app-font-family) !important;
   font-size: var(--app-font-label) !important;
@@ -464,7 +464,7 @@
 
 .rci-page-host
   > :not(.questionnaire-home-page)
-  label
+  label:not(:has(> .report-required)):not(:has(> .req-star)):not(:has(> span[style*="red"]:not(:empty)))
   > span:not([style*="red"]):not(.report-required):not(.req-star):not(.oc-tree-label):not(.slider) {
   color: var(--app-color-label) !important;
   font-family: var(--app-font-family) !important;
@@ -476,6 +476,44 @@
 .rci-page-host .req-star,
 .rci-page-host label span[style*="red"] {
   color: var(--app-color-error) !important;
+  font-weight: 700 !important;
+}
+
+/* Mandatory field labels: bold (700) label text paired with bold red asterisk. */
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .report-required),
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .req-star),
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> span[style*="red"]:not(:empty)),
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .report-required)
+  strong,
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .req-star)
+  strong,
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> span[style*="red"]:not(:empty))
+  strong,
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .report-required)
+  > span:not(.oc-tree-label):not(.slider):not(.frozen-badge),
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> .req-star)
+  > span:not(.oc-tree-label):not(.slider):not(.frozen-badge),
+.rci-page-host
+  > :not(.questionnaire-home-page)
+  label:not(.oc-tr-l):not(.toggle-switch):has(> span[style*="red"]:not(:empty))
+  > span:not(.oc-tree-label):not(.slider):not(.frozen-badge) {
+  font-weight: 700 !important;
 }
 
 .rci-page-host > :not(.questionnaire-home-page) .app-input,
