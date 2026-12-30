@@ -310,11 +310,11 @@ const PatientRegistrationSearch: React.FC = () => {
 
         {/* No Clinics Found Dialog */}
         <Dialog open={openNoClinicDialog} onClose={handleCloseNoClinicDialog}>
-          <DialogTitle style={{ textAlign: 'center' }}>
+          <DialogTitle style={{ textAlign: 'left' }}>
             This Outreach Clinic does not exist
           </DialogTitle>
           <DialogContent>
-            <Typography variant="body1" style={{ textAlign: 'center' }}>
+            <Typography variant="body1" style={{ textAlign: 'left' }}>
               Do you want to create a new Outreach Clinic?
             </Typography>
           </DialogContent>
@@ -323,14 +323,12 @@ const PatientRegistrationSearch: React.FC = () => {
               onClick={handleCreateClinic}
               variant="contained"
               color="primary"
-              style={{ backgroundColor: '#d774ad', color: 'white' }}
             >
               Yes
             </Button>
             <Button
               onClick={handleCloseNoClinicDialog}
               variant="outlined"
-              style={{ color: '#d774ad', borderColor: '#d774ad' }}
             >
               No
             </Button>
@@ -341,7 +339,7 @@ const PatientRegistrationSearch: React.FC = () => {
       <br />
       <footer className="footer-container-fixed">
         <div className="footer-content">
-          <p className="footer-text">Powered By</p>
+          <p className="footer-text">Powered by</p>
           <img
             src="/assets/Curable logo - rectangle with black text.png"
             alt="Curable Logo"

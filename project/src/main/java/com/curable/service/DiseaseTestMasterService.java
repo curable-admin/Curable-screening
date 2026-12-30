@@ -2,6 +2,8 @@ package com.curable.service;
 
 import com.curable.repository.CandidateTestRepository;
 import com.curable.repository.DiseaseMasterRepository;
+
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
@@ -168,7 +170,10 @@ public class DiseaseTestMasterService {
 		if (diseaseTestMaster == null) {
 			return result;
 		}
-		if (diseaseTestMaster.getCondition().equals(">=0")) {
+		if ("ELIGIBILE".equals(diseaseTestMaster.getName())) {
+			return Arrays.asList(diseaseTestMasterMapper.toDto(diseaseTestMaster));
+		}
+		if (diseaseTestMaster.getCondition() != null && diseaseTestMaster.getCondition().equals(">=0")) {
 			diseaseTestMaster.setCondition("");
 		}
 		Long pendingScreening = candidateTestRepository
@@ -198,6 +203,16 @@ public class DiseaseTestMasterService {
 		// 1. Validate input
 		if (dtos == null || dtos.isEmpty()) {
 			return false;
+		}
+
+		// Save ELIGIBLE record directly if present (single-record payload)
+		Optional<DiseaseTestMasterDTO> eligibleDto = dtos.stream()
+				.filter(d -> d != null && "ELIGIBILE".equalsIgnoreCase(d.getName()))
+				.findFirst();
+
+		if (eligibleDto.isPresent()) {
+			diseaseTestMasterRepository.save(diseaseTestMasterMapper.toEntity(eligibleDto.get()));
+			return true;
 		}
 
 		// 2. Get SCREENING record (mandatory)
@@ -281,11 +296,13 @@ public class DiseaseTestMasterService {
 		}
 
 		// Trigger async dynamic report config sync after transaction commits
-		eventPublisher.publishEvent(new DiseaseTestMasterSavedEvent(
-				hospitalId,
-				savedScreening.getId(),
-				clinicalId,
-				SecurityUtils.getCurrentUserLogin()));
+		if (!eligibleDto.isPresent()) {
+			eventPublisher.publishEvent(new DiseaseTestMasterSavedEvent(
+					hospitalId,
+					savedScreening.getId(),
+					clinicalId,
+					SecurityUtils.getCurrentUserLogin()));
+		}
 
 		return true;
 	}

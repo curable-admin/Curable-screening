@@ -170,7 +170,7 @@ function DiseaseSpecificDetailsClinic() {
       </form>
 
       <div className="powered-container">
-        <p className="powered-by">Powered By </p>
+        <p className="powered-by">Powered by </p>
         <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="curable-logo" />
       </div>
     </div>

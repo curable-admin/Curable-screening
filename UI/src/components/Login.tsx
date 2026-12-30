@@ -284,7 +284,7 @@ const Login: React.FC = () => {
             <img src="/assets/screeninglogo.png" alt="Logo" className="logo" />
             <h2 className="login-app-title">
               <span className="login-title-web">Screening App</span>
-              <span className="login-title-mobile">Screening &amp; Management</span>
+              <span className="login-title-mobile">Screening Management</span>
             </h2>
             <h3 className="login-mode-title">
               {isForgotPassword ? (
@@ -474,7 +474,7 @@ const Login: React.FC = () => {
 
           <footer className="login-card-footer">
             <div className="login-card-footer-inner">
-              <span className="login-footer-text">Powered By</span>
+              <span className="login-footer-text">Powered by</span>
               <span className="login-footer-brand">
                 <img
                   src="/assets/Curable - logo.png"

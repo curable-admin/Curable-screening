@@ -569,8 +569,8 @@ const OutreachClinicCreation: React.FC = () => {
                     </div>
                 </label>
                 <label>
-                    <span>Screenings offered at this clinic:</span>
-                    <div className="meta" style={{ marginBottom: '6px' }}>
+                    <span>Screenings offered at this clinic</span><span className="req-star">*</span><span>:</span>
+                    <div className="meta" style={{ marginBottom: '6px', fontWeight: 400 }}>
                         {selectedScreenings.length} chosen{selectedScreenings.length ? ': ' + diseaseTypes
                             .flatMap(dt => dt.subDiseaseTypes.filter(s => selectedScreenings.includes(s.id)))
                             .map(s => s.description)

@@ -598,7 +598,7 @@ const App: React.FC = () => {
       <br /><br /><br /><br />
       <footer className="footer-container-fixed">
         <div className="footer-content">
-          <p className="footer-text">Powered By</p>
+          <p className="footer-text">Powered by</p>
           <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
         </div>
       </footer>

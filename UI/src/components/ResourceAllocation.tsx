@@ -247,8 +247,8 @@ useEffect(() => {
   )}
         </div>
 
-        <div className="form-group">
-          <label className="label">Outreach Clinic Co-ordinator:</label>
+        <div className="app-form-group">
+          <label className="app-label">Outreach Clinic Co-ordinator:</label>
           <AppMultiSelect<SelectOption>
             name="campCoordinators"
             value={formData.campCoordinators.map((coordinator) => ({
@@ -265,8 +265,8 @@ useEffect(() => {
   )}
         </div>
 
-        <div className="form-group">
-          <label className="label">Social Workers:</label>
+        <div className="app-form-group">
+          <label className="app-label">Social Workers:</label>
           <AppMultiSelect<SelectOption>
             name="socialWorkers"
             value={formData.socialWorkers.map((worker) => ({
@@ -283,8 +283,8 @@ useEffect(() => {
   )}
         </div>
 
-        <div className="form-group">
-          <label className="label">Nurses:</label>
+        <div className="app-form-group">
+          <label className="app-label">Nurses:</label>
           <AppMultiSelect<SelectOption>
             name="nurses"
             value={formData.nurses.map((nurse) => ({
@@ -300,8 +300,8 @@ useEffect(() => {
   )}
         </div>
 
-        <div className="form-group">
-          <label className="label">Doctors:</label>
+        <div className="app-form-group">
+          <label className="app-label">Doctors:</label>
           <AppMultiSelect<SelectOption>
             name="doctors"
             value={formData.doctors.map((doctor) => ({

@@ -44,6 +44,9 @@ const ParticipantBanner: React.FC<ParticipantBannerProps> = ({
           <div className="pb-name-row">
             <span className="pb-name">{displayName || '—'}</span>
             {metaText && <span className="pb-meta-pill">{metaText}</span>}
+            {registrationId && (
+              <span className="pb-id-inline">{registrationId}</span>
+            )}
           </div>
         </div>
       </div>

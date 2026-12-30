@@ -247,7 +247,7 @@ const DiseaseSpecificDetails: React.FC = () => {
 
       <footer className="footer-container">
         <div className="footer-content">
-          <p className="footer-text">Powered By</p>
+          <p className="footer-text">Powered by</p>
           <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
         </div>
       </footer>

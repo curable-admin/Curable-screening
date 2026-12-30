@@ -60,7 +60,7 @@ public interface DiseaseTestMasterRepository
 			"FROM DiseaseTestMaster dtm " +
 			"LEFT JOIN dtm.diseaseMaster dm " +
 			"WHERE dtm.hospital.id = :hospitalId " +
-			"AND dtm.name = 'SCREENING' " +
+			"AND dtm.name in ('SCREENING','ELIGIBILE') " +
 			"AND dm IS NOT NULL " +
 			"ORDER BY dm.id, dtm.id")
 	List<DiseaseTestMasterProjectionDTO> findAllProjectionByHospitalId(

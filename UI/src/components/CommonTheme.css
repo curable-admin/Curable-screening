@@ -850,6 +850,23 @@
   margin-right: auto;
 }
 
+/* On web/desktop, place Prev on the left and Finish next to Next on the right. */
+@media (min-width: 601px) {
+  .rci-page-host .buttons > button.reg-btn-prev {
+    order: 1;
+    margin-right: auto;
+  }
+
+  .rci-page-host .buttons > button.reg-btn-finish {
+    order: 2;
+    margin-right: 0;
+  }
+
+  .rci-page-host .buttons > button.Finish-button {
+    order: 3;
+  }
+}
+
 .rci-page-host .buttons > button.reg-btn-prev {
   background-color: var(--app-color-surface) !important;
   border: 2px solid var(--app-color-primary-border) !important;
@@ -2191,27 +2208,36 @@
 }
 
 @media (max-width: 600px) {
+  .rci-page-host .pagination-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
   .rci-page-host .pagination-center {
     flex-direction: row;
-    gap: 8px;
+    justify-content: center;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
   .rci-page-host .pagination-summary {
-    order: 3;
+    order: 4;
     width: 100%;
     text-align: center;
+    margin-top: 4px;
   }
 
   .rci-page-host .pagination-summary-mobile {
-    display: block;
-    text-align: center;
-    margin-top: 8px;
+    display: none;
   }
 
   .rci-page-host .pagination-center .page-btn {
     width: auto;
-    max-width: 48px;
+    min-width: 36px;
+    height: 36px;
+    max-width: none;
+    padding: 0 12px;
   }
 }
 
@@ -2241,16 +2267,90 @@
   background-color: #4ade80;
 }
 
+/* ---------- Unified MUI Dialog Theme (Portal renders outside .rci-page-host) ---------- */
+.MuiDialog-paper {
+  font-family: var(--app-font-family) !important;
+  border-radius: var(--app-card-radius) !important;
+  background-color: var(--app-color-surface) !important;
+  color: var(--app-color-text) !important;
+  padding: 8px 6px 12px !important;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.22) !important;
+}
+
+.MuiDialogTitle-root {
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-title) !important;
+  font-weight: 700 !important;
+  color: var(--app-color-navy) !important;
+  line-height: 1.35 !important;
+}
+
+.MuiDialogContent-root,
+.MuiDialogContent-root .MuiTypography-root,
+.MuiDialogContentText-root {
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-body) !important;
+  color: var(--app-color-text-secondary) !important;
+}
+
+.MuiDialogActions-root {
+  gap: 10px !important;
+  padding: 8px 24px 12px !important;
+}
+
+.MuiDialogActions-root .MuiButton-root {
+  font-family: var(--app-font-family) !important;
+  font-size: var(--app-font-button) !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  border-radius: var(--app-btn-radius) !important;
+  min-width: 112px !important;
+  min-height: 40px !important;
+  padding: 8px 20px !important;
+  box-shadow: none !important;
+  margin-left: 0 !important;
+}
+
+.MuiDialogActions-root .MuiButton-contained {
+  background-color: var(--app-color-primary) !important;
+  color: #ffffff !important;
+}
+
+.MuiDialogActions-root .MuiButton-contained:hover {
+  background-color: var(--app-color-primary-hover) !important;
+}
+
+.MuiDialogActions-root .MuiButton-outlined {
+  background-color: var(--app-color-surface) !important;
+  color: var(--app-color-primary-text) !important;
+  border: 1.5px solid var(--app-color-primary-border) !important;
+}
+
+.MuiDialogActions-root .MuiButton-outlined:hover {
+  background-color: var(--app-color-primary-soft-hover) !important;
+  border-color: var(--app-color-primary-hover) !important;
+}
+
 [data-theme="dark"] .MuiDialog-paper {
   background-color: var(--app-color-surface) !important;
   color: var(--app-color-text) !important;
   border: 1px solid var(--app-color-card-border);
 }
 
-[data-theme="dark"] .MuiDialogTitle-root,
+[data-theme="dark"] .MuiDialogTitle-root {
+  color: var(--app-color-navy) !important;
+}
+
 [data-theme="dark"] .MuiDialogContent-root,
+[data-theme="dark"] .MuiDialogContent-root .MuiTypography-root,
 [data-theme="dark"] .MuiDialogContentText-root {
-  color: var(--app-color-text) !important;
+  color: var(--app-color-text-secondary) !important;
+}
+
+[data-theme="dark"] .MuiDialogActions-root .MuiButton-outlined {
+  background-color: var(--app-color-surface-muted) !important;
+  color: var(--app-color-primary-text) !important;
+  border-color: var(--app-color-primary-border) !important;
 }
 
 [data-theme="dark"] .p-datepicker,
@@ -2501,6 +2601,10 @@
   color: var(--app-color-text-secondary);
 }
 
+.pb-id-inline {
+  display: none;
+}
+
 .pb-id-chip {
   display: flex;
   flex-direction: column;
@@ -2727,16 +2831,54 @@
   }
 
   .pb-banner {
-    padding: 12px 14px;
-    align-items: flex-start;
+    padding: 8px 12px;
+    margin: 0 0 14px 0;
+    gap: 8px;
+    align-items: center;
   }
 
-  .pb-id-chip {
+  .pb-left {
     width: 100%;
-    flex-direction: row;
+    gap: 9px;
+  }
+
+  .pb-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .pb-eyebrow,
+  .pb-id-chip {
+    display: none;
+  }
+
+  .pb-name-row {
+    gap: 4px 6px;
+  }
+
+  .pb-name {
+    font-size: 14px;
+  }
+
+  .pb-meta-pill {
+    padding: 1px 7px;
+    font-size: 11px;
+  }
+
+  .pb-id-inline {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    background-color: var(--app-color-surface);
+    border: 1px solid var(--app-color-border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--app-color-text);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
   }
 }
 
@@ -2821,6 +2963,7 @@
 }
 
 [data-theme="dark"] .pb-id-chip,
+[data-theme="dark"] .pb-id-inline,
 [data-theme="dark"] .pb-meta-pill {
   background-color: var(--app-color-surface);
   border-color: var(--app-color-input-border);

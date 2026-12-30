@@ -83,7 +83,7 @@ const SuccessMessageModifyFInal = () => {
           />
           <br />
 
-          <h1>Patient has been updated successfully!</h1>
+          <h1>Details have been updated successfully!</h1>
 
           {registraionId && (
             <p className="reg-id-text">

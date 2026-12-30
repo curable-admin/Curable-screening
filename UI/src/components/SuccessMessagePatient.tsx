@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { copyToClipboard } from '../utils/copyToClipboard';
 import './SuccessMessage.css';
 
 const SuccessMessagePatient = () => {
@@ -11,12 +12,10 @@ const SuccessMessagePatient = () => {
 
   const handleCopyId = async () => {
     if (!registrationId) return;
-    try {
-      await navigator.clipboard.writeText(String(registrationId));
-      setCopied(true);
+    const ok = await copyToClipboard(String(registrationId));
+    setCopied(ok);
+    if (ok) {
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
     }
   };
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { copyToClipboard } from '../utils/copyToClipboard';
 import './SuccessMessage.css';
 
 const SuccessMessagePRFinal = () => {
@@ -19,12 +20,10 @@ const SuccessMessagePRFinal = () => {
 
   const handleCopyId = async () => {
     if (!registraionId) return;
-    try {
-      await navigator.clipboard.writeText(String(registraionId));
-      setCopied(true);
+    const ok = await copyToClipboard(String(registraionId));
+    setCopied(ok);
+    if (ok) {
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -47,7 +46,7 @@ const SuccessMessagePRFinal = () => {
 
         <h1>Registration has been completed successfully!</h1>
         <p className="success-subtitle">
-          All participant details have been saved and the patient is ready for screening.
+          All details of the participant have been saved and the participant is ready for screening.
         </p>
 
         {registraionId && (

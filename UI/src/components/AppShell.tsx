@@ -424,7 +424,7 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </main>
 
           <footer className="rci-footer">
-            <p className="rci-footer-text">Powered By</p>
+            <p className="rci-footer-text">Powered by</p>
             <span className="rci-footer-brand">
               <img
                 src="/assets/Curable - logo.png"

@@ -152,6 +152,72 @@
   background: #fafbfc;
 }
 
+.registration-questions-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid #e2e5ee;
+  border-radius: 12px;
+  background: #fff;
+  color: #14213d;
+  text-align: left;
+  cursor: pointer;
+}
+
+.registration-questions-card:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.registration-questions-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.registration-questions-title-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.registration-questions-title-row strong {
+  color: #14213d;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.new-feature-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+  background: #f5e5ef;
+  color: #a31f78;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.registration-questions-copy p {
+  margin: 0;
+  color: #55607a;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.registration-questions-chevron {
+  color: #c2449a;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
 .retired-questionnaire > span:first-child {
   color: #8992a3;
 }
@@ -536,9 +602,9 @@
 .review-question { margin-top: 1rem; }
 .review-question > label { display: block; margin-bottom: 0.45rem; color: #59657d; }
 .review-question > label:has(> b),
-.review-follow-up label:has(> b) { font-weight: 700; }
+.review-follow-up > label:has(> b) { font-weight: 700; }
 .review-question b,
-.review-follow-up label b { color: #c62828; font-weight: 700; }
+.review-follow-up > label b { color: #c62828; font-weight: 700; }
 .review-question > select,
 .review-question > input {
   width: 100%;
@@ -566,26 +632,26 @@
   padding-left: 0.8rem;
 }
 
-.review-follow-up p {
+.review-follow-up > p {
   margin: 0 0 0.35rem;
   color: #a31f78;
   font-size: 0.85rem;
   font-weight: 600;
 }
 
-.review-follow-up label {
+.review-follow-up > label {
   display: block;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
   color: #14213d;
 }
 
-.review-follow-up select,
-.review-follow-up input {
+.review-follow-up > select,
+.review-follow-up > input {
   width: 100%;
-  min-height: 44px;
+  min-height: 47px;
   border: 0;
   border-radius: 8px;
-  padding: 0.7rem;
+  padding: 0.75rem;
   background: #f4f5f7;
   color: #55607a;
   font: inherit;
@@ -885,11 +951,13 @@
 [data-theme="dark"] .questionnaire-home-page p,
 [data-theme="dark"] .questionnaire-home-page label,
 [data-theme="dark"] .questionnaire-list-item,
+[data-theme="dark"] .registration-questions-card,
 [data-theme="dark"] .primary-question-card,
 [data-theme="dark"] .added-question-card,
 [data-theme="dark"] .fixed-question-card,
 [data-theme="dark"] .specialty-choice,
 [data-theme="dark"] .saved-follow-up-copy strong,
+[data-theme="dark"] .registration-questions-title-row strong,
 [data-theme="dark"] .existing-details-card strong {
   color: var(--app-color-text);
 }
@@ -898,6 +966,7 @@
 [data-theme="dark"] .added-question-card p,
 [data-theme="dark"] .fixed-question-card p,
 [data-theme="dark"] .questionnaire-subtitle,
+[data-theme="dark"] .registration-questions-copy p,
 [data-theme="dark"] .questionnaire-status,
 [data-theme="dark"] .clinical-level-description,
 [data-theme="dark"] .review-card > p,
@@ -918,6 +987,7 @@
 }
 
 [data-theme="dark"] .questionnaire-list-item,
+[data-theme="dark"] .registration-questions-card,
 [data-theme="dark"] .primary-question-card,
 [data-theme="dark"] .added-question-card,
 [data-theme="dark"] .review-card,
@@ -966,8 +1036,8 @@
 [data-theme="dark"] .screening-field input,
 [data-theme="dark"] .review-question > select,
 [data-theme="dark"] .review-question > input,
-[data-theme="dark"] .review-follow-up select,
-[data-theme="dark"] .review-follow-up input,
+[data-theme="dark"] .review-follow-up > select,
+[data-theme="dark"] .review-follow-up > input,
 [data-theme="dark"] .follow-up-editor textarea {
   background: var(--app-color-input-bg);
   border-color: var(--app-color-input-border);
@@ -1029,6 +1099,7 @@
 
 [data-theme="dark"] .saved-follow-up,
 [data-theme="dark"] .follow-up-trigger,
+[data-theme="dark"] .new-feature-badge,
 [data-theme="dark"] .review-card h3 span {
   background: var(--app-color-primary-soft);
   color: var(--app-color-text);
@@ -1043,7 +1114,7 @@
 [data-theme="dark"] .clinical-questions-error,
 [data-theme="dark"] .clinical-level-error,
 [data-theme="dark"] .review-question b,
-[data-theme="dark"] .review-follow-up label b,
+[data-theme="dark"] .review-follow-up > label b,
 [data-theme="dark"] .questionnaire-save-message.error,
 [data-theme="dark"] .retire-dialog .retirement-dialog-error,
 [data-theme="dark"] .questionnaire-specialty-heading button,

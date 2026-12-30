@@ -81,6 +81,11 @@ const PatientHistorySheet: React.FC<PatientHistorySheetProps> = ({
 
   const registrationId =
     patient.registrationId || patient.registraionId || '';
+  const formatDateOnly = (value?: string | null) =>
+    value ? String(value).trim().split(/[T ]/)[0] : '';
+  const registeredDate = formatDateOnly(
+    patient.createdDate || (history.length ? history[0]?.createdDate : '')
+  );
 
   return (
     <>
@@ -107,7 +112,7 @@ const PatientHistorySheet: React.FC<PatientHistorySheetProps> = ({
               <div className="pv-circle" />
               <div className="pv-event-content">
                 <div className="pv-date-row">
-                  <span className="pv-date">{patient.createdDate}</span>
+                  <span className="pv-date">{registeredDate}</span>
                 </div>
                 <div className="pv-event-title">Registered</div>
               </div>
@@ -117,7 +122,7 @@ const PatientHistorySheet: React.FC<PatientHistorySheetProps> = ({
                 <div className="pv-circle" />
                 <div className="pv-event-content">
                   <div className="pv-date-row">
-                    <span className="pv-date">{h.createdDate || h.date}</span>
+                    <span className="pv-date">{formatDateOnly(h.createdDate || h.date)}</span>
                     {h.status && (
                       <span className="pv-badge-slot">
                         <span

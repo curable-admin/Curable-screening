@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './QuestionnaireSetup.css';
 import Header1 from './Header1';
@@ -73,6 +73,7 @@ interface ExistingQuestionnaireTest {
     condition?: string;
     defalutTest?: boolean | null;
     testMetrics?: { params?: ExistingTestMetric[] };
+    eligibilityMetrics?: { params?: ExistingTestMetric[] };
 }
 
 type RetirementTarget =
@@ -148,11 +149,17 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
     const [originalClinicalEnabled, setOriginalClinicalEnabled] = useState<boolean | null>(null);
     const [isCheckingClinicalPending, setIsCheckingClinicalPending] = useState(false);
     const [existingSubDiseaseTypeId, setExistingSubDiseaseTypeId] = useState<number | null>(null);
+    const [isRegistrationFlow, setIsRegistrationFlow] = useState(false);
     const [retireDialog, setRetireDialog] = useState<RetirementTarget | null>(null);
     const [isUpdatingRetirement, setIsUpdatingRetirement] = useState(false);
     const [retirementError, setRetirementError] = useState('');
+    const lastLoadedKeyRef = useRef<number | null>(null);
 
     useEffect(() => {
+        // Prevent duplicate initial API call caused by React 18 StrictMode double-mount in dev.
+        if (lastLoadedKeyRef.current === questionnaireReloadKey) return;
+        lastLoadedKeyRef.current = questionnaireReloadKey;
+
         const fetchDiseaseTypes = async () => {
             const hospitalId = localStorage.getItem('hospitalId');
             const token = localStorage.getItem('token');
@@ -195,7 +202,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         specialtyId: item.specialtyId ?? item.id ?? null,
                         name: item.name ?? item.description ?? item.diseaseType ?? '',
                     }))
-                    .filter((item) => item.name);
+                    .filter((item) => item.name && !/^registration\s+questions?$/i.test(item.name.trim()));
                 setSpecialties([...apiSpecialties, { specialtyId: null, name: 'Other specialty' }]);
             } catch (error) {
                 console.error('Unable to load specialties:', error);
@@ -272,26 +279,35 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         }));
     };
 
+    const isRegistrationDiseaseType = (name: string) =>
+        /^registration\s+questions?$/i.test((name || '').trim());
+
     const openExistingQuestionnaire = async (subDiseaseType: SubDiseaseType, specialtyName: string) => {
         const token = localStorage.getItem('token');
         setIsLoadingExisting(true);
         setQuestionnaireError('');
         try {
             const { data } = await axios.get<ExistingQuestionnaireTest[]>(`${config.appURL}/curable/candidatetest/subDisease/${subDiseaseType.id}`, { headers: token ? { Authorization: `Bearer ${token}` } : undefined });
-            const screening = data.find((item) => item.name === 'SCREENING') || data[0];
+            const screening = data.find((item) => item.name === 'ELIGIBILE' || item.name === 'SCREENING') || data[0];
             const clinical = data.find((item) => item.name === 'CLINICAL');
             if (!screening) throw new Error('No questionnaire found');
+            const isReg = isRegistrationDiseaseType(specialtyName) || isRegistrationDiseaseType(screening.description) || screening.name === 'ELIGIBILE';
+            const screeningParams = (isReg ? screening.eligibilityMetrics?.params : undefined) || screening.testMetrics?.params || [];
+            const skipFirstScreeningParam = isReg
+                ? /examination$/i.test((screeningParams[0]?.testName || '').trim())
+                : true;
+            setIsRegistrationFlow(isReg);
             setSelectedSpecialty({ specialtyId: screening.diseaseMasterId ?? null, name: specialtyName });
             setSpecialtyId(screening.diseaseMasterId ?? null);
             setScreeningName(questionnaireName(screening.description));
             setScreeningFor(screening.gender === 'MALE' ? 'Men only' : screening.gender === 'FEMALE' ? 'Women only' : 'Everyone');
             const [from = '', to = ''] = (screening.condition || '').split('-');
             setAgeFrom(from); setAgeTo(to);
-            setAddedQuestions(buildExistingQuestions(screening.testMetrics?.params || [], true));
+            setAddedQuestions(buildExistingQuestions(screeningParams, skipFirstScreeningParam));
             setClinicalQuestions(buildExistingQuestions(clinical?.testMetrics?.params || [], true));
             
             // Extract "Referred for" values from screening testMetrics
-            const screeningMetrics = screening.testMetrics?.params || [];
+            const screeningMetrics = screeningParams;
             const referredForMetric = screeningMetrics.find(
                 (metric) => (metric.testName || '').trim().toLowerCase() === 'referred for'
             );
@@ -299,7 +315,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 (metric) => (metric.testName || '').trim().toLowerCase() === 'referral'
             );
             setOriginalClinicalEnabled(Boolean(screening.clinical));
-            setClinicalLevel(screening.clinical || Boolean(clinical) || hasClinicalReferral ? 'Yes' : 'No');
+            setClinicalLevel(isReg ? 'No' : (screening.clinical || Boolean(clinical) || hasClinicalReferral ? 'Yes' : 'No'));
             if (referredForMetric) {
                 setReferralAnswers(referredForMetric.values || ['']);
                 setReferralAnswerType(referredForMetric.valueType === 'Multi Select' ? 'Choose many' : 'Choose one');
@@ -315,7 +331,11 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
             setExistingScreeningDefaultTest(Boolean(screening.defalutTest));
             setExistingClinicalDefaultTest(Boolean(clinical?.defalutTest));
             setExistingSubDiseaseTypeId(subDiseaseType.id);
-            setShowExistingDetails(true);
+            if (isReg) {
+                setShowQuestionsSetup(true);
+            } else {
+                setShowExistingDetails(true);
+            }
         } catch (error) {
             console.error('Unable to load questionnaire:', error);
             setQuestionnaireError('Unable to load this questionnaire. Please try again.');
@@ -341,59 +361,60 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 toMetricParam(question, parentName),
                 ...flattenQuestionParams(question.followUps, question.text),
             ]);
+        const metricsPayload = {
+            params: [
+                ...(isRegistrationFlow ? [] : [{
+                    values: ['Yes', 'No', 'Not now'],
+                    testName: `${questionnaireTitle} Examination`,
+                    condition: [
+                        ...addedQuestions.map((question) => ({ enabledField: question.text, triggerValue: 'Yes' })),
+                        ...(clinicalLevel === 'Yes' ? [{ enabledField: 'Referral', triggerValue: 'Yes' }] : []),
+                    ],
+                    valueType: 'SingleSelect',
+                    isMandatory: true,
+                    subtestName: 'NONE',
+                    selectedValues: [],
+                }]),
+                ...flattenQuestionParams(addedQuestions),
+                ...(!isRegistrationFlow && clinicalLevel === 'Yes' ? [{
+                    values: ['Yes', 'No'],
+                    testName: 'Referral',
+                    condition: [{
+                        enabledField: 'Referred for',
+                        triggerValue: 'Yes',
+                    }],
+                    valueType: 'SingleSelect',
+                    isMandatory: true,
+                    subtestName: 'NONE',
+                    selectedValues: [],
+                }, {
+                    values: referralAnswers.filter(Boolean),
+                    testName: 'Referred for',
+                    condition: [],
+                    valueType: referralAnswerType === 'Choose many' ? 'Multi Select' : 'SingleSelect',
+                    isMandatory: true,
+                    subtestName: 'Referral',
+                    selectedValues: [],
+                }] : []),
+            ],
+            repeat: false,
+            repeatlabel: 'string',
+        };
         const payload = [{
-            condition: ageCondition,
+            condition: isRegistrationFlow ? '' : ageCondition,
             defalutTest: existingScreeningDefaultTest,
-            description: `${questionnaireTitle} Screening`,
+            description: isRegistrationFlow ? (screeningName.trim() || 'Registration Question') : `${questionnaireTitle} Screening`,
             diseaseMasterId: specialtyId ?? null,
             dieaseMasterDescription: isOtherSpecialty ? otherSpecialtyName.trim() : null,
             diseaseTestId: existingScreeningDiseaseTestId,
-            gender: getGender(),
+            gender: isRegistrationFlow ? 'MALE' : getGender(),
             hospitalId,
             id: existingScreeningId,
-            name: 'SCREENING',
-            stage: `${questionnaireTitle} Clinical`,
-            nextStage: `${questionnaireTitle} Clinical`,
-            clinical: clinicalLevel === 'Yes',
-            testMetrics: {
-                params: [
-                    {
-                        values: ['Yes', 'No', 'Not now'],
-                        testName: `${questionnaireTitle} Examination`,
-                        condition: [
-                            ...addedQuestions.map((question) => ({ enabledField: question.text, triggerValue: 'Yes' })),
-                            ...(clinicalLevel === 'Yes' ? [{ enabledField: 'Referral', triggerValue: 'Yes' }] : []),
-                        ],
-                        valueType: 'SingleSelect',
-                        isMandatory: true,
-                        subtestName: 'NONE',
-                        selectedValues: [],
-                    },
-                    ...flattenQuestionParams(addedQuestions),
-                    ...(clinicalLevel === 'Yes' ? [{
-                        values: ['Yes', 'No'],
-                        testName: 'Referral',
-                        condition: [{
-                            enabledField: 'Referred for',
-                            triggerValue: 'Yes',
-                        }],
-                        valueType: 'SingleSelect',
-                        isMandatory: true,
-                        subtestName: 'NONE',
-                        selectedValues: [],
-                    }, {
-                        values: referralAnswers.filter(Boolean),
-                        testName: 'Referred for',
-                        condition: [],
-                        valueType: referralAnswerType === 'Choose many' ? 'Multi Select' : 'SingleSelect',
-                        isMandatory: true,
-                        subtestName: 'Referral',
-                        selectedValues: [],
-                    }] : []),
-                ],
-                repeat: false,
-                repeatlabel: 'string',
-            },
+            name: isRegistrationFlow ? 'ELIGIBILE' : 'SCREENING',
+            stage: isRegistrationFlow ? 'Registration Question' : `${questionnaireTitle} Clinical`,
+            nextStage: isRegistrationFlow ? 'Registration Question' : `${questionnaireTitle} Clinical`,
+            clinical: isRegistrationFlow ? false : clinicalLevel === 'Yes',
+            ...(isRegistrationFlow ? { eligibilityMetrics: metricsPayload } : { testMetrics: metricsPayload }),
         },
         ...(clinicalLevel === 'Yes' ? [{
             condition: ageCondition,
@@ -496,6 +517,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         setExistingClinicalDefaultTest(false);
         setOriginalClinicalEnabled(null);
         setExistingSubDiseaseTypeId(null);
+        setIsRegistrationFlow(false);
         setRetirementError('');
     };
 
@@ -819,7 +841,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         <button type="button" className="questionnaire-create-button" disabled={!isScreeningReadOnly && !referralAnswers.some(Boolean)} onClick={() => { if (!isScreeningReadOnly) setReferralError(''); setShowReferralEditor(false); }}>Done</button>
                     </div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -828,11 +850,16 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
         return (
             <div className="questionnaire-home-page"><Header1 />
                 <main className="questionnaire-home-content questionnaire-save-success">
-                    <section className="questionnaire-success-card"><h2>{questionnaireTitle} screening saved</h2><p>Add it to a clinic so staff can use it.</p></section>
-                    <button type="button" className="questionnaire-create-button" onClick={() => navigate('/HomePage')}>Add to a clinic</button>
+                    <section className="questionnaire-success-card">
+                        <h2>{isRegistrationFlow ? 'Registration Questions saved' : `${questionnaireTitle} screening saved`}</h2>
+                        <p>{isRegistrationFlow ? 'Asked to every patient at registration.' : 'Add it to a clinic so staff can use it.'}</p>
+                    </section>
+                    {!isRegistrationFlow && (
+                        <button type="button" className="questionnaire-create-button" onClick={() => navigate('/create-outreach-clinic')}>Add to a clinic</button>
+                    )}
                     <button type="button" className="questionnaire-back-button" onClick={() => { returnToQuestionnaireList(); setQuestionnaireReloadKey((key) => key + 1); }}>Back to questionnaires</button>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -858,7 +885,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     }}>Retire this screening</button>
                     <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={returnToQuestionnaireList}>Cancel</button><button type="button" className="questionnaire-create-button" onClick={() => { setShowExistingDetails(false); setShowScreeningSetup(true); }}>Next</button></div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
                 {renderRetireDialog()}
             </div>
         );
@@ -940,7 +967,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         </button>
                     </div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -989,7 +1016,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         </button>
                     </div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -1023,7 +1050,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     {clinicalQuestionsError && <p className="clinical-questions-error">{clinicalQuestionsError}</p>}
                     <div className="questionnaire-create-actions"><button type="button" className="questionnaire-back-button" onClick={() => { setShowClinicalQuestions(false); setShowClinicalLevel(true); }}>Back</button><button type="button" className="questionnaire-create-button" onClick={() => { if (clinicalQuestions.length === 0) { setClinicalQuestionsError('Clinical is enabled. Please add at least one clinical question before proceeding.'); return; } setShowReview(true); }}>Next</button></div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -1166,25 +1193,38 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         </button>
                     </div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
 
     if (showQuestionsSetup) {
+        const isAtRegistrationLimit = isRegistrationFlow && addedQuestions.length >= 5;
         return (
             <div className="questionnaire-home-page">
                 <Header1 />
                 <main className="questionnaire-home-content questionnaire-create-content questions-list-content">
-                    <button type="button" className="questionnaire-inline-back" onClick={() => setShowQuestionsSetup(false)}>‹ Screening</button>
-                    {renderSteps(3)}
-                    <h2>{questionnaireTitle}: questions</h2>
-                    <div className="primary-question-card">
-                        <span className="primary-question-star">★</span>
-                        <div><strong>{questionnaireTitle} Examination</strong><p>First question, asked to everyone · Yes / No / Not now</p></div>
-                        <span aria-hidden="true">›</span>
-                    </div>
-                    <h3 className="then-ask-label">Then ask</h3>
+                    <button
+                        type="button"
+                        className="questionnaire-inline-back"
+                        onClick={() => isRegistrationFlow ? returnToQuestionnaireList() : setShowQuestionsSetup(false)}
+                    >
+                        {isRegistrationFlow ? '‹ Set up Questionnaire' : '‹ Screening'}
+                    </button>
+                    {!isRegistrationFlow && renderSteps(3)}
+                    <h2>{isRegistrationFlow ? 'Registration Questions' : `${questionnaireTitle}: questions`}</h2>
+                    {isRegistrationFlow ? (
+                        <p className="questionnaire-subtitle">Asked to every patient at registration, whatever the screening. Up to 5, to keep registration quick.</p>
+                    ) : (
+                        <>
+                            <div className="primary-question-card">
+                                <span className="primary-question-star">★</span>
+                                <div><strong>{questionnaireTitle} Examination</strong><p>First question, asked to everyone · Yes / No / Not now</p></div>
+                                <span aria-hidden="true">›</span>
+                            </div>
+                            <h3 className="then-ask-label">Then ask</h3>
+                        </>
+                    )}
                     {addedQuestions.map((question, index) => (
                         <button
                             type="button"
@@ -1209,9 +1249,9 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <button
                         type="button"
                         className="add-question-button"
-                        disabled={isScreeningReadOnly}
+                        disabled={isScreeningReadOnly || isAtRegistrationLimit}
                         onClick={() => {
-                            if (isScreeningReadOnly) return;
+                            if (isScreeningReadOnly || isAtRegistrationLimit) return;
                             setScreeningQuestionsError('');
                             setQuestionEditorScope('screening');
                             setEditingQuestionId(null);
@@ -1226,18 +1266,38 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                         + Add question
                     </button>
                     {screeningQuestionsError && <p className="clinical-questions-error">{screeningQuestionsError}</p>}
+                    {isRegistrationFlow && saveMessage && (
+                        <p className={`questionnaire-save-message ${saveMessage.includes('successfully') ? 'success' : 'error'}`}>{saveMessage}</p>
+                    )}
                     <div className="questionnaire-create-actions">
-                        <button type="button" className="questionnaire-back-button" onClick={() => setShowQuestionsSetup(false)}>Back</button>
-                        <button type="button" className="questionnaire-create-button" onClick={() => {
-                            if (addedQuestions.length === 0) {
-                                setScreeningQuestionsError('Please add at least one screening question before proceeding.');
-                                return;
-                            }
-                            setShowClinicalLevel(true);
-                        }}>Next</button>
+                        <button
+                            type="button"
+                            className="questionnaire-back-button"
+                            onClick={() => isRegistrationFlow ? returnToQuestionnaireList() : setShowQuestionsSetup(false)}
+                        >
+                            Back
+                        </button>
+                        {isRegistrationFlow ? (
+                            <button
+                                type="button"
+                                className="questionnaire-create-button"
+                                disabled={isSavingQuestionnaire || isAllReadOnly || addedQuestions.length === 0}
+                                onClick={handleSaveQuestionnaire}
+                            >
+                                {isSavingQuestionnaire ? 'Saving...' : 'Save'}
+                            </button>
+                        ) : (
+                            <button type="button" className="questionnaire-create-button" onClick={() => {
+                                if (addedQuestions.length === 0) {
+                                    setScreeningQuestionsError('Please add at least one screening question before proceeding.');
+                                    return;
+                                }
+                                setShowClinicalLevel(true);
+                            }}>Next</button>
+                        )}
                     </div>
                 </main>
-                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered By</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
+                <footer className="footer-container-fixed"><div className="footer-content"><p className="footer-text">Powered by</p><img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" /></div></footer>
             </div>
         );
     }
@@ -1311,7 +1371,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                 </main>
                 <footer className="footer-container-fixed">
                     <div className="footer-content">
-                        <p className="footer-text">Powered By</p>
+                        <p className="footer-text">Powered by</p>
                         <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
                     </div>
                 </footer>
@@ -1376,13 +1436,36 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
 
                 <footer className="footer-container-fixed">
                     <div className="footer-content">
-                        <p className="footer-text">Powered By</p>
+                        <p className="footer-text">Powered by</p>
                         <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
                     </div>
                 </footer>
             </div>
         );
     }
+
+    const registrationDiseaseType = diseaseTypes.find((dt) => isRegistrationDiseaseType(dt.diseaseType));
+    const registrationSubDiseaseType = registrationDiseaseType?.subDiseaseTypes?.find(
+        (sdt) => !sdt.isRecordDeleted
+    ) || registrationDiseaseType?.subDiseaseTypes?.[0];
+    const regularDiseaseTypes = diseaseTypes.filter((dt) => !isRegistrationDiseaseType(dt.diseaseType));
+
+    const handleOpenRegistrationQuestions = () => {
+        if (registrationSubDiseaseType && registrationDiseaseType) {
+            openExistingQuestionnaire(registrationSubDiseaseType, registrationDiseaseType.diseaseType);
+            return;
+        }
+        returnToQuestionnaireList();
+        const specialtyName = registrationDiseaseType?.diseaseType || 'Registration Question';
+        const specialtyIdValue = registrationDiseaseType?.id ?? null;
+        setIsRegistrationFlow(true);
+        setSelectedSpecialty({ specialtyId: specialtyIdValue, name: specialtyName });
+        setSpecialtyId(specialtyIdValue);
+        setScreeningName(specialtyName);
+        setScreeningFor('Everyone');
+        setClinicalLevel('No');
+        setShowQuestionsSetup(true);
+    };
 
     return (
         <div className="questionnaire-home-page">
@@ -1399,12 +1482,29 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     <span>Home</span>
                 </button>
                 <h2>Set up Questionnaire</h2>
-                <p className="questionnaire-subtitle">Questionnaires your staff use at screening.</p>
+                <p className="questionnaire-subtitle">Questions your staff ask at registration and screening.</p>
 
                 {isLoadingQuestionnaires && <p className="questionnaire-status">Loading questionnaires...</p>}
                 {questionnaireError && <p className="questionnaire-error">{questionnaireError}</p>}
 
-                {!isLoadingQuestionnaires && !questionnaireError && diseaseTypes.map((diseaseType) => (
+                {!isLoadingQuestionnaires && !questionnaireError && (
+                    <button
+                        type="button"
+                        className="registration-questions-card"
+                        disabled={isLoadingExisting}
+                        onClick={handleOpenRegistrationQuestions}
+                    >
+                        <div className="registration-questions-copy">
+                            <span className="registration-questions-title-row">
+                                <strong>Registration Questions</strong>
+                            </span>
+                            <p>Asked to every patient at registration</p>
+                        </div>
+                        <span className="registration-questions-chevron" aria-hidden="true">›</span>
+                    </button>
+                )}
+
+                {!isLoadingQuestionnaires && !questionnaireError && regularDiseaseTypes.map((diseaseType) => (
                     <section className={`questionnaire-specialty ${diseaseType.isRecordDeleted ? 'retired-specialty' : ''}`} key={diseaseType.diseaseType}>
                         <div className="questionnaire-specialty-heading">
                             <h3>{diseaseType.diseaseType}{diseaseType.isRecordDeleted && <span className="retired-badge">Retired</span>}</h3>
@@ -1444,7 +1544,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
                     </section>
                 ))}
 
-                {!isLoadingQuestionnaires && !questionnaireError && diseaseTypes.length === 0 && (
+                {!isLoadingQuestionnaires && !questionnaireError && regularDiseaseTypes.length === 0 && !registrationDiseaseType && (
                     <p className="questionnaire-status">No questionnaires are available for this hospital.</p>
                 )}
                 {isLoadingExisting && <p className="questionnaire-status">Loading questionnaire...</p>}
@@ -1464,7 +1564,7 @@ const QuestionnaireSetup: React.FC<QuestionnaireSetupProps> = ({ onClose }) => {
 
             <footer className="footer-container-fixed">
                 <div className="footer-content">
-                    <p className="footer-text">Powered By</p>
+                    <p className="footer-text">Powered by</p>
                     <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
                 </div>
             </footer>

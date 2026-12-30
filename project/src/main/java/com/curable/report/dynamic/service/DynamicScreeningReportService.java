@@ -10,6 +10,7 @@ import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -168,15 +169,17 @@ public class DynamicScreeningReportService {
                 () -> loadDisplayNames(configVersionId), reportQueryExecutor);
 
         String campIdsJson = toJsonArray(request.campIds);
+        String specialtiesJson = request.specialtyIds.isEmpty() ? null : toJsonArray(request.specialtyIds);
         ByteArrayOutputStream baos = new ByteArrayOutputStream(IO_BUFFER_SIZE);
 
         try (Connection connection = dataSource.getConnection();
-             CallableStatement statement = connection.prepareCall("{CALL " + DATE_BASED_PROCEDURE + "(?,?,?,?)}")) {
+             CallableStatement statement = connection.prepareCall("{CALL " + DATE_BASED_PROCEDURE + "(?,?,?,?,?)}")) {
 
             statement.setLong(1, configVersionId);
             statement.setString(2, campIdsJson);
             statement.setDate(3, Date.valueOf(request.startDate));
             statement.setDate(4, Date.valueOf(request.endDate));
+            setNullableJsonParam(statement, 5, specialtiesJson);
 
             moveToFirstResultSet(statement, "Date-based report procedure did not return a result set");
 
@@ -251,14 +254,16 @@ public class DynamicScreeningReportService {
             return new byte[0];
         }
 
+        String specialtiesJson = request.specialtyIds.isEmpty() ? null : toJsonArray(request.specialtyIds);
+
         // Execute SCREENING and CLINICAL candidate procedures in parallel
         CompletableFuture<CandidateProcedureData> screeningDataFuture = CompletableFuture.supplyAsync(
                 () -> executeCandidateProcedureUnchecked(
-                        screeningMeta.versionId, candidateIdsJson, screeningMeta.displayNames),
+                        screeningMeta.versionId, candidateIdsJson, specialtiesJson, screeningMeta.displayNames),
                 reportQueryExecutor);
         CompletableFuture<CandidateProcedureData> clinicalDataFuture = CompletableFuture.supplyAsync(
                 () -> executeCandidateProcedureUnchecked(
-                        clinicalMeta.versionId, candidateIdsJson, clinicalMeta.displayNames),
+                        clinicalMeta.versionId, candidateIdsJson, specialtiesJson, clinicalMeta.displayNames),
                 reportQueryExecutor);
 
         CandidateProcedureData screeningData = unwrapFuture(screeningDataFuture);
@@ -318,9 +323,10 @@ public class DynamicScreeningReportService {
     private CandidateProcedureData executeCandidateProcedureUnchecked(
             Long configVersionId,
             String candidateIdsJson,
+            String specialtiesJson,
             Map<String, String> displayNames) {
         try {
-            return executeCandidateProcedure(configVersionId, candidateIdsJson, displayNames);
+            return executeCandidateProcedure(configVersionId, candidateIdsJson, specialtiesJson, displayNames);
         } catch (RuntimeException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -331,13 +337,15 @@ public class DynamicScreeningReportService {
     private CandidateProcedureData executeCandidateProcedure(
             Long configVersionId,
             String candidateIdsJson,
+            String specialtiesJson,
             Map<String, String> displayNames) throws Exception {
 
         try (Connection connection = dataSource.getConnection();
-             CallableStatement statement = connection.prepareCall("{CALL " + CANDIDATE_BASED_PROCEDURE + "(?,?)}")) {
+             CallableStatement statement = connection.prepareCall("{CALL " + CANDIDATE_BASED_PROCEDURE + "(?,?,?)}")) {
 
             statement.setLong(1, configVersionId);
             statement.setString(2, candidateIdsJson);
+            setNullableJsonParam(statement, 3, specialtiesJson);
 
             moveToFirstResultSet(statement, "Candidate-based procedure did not return a result set");
 
@@ -578,6 +586,14 @@ public class DynamicScreeningReportService {
         return values;
     }
 
+    private void setNullableJsonParam(CallableStatement statement, int index, String json) throws SQLException {
+        if (json == null) {
+            statement.setNull(index, Types.VARCHAR);
+        } else {
+            statement.setString(index, json);
+        }
+    }
+
     private String toJsonArray(Iterable<?> values) {
         StringBuilder sb = new StringBuilder("[");
         boolean first = true;
@@ -649,20 +665,36 @@ public class DynamicScreeningReportService {
             throw new IllegalArgumentException("reportType must be SCREENING, CLINICAL or CONSOLIDATION");
         }
 
+        List<Long> specialtyIds = validateSpecialties(request.getSpecialties());
+
         return new ValidatedRequest(
                 request.getHospitalId(),
                 reportType,
                 request.getCampIds(),
+                specialtyIds,
                 startDate,
                 endDate,
                 request.getStartDate(),
                 request.getEndDate());
     }
 
+    private List<Long> validateSpecialties(List<Long> specialties) {
+        if (specialties == null || specialties.isEmpty()) {
+            return Collections.emptyList();
+        }
+        for (Long specialtyId : specialties) {
+            if (specialtyId == null || specialtyId <= 0) {
+                throw new IllegalArgumentException("All specialties must be positive numbers");
+            }
+        }
+        return specialties;
+    }
+
     private static class ValidatedRequest {
         private final Long hospitalId;
         private final String reportType;
         private final List<Long> campIds;
+        private final List<Long> specialtyIds;
         private final LocalDate startDate;
         private final LocalDate endDate;
         private final String startDateRaw;
@@ -672,6 +704,7 @@ public class DynamicScreeningReportService {
                 Long hospitalId,
                 String reportType,
                 List<Long> campIds,
+                List<Long> specialtyIds,
                 LocalDate startDate,
                 LocalDate endDate,
                 String startDateRaw,
@@ -679,6 +712,7 @@ public class DynamicScreeningReportService {
             this.hospitalId = hospitalId;
             this.reportType = reportType;
             this.campIds = campIds;
+            this.specialtyIds = specialtyIds;
             this.startDate = startDate;
             this.endDate = endDate;
             this.startDateRaw = startDateRaw;

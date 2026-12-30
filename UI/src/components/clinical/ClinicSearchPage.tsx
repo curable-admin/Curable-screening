@@ -23,6 +23,7 @@ interface Patient {
   age: number;
   gender: string;
   mobileNo: string;
+  createdDate?: string | null;
   lastVistCompletedDate:number;
   eligibleDiseases: {
     candidateId: number;
@@ -120,6 +121,7 @@ const handleSearch = async (value?: string) => {
           age: patient.age,
           gender: patient.gender,
           mobileNo: patient.mobileNo,
+          createdDate: patient.createdDate,
           eligibleDiseases: patient.eligibleDiseases,
           lastVistCompletedDate: patient.lastVistCompletedDate,
         }));
@@ -373,7 +375,7 @@ console.log(selectedCandidateTestId,"selectedCandidateTestId")
       {/* {patients.length === 0 && !loading && <p>No patients found.</p>} */}
       <footer className="footer-container-fixed">
         <div className="footer-content">
-          <p className="footer-text">Powered By</p>
+          <p className="footer-text">Powered by</p>
           <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
         </div>
       </footer>

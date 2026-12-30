@@ -333,7 +333,8 @@ public class CandidateService {
 
 			if (searchCustomDTO.getStage() == 3) {
 				List<CandidateDTO> result = new ArrayList<CandidateDTO>();
-				if (Constant.PROGRAM_COORDINATOR == searchCustomDTO.getRoleId()) {
+				if (Constant.PROGRAM_COORDINATOR == searchCustomDTO.getRoleId()
+						|| Constant.HOSPITAL_ADMIN == searchCustomDTO.getRoleId()) {
 					result = candidateRepository.getCandidateData(searchCustomDTO.getHospitalId(), search);
 				} else if (Constant.CAMP_COORDINATOR == searchCustomDTO.getRoleId()) {
 					result = candidateRepository.getCandidateForOtherRole(searchCustomDTO.getUserId(), search,

@@ -9,6 +9,7 @@ public class DynamicReportRequest {
     private String startDate;
     private String endDate;
     private String reportType;
+    private List<Long> specialties;
 
     public Long getHospitalId() {
         return hospitalId;
@@ -48,5 +49,13 @@ public class DynamicReportRequest {
 
     public void setReportType(String reportType) {
         this.reportType = reportType;
+    }
+
+    public List<Long> getSpecialties() {
+        return specialties;
+    }
+
+    public void setSpecialties(List<Long> specialties) {
+        this.specialties = specialties;
     }
 }

@@ -99,7 +99,7 @@ const renderStageLabel = (label: string) => {
               ·
             </span>
           )}
-          <span>{part}</span>
+          <span>{index > 0 ? formatDisplayText(part) : part}</span>
         </React.Fragment>
       ))}
     </span>

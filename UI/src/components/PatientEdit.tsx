@@ -199,7 +199,7 @@ localStorage.removeItem("weightval");
       <Loader isLoading={loading} />
       <Header1 />
 
-      <h1 className="app-page-title">Modify Patient Information</h1>
+      <h1 className="app-page-title">Patients</h1>
 
       <div className="app-search-bar">
         <input
@@ -236,7 +236,7 @@ localStorage.removeItem("weightval");
                   <span>{candidate.name}</span>
                 </p>
                 <p className="app-record-row">
-                  <strong>RegistrationId:</strong> <span>{candidate.registrationId}</span>
+                  <strong>Registration ID:</strong> <span>{candidate.registrationId}</span>
                 </p>
                 <p className="app-record-row">
                   <strong>Age:</strong> <span>{candidate.age}</span>
@@ -294,7 +294,7 @@ localStorage.removeItem("weightval");
       <br/>
       <footer className="footer-container-fixed">
         <div className="footer-content">
-          <p className="footer-text">Powered By</p>
+          <p className="footer-text">Powered by</p>
           <img src="/assets/Curable logo - rectangle with black text.png" alt="Curable Logo" className="footer-logo" />
         </div>
       </footer>
