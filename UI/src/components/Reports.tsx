@@ -1,11 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { Calendar } from "primereact/calendar";
+import "primereact/resources/themes/saga-blue/theme.css";
+import "primereact/resources/primereact.min.css";
+import "primeicons/primeicons.css";
 import {
   components,
   GroupBase,
   InputActionMeta,
   MultiValue,
   MultiValueProps,
+  ValueContainerProps,
 } from "react-select";
 import axios from "axios";
 import Header1 from "./Header1";
@@ -23,6 +27,22 @@ interface CampSelectOption {
   label: string;
 }
 
+interface SpecialtyOption {
+  id: number;
+  name: string;
+  description: string | null;
+}
+
+const SPECIALTY_REPORT_TYPES = [
+  "SCREENING",
+  "CLINICAL",
+  "CONSOLIDATION",
+];
+
+const MAX_MEASURE_CANDIDATES = 20;
+const CHIP_GAP = 6;
+const INPUT_RESERVE = 4;
+
 const ReportMultiValue = (
   props: MultiValueProps<CampSelectOption, true, GroupBase<CampSelectOption>>
 ) => {
@@ -30,9 +50,192 @@ const ReportMultiValue = (
   return <components.MultiValue {...props} />;
 };
 
+const createSummaryValueContainer = (allLabel: string) => {
+  const SummaryValueContainer = (
+    props: ValueContainerProps<CampSelectOption, true, GroupBase<CampSelectOption>>
+  ) => {
+    const wrapRef = useRef<HTMLDivElement>(null);
+    const ghostRowRef = useRef<HTMLDivElement>(null);
+    const ghostBadgeRef = useRef<HTMLSpanElement>(null);
+    const [containerWidth, setContainerWidth] = useState<number>(0);
+    const [visibleCount, setVisibleCount] = useState<number>(1);
+
+    const selectedValues = props.getValue();
+    const hasAllMarker = selectedValues.some((opt) => opt.value === -1);
+    const actualSelected = selectedValues.filter((opt) => opt.value !== -1);
+    const totalAvailable = (props.options as CampSelectOption[]).filter(
+      (opt) => opt.value !== -1
+    ).length;
+    const isAllSelected =
+      actualSelected.length > 0 &&
+      (hasAllMarker ||
+        (totalAvailable > 0 &&
+          actualSelected.length === totalAvailable &&
+          !props.selectProps.inputValue));
+
+    const candidates = actualSelected.slice(0, MAX_MEASURE_CANDIDATES);
+    const selectionKey = `${actualSelected.length}:${candidates
+      .map((opt) => opt.value)
+      .join(",")}`;
+
+    useLayoutEffect(() => {
+      const el = wrapRef.current;
+      if (!el) return;
+
+      const updateWidth = () => {
+        const nextWidth = el.clientWidth;
+        setContainerWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+      };
+
+      updateWidth();
+
+      if (typeof ResizeObserver === "undefined") return;
+      const observer = new ResizeObserver(updateWidth);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }, [actualSelected.length, isAllSelected]);
+
+    useLayoutEffect(() => {
+      if (isAllSelected || actualSelected.length <= 1) {
+        setVisibleCount(actualSelected.length);
+        return;
+      }
+
+      const ghostRow = ghostRowRef.current;
+      const ghostBadge = ghostBadgeRef.current;
+      if (!ghostRow || !containerWidth) return;
+
+      const chipEls = Array.from(
+        ghostRow.querySelectorAll<HTMLElement>("[data-chip-mirror]")
+      );
+      const chipWidths = chipEls.map((chip) =>
+        Math.ceil(chip.getBoundingClientRect().width)
+      );
+      const badgeWidth = ghostBadge
+        ? Math.ceil(ghostBadge.getBoundingClientRect().width)
+        : 76;
+
+      const availableWidth = containerWidth - INPUT_RESERVE;
+
+      // Check if all selected chips fit without needing a "+more" badge
+      if (chipWidths.length === actualSelected.length) {
+        const totalAllWidth =
+          chipWidths.reduce((sum, w) => sum + w, 0) +
+          Math.max(0, chipWidths.length - 1) * CHIP_GAP;
+        if (totalAllWidth <= availableWidth) {
+          setVisibleCount(actualSelected.length);
+          return;
+        }
+      }
+
+      // Reserve space for the "+N more" badge and fit as many chips as possible
+      const budget = availableWidth - badgeWidth - CHIP_GAP;
+      let used = 0;
+      let count = 0;
+      for (let i = 0; i < chipWidths.length; i++) {
+        const needed = (count > 0 ? CHIP_GAP : 0) + chipWidths[i];
+        if (used + needed <= budget) {
+          used += needed;
+          count++;
+        } else {
+          break;
+        }
+      }
+
+      setVisibleCount(Math.max(1, count));
+    }, [containerWidth, selectionKey, isAllSelected, actualSelected.length]);
+
+    const childList = Array.isArray(props.children)
+      ? props.children
+      : [props.children];
+    const [valuesNode, inputNode] = childList;
+
+    const valueElements =
+      actualSelected.length > 0 && !isAllSelected
+        ? React.Children.toArray(valuesNode).filter((child) => {
+            if (!React.isValidElement<{ data?: CampSelectOption }>(child)) {
+              return false;
+            }
+            return child.props?.data?.value !== -1;
+          })
+        : [];
+
+    const clampedVisible = Math.min(
+      Math.max(1, visibleCount),
+      valueElements.length
+    );
+    const visibleValues = valueElements.slice(0, clampedVisible);
+    const remainingCount = actualSelected.length - clampedVisible;
+
+    return (
+      <components.ValueContainer {...props}>
+        {actualSelected.length === 0 ? (
+          valuesNode
+        ) : (
+          <div className="report-ms-measure-wrap" ref={wrapRef}>
+            {isAllSelected ? (
+              <span className="app-multiselect-summary-pill">
+                {allLabel} ({actualSelected.length})
+              </span>
+            ) : (
+              <>
+                {visibleValues}
+                {remainingCount > 0 && (
+                  <span className="app-multiselect-more-badge">
+                    +{remainingCount} more
+                  </span>
+                )}
+                {actualSelected.length > 1 && (
+                  <div
+                    className="report-ms-ghost-row"
+                    ref={ghostRowRef}
+                    aria-hidden="true"
+                  >
+                    {candidates.map((opt) => (
+                      <span
+                        key={opt.value}
+                        data-chip-mirror="true"
+                        className="app-multiselect__multi-value"
+                      >
+                        <span className="app-multiselect__multi-value__label">
+                          {opt.label}
+                        </span>
+                        <span className="app-multiselect__multi-value__remove report-ms-ghost-remove" />
+                      </span>
+                    ))}
+                    <span
+                      ref={ghostBadgeRef}
+                      className="app-multiselect-more-badge"
+                    >
+                      +{actualSelected.length} more
+                    </span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {inputNode}
+      </components.ValueContainer>
+    );
+  };
+
+  return SummaryValueContainer;
+};
+
+const CampValueContainer = createSummaryValueContainer(
+  "All Outreach Clinics selected"
+);
+const SpecialtyValueContainer = createSummaryValueContainer(
+  "All Specialties selected"
+);
+
 const Reports: React.FC = () => {
   const [campOptions, setCampOptions] = useState<ClinicOption[]>([]);
   const [selectedCamps, setSelectedCamps] = useState<number[]>([]);
+  const [specialtyOptions, setSpecialtyOptions] = useState<SpecialtyOption[]>([]);
+  const [selectedSpecialties, setSelectedSpecialties] = useState<number[]>([]);
+  const [specialtyLoading, setSpecialtyLoading] = useState<boolean>(false);
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [downloadBy, setDownloadBy] = useState<string>("");
@@ -43,14 +246,23 @@ const Reports: React.FC = () => {
 
   const token = localStorage.getItem("token");
   const didFetch = useRef(false);
+  const didFetchSpecialties = useRef(false);
   const campLabelMap = useRef<Map<number, string>>(new Map());
   const lastFilterRef = useRef<string>("");
+
+  const showSpecialtyField = SPECIALTY_REPORT_TYPES.includes(downloadBy);
 
   // Our synthetic "Select All" option
   const selectAllOption: ClinicOption = {
     campId: -1,
     campIdPrefix: "ALL",
     campName: "Select All",
+  };
+
+  const selectAllSpecialtyOption: SpecialtyOption = {
+    id: -1,
+    name: "Select All",
+    description: null,
   };
 
   // --- API: Fetch camps (with optional search) ---
@@ -91,6 +303,41 @@ const Reports: React.FC = () => {
     }
   }, []);
 
+  // --- API: Fetch specialties for Screening / Clinical / Consolidated reports ---
+  const fetchSpecialties = async () => {
+    const hospitalId = localStorage.getItem("hospitalId");
+    if (!hospitalId) {
+      didFetchSpecialties.current = false;
+      return;
+    }
+
+    try {
+      setSpecialtyLoading(true);
+      const response = await axios.get<SpecialtyOption[]>(
+        `${config.appURL}/curable/campdiseases/specialists/${hospitalId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setSpecialtyOptions(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error("Error fetching specialties:", error);
+      didFetchSpecialties.current = false;
+      setSpecialtyOptions([]);
+    } finally {
+      setSpecialtyLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showSpecialtyField) {
+      if (!didFetchSpecialties.current) {
+        didFetchSpecialties.current = true;
+        fetchSpecialties();
+      }
+    } else {
+      setSelectedSpecialties([]);
+    }
+  }, [showSpecialtyField]);
+
   const handleCampInputChange = (inputValue: string, meta: InputActionMeta) => {
     if (meta.action === "input-change") {
       lastFilterRef.current = inputValue;
@@ -129,6 +376,19 @@ const Reports: React.FC = () => {
       return withoutAll;
     });
   }, [campOptions]);
+
+  useEffect(() => {
+    setSelectedSpecialties((prev) => {
+      const withoutAll = prev.filter((v) => v !== selectAllSpecialtyOption.id);
+      if (
+        withoutAll.length === specialtyOptions.length &&
+        specialtyOptions.length > 0
+      ) {
+        return [selectAllSpecialtyOption.id, ...withoutAll];
+      }
+      return withoutAll;
+    });
+  }, [specialtyOptions]);
 
   // --- MultiSelect change handler (with Select All tick logic) ---
   const handleCampChange = (selectedOptions: MultiValue<CampSelectOption>) => {
@@ -175,6 +435,56 @@ const Reports: React.FC = () => {
           String(id),
   }));
 
+  const handleSpecialtyChange = (
+    selectedOptions: MultiValue<CampSelectOption>
+  ) => {
+    const next = (selectedOptions || []).map((opt) => opt.value);
+    const allId = selectAllSpecialtyOption.id;
+    const wasAll = selectedSpecialties.includes(allId);
+    const hasAllMarkerNow = next.includes(allId);
+
+    if (!wasAll && hasAllMarkerNow) {
+      setSelectedSpecialties([allId, ...specialtyOptions.map((s) => s.id)]);
+      return;
+    }
+
+    if (wasAll && !hasAllMarkerNow) {
+      setSelectedSpecialties([]);
+      return;
+    }
+
+    const cleaned = next.filter((v) => v !== allId);
+    if (
+      cleaned.length === specialtyOptions.length &&
+      specialtyOptions.length > 0
+    ) {
+      setSelectedSpecialties([allId, ...cleaned]);
+    } else {
+      setSelectedSpecialties(cleaned);
+    }
+  };
+
+  const specialtySelectOptions: CampSelectOption[] =
+    specialtyOptions.length > 0
+      ? [
+          {
+            value: selectAllSpecialtyOption.id,
+            label: selectAllSpecialtyOption.name,
+          },
+          ...specialtyOptions.map((s) => ({ value: s.id, label: s.name })),
+        ]
+      : [];
+
+  const selectedSpecialtyValues: CampSelectOption[] = selectedSpecialties.map(
+    (id) => ({
+      value: id,
+      label:
+        id === selectAllSpecialtyOption.id
+          ? selectAllSpecialtyOption.name
+          : specialtyOptions.find((s) => s.id === id)?.name || String(id),
+    })
+  );
+
 
   // --- Download ---
   const handleDownload = async (e: React.FormEvent) => {
@@ -215,16 +525,22 @@ const Reports: React.FC = () => {
           ? selectedCamps.filter((id) => id !== -1)
           : campOptions.map((camp) => camp.campId);
 
+      // Send selected specialty IDs (excluding -1 "Select All" marker), or null if none selected
+      const specialtiesToSend = showSpecialtyField
+        ? selectedSpecialties.filter((id) => id !== selectAllSpecialtyOption.id)
+        : [];
+
       const response = await axios.post(
-        `${config.appURL}/curable/camps-report`,
+        `${config.appURL}/curable/api/reports/dynamic-screening/csv`,
         {
-          ids: idsToSend,
+          campIds: idsToSend,
           startDate: formatDate(startDate),
           endDate: formatDate(endDate),
           reportType: downloadBy,
           userId: Number(userId),
           roleId: Number(roleId),
           hospitalId: Number(hospitalId),
+          specialties: specialtiesToSend.length > 0 ? specialtiesToSend : null,
         },
         {
           responseType: "blob",
@@ -276,6 +592,9 @@ const Reports: React.FC = () => {
               placeholder="Select Start Date"
               dateFormat="dd/mm/yy"
               maxDate={endDate || undefined}
+              appendTo={document.body}
+              baseZIndex={1200}
+              panelClassName="report-datepicker-panel"
             />
             <img
               src="./assets/Calendar.png"
@@ -296,6 +615,9 @@ const Reports: React.FC = () => {
               placeholder="Select End Date"
               dateFormat="dd/mm/yy"
               minDate={startDate || undefined}
+              appendTo={document.body}
+              baseZIndex={1200}
+              panelClassName="report-datepicker-panel"
             />
             <img
               src="./assets/Calendar.png"
@@ -317,12 +639,34 @@ const Reports: React.FC = () => {
             <option value="">Select</option>
             <option value="Outreachclinic">Outreach Clinic</option>
             <option value="Patientregistration">Patient Registration</option>
-            <option value="Screening">Screening</option>
-            <option value="Clinical_Evaluation">Clinical Evaluation</option>
+            <option value="SCREENING">Screening</option>
+            <option value="CLINICAL">Clinical Evaluation</option>
             <option value="SavedPatient">Saved Patient</option>
-            <option value="Consolidated">Consolidated Report</option>
+            <option value="CONSOLIDATION">Consolidated Report</option>
           </select>
         </div>
+
+        {showSpecialtyField && (
+          <div className="app-form-group">
+            <label className="app-label">Specialty:</label>
+            <AppMultiSelect<CampSelectOption>
+              className="report-multiselect"
+              options={specialtySelectOptions}
+              value={selectedSpecialtyValues}
+              onChange={handleSpecialtyChange}
+              isLoading={specialtyLoading}
+              placeholder={
+                specialtyLoading
+                  ? "Loading specialties..."
+                  : "Select Specialties"
+              }
+              components={{
+                MultiValue: ReportMultiValue,
+                ValueContainer: SpecialtyValueContainer,
+              }}
+            />
+          </div>
+        )}
 
         {/* MultiSelect with custom "Select All" row */}
         <div className="app-form-group">
@@ -330,6 +674,7 @@ const Reports: React.FC = () => {
             Outreach Clinic Name:
           </label>
           <AppMultiSelect<CampSelectOption>
+            className="report-multiselect"
             options={campSelectOptions}
             value={selectedCampValues}
             onChange={handleCampChange}
@@ -337,7 +682,10 @@ const Reports: React.FC = () => {
             onMenuClose={handleCampMenuClose}
             isLoading={loading}
             placeholder={loading ? "Loading camps..." : "Select Outreach Clinics"}
-            components={{ MultiValue: ReportMultiValue }}
+            components={{
+              MultiValue: ReportMultiValue,
+              ValueContainer: CampValueContainer,
+            }}
           />
         </div>
 

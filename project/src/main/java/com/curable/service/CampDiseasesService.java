@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.curable.domain.CampDisease;
 import com.curable.repository.CampDiseasesRepository;
 import com.curable.service.dto.CampDiseasesDTO;
+import com.curable.service.dto.DiseaseMasterDTO;
 import com.curable.service.mapper.CampDiseaseMapper;
 
 @Service
@@ -57,6 +58,10 @@ public class CampDiseasesService {
 		// log.debug("Request to get CampDiseases : {}", diseaseTestMasterId);
 		return campDiseasesRepository.findByDiseaseTestMaster_IdAndIsRecordDeletedFalse(diseaseTestMasterId).stream()
 				.map(campDiseasesMapper::toDto).collect(Collectors.toCollection(LinkedList::new));
+	}
+
+	public List<DiseaseMasterDTO> getSpecialistsByHospitalId(Long hospitalId) {
+		return campDiseasesRepository.findSpecialistsByHospitalId(hospitalId);
 	}
 
 	public void delete(Long id) {

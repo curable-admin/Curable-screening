@@ -1535,6 +1535,129 @@
   line-height: 1.35;
 }
 
+/* Smart summary display for high-volume multi-selects (e.g., Reports) */
+.rci-page-host .report-multiselect .app-multiselect__value-container {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 6px;
+}
+
+.rci-page-host .report-ms-measure-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rci-page-host .report-ms-ghost-row {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.rci-page-host .report-ms-ghost-remove {
+  width: 14px;
+  height: 14px;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__multi-value {
+  background-color: var(--app-color-surface-muted);
+  border: 1px solid var(--app-color-border);
+  border-radius: 6px;
+  padding: 2px 6px 2px 8px;
+  max-width: 180px;
+  min-width: 0;
+  flex-shrink: 1;
+  font-size: 13px;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__multi-value__label {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__multi-value__remove {
+  flex-shrink: 0;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__input-container {
+  display: inline-grid;
+  grid-template-columns: 0 min-content;
+  flex: 0 1 auto;
+  min-width: 2px;
+  max-width: 100%;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__input-container::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+  white-space: pre;
+  grid-area: 1 / 2;
+  font: inherit;
+  min-width: 2px;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__input-container input {
+  grid-area: 1 / 2;
+  width: 100% !important;
+  min-width: 2px !important;
+}
+
+.rci-page-host .report-multiselect .app-multiselect__placeholder {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rci-page-host .app-multiselect-summary-pill,
+.rci-page-host .app-multiselect-more-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background-color: var(--app-color-primary-soft);
+  border: 1px solid var(--app-color-primary-border);
+  color: var(--app-color-primary-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rci-page-host .app-multiselect-summary-pill {
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .rci-page-host .report-multiselect .app-multiselect__multi-value {
+    max-width: 110px;
+  }
+
+  .rci-page-host .app-multiselect-summary-pill,
+  .rci-page-host .app-multiselect-more-badge {
+    font-size: 12.5px;
+    padding: 2px 8px;
+  }
+}
+
 .rci-page-host .input-with-icon img.clinic-id-icon,
 .rci-page-host .clinic-id-icon {
   position: absolute;
@@ -2967,4 +3090,172 @@
 [data-theme="dark"] .pb-meta-pill {
   background-color: var(--app-color-surface);
   border-color: var(--app-color-input-border);
+}
+
+/* ---------- Reports DatePicker Panel (Web & Mobile) ---------- */
+.report-datepicker-panel.p-datepicker {
+  width: 320px !important;
+  min-width: 280px !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--app-color-border, #e6e9ef) !important;
+  background-color: var(--app-color-surface, #ffffff) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+  box-sizing: border-box !important;
+  font-family: var(--app-font-family) !important;
+  z-index: 1200 !important;
+}
+
+.report-datepicker-panel .p-datepicker-header {
+  padding: 4px 0 10px !important;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--app-color-border, #e6e9ef);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+}
+
+.report-datepicker-panel .p-datepicker-header .p-datepicker-prev,
+.report-datepicker-panel .p-datepicker-header .p-datepicker-next {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--app-color-border, #e6e9ef);
+  background: var(--app-color-surface-muted, #f8fafc);
+  color: var(--app-color-navy, #0a3161);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.report-datepicker-panel .p-datepicker-header .p-datepicker-prev:enabled:hover,
+.report-datepicker-panel .p-datepicker-header .p-datepicker-next:enabled:hover {
+  background: var(--app-color-primary-soft, #faeef5);
+  color: var(--app-color-primary-text, #b83b7c);
+  border-color: var(--app-color-primary, #d774ad);
+}
+
+.report-datepicker-panel .p-datepicker-header .p-datepicker-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0 auto;
+  line-height: 1.2;
+}
+
+.report-datepicker-panel .p-datepicker-header .p-datepicker-title button {
+  font-family: var(--app-font-family);
+  font-weight: 600;
+  font-size: 14.5px;
+  color: var(--app-color-navy, #0a3161);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.report-datepicker-panel .p-datepicker-header .p-datepicker-title button:enabled:hover {
+  background: var(--app-color-primary-soft, #faeef5);
+  color: var(--app-color-primary-text, #b83b7c);
+}
+
+.report-datepicker-panel .p-datepicker-calendar-container {
+  overflow-x: auto;
+}
+
+.report-datepicker-panel table.p-datepicker-calendar {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.report-datepicker-panel table.p-datepicker-calendar th {
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--app-color-text-muted, #6b7280);
+}
+
+.report-datepicker-panel table.p-datepicker-calendar td {
+  padding: 2px;
+  text-align: center;
+}
+
+.report-datepicker-panel table.p-datepicker-calendar td > span {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  font-size: 13.5px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.report-datepicker-panel table.p-datepicker-calendar td > span:not(.p-highlight):not(.p-disabled):hover {
+  background: var(--app-color-primary-soft, #faeef5);
+  color: var(--app-color-primary-text, #b83b7c);
+}
+
+.report-datepicker-panel table.p-datepicker-calendar td.p-datepicker-today > span {
+  background: var(--app-color-primary-soft, #faeef5);
+  color: var(--app-color-primary-text, #b83b7c);
+  font-weight: 600;
+}
+
+.report-datepicker-panel table.p-datepicker-calendar td > span.p-highlight,
+.report-datepicker-panel table.p-datepicker-calendar td.p-datepicker-today > span.p-highlight {
+  background: var(--app-color-primary, #d774ad);
+  color: #ffffff;
+}
+
+.report-datepicker-panel .p-monthpicker,
+.report-datepicker-panel .p-yearpicker {
+  margin: 6px 0 2px;
+}
+
+.report-datepicker-panel .p-monthpicker .p-monthpicker-month,
+.report-datepicker-panel .p-yearpicker .p-yearpicker-year {
+  padding: 8px 4px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.report-datepicker-panel .p-monthpicker .p-monthpicker-month.p-highlight,
+.report-datepicker-panel .p-yearpicker .p-yearpicker-year.p-highlight {
+  background: var(--app-color-primary, #d774ad);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .report-datepicker-panel .p-datepicker-header {
+  border-bottom-color: var(--app-color-input-border);
+}
+
+[data-theme="dark"] .report-datepicker-panel .p-datepicker-header .p-datepicker-prev,
+[data-theme="dark"] .report-datepicker-panel .p-datepicker-header .p-datepicker-next {
+  background: var(--app-color-surface-muted);
+  border-color: var(--app-color-input-border);
+}
+
+@media (max-width: 600px) {
+  .report-datepicker-panel.p-datepicker {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: 340px !important;
+    margin: 0 auto !important;
+    padding: 10px !important;
+  }
+
+  .report-datepicker-panel table.p-datepicker-calendar td > span {
+    width: 36px;
+    height: 36px;
+    font-size: 13.5px;
+  }
 }

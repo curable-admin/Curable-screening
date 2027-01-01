@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.*;
 import org.springframework.web.bind.annotation.*;
 import com.curable.service.CampDiseasesService;
 import com.curable.service.dto.CampDiseasesDTO;
+import com.curable.service.dto.DiseaseMasterDTO;
 
 @RestController
 public class CampDiseasesController {
@@ -41,6 +42,10 @@ public class CampDiseasesController {
 	public List<CampDiseasesDTO> getCampDiseasesSubDiseaseMaster(@PathVariable Long id) {
 		//log.debug("REST request to get CampDiseasess : {}", id);
 		return service.findByDiseaseTestMaster_IdAndIsRecordDeletedFalse(id);
+	}
+	@GetMapping("/campdiseases/specialists/{hospitalId}")
+	public List<DiseaseMasterDTO> getSpecialistsByHospitalId(@PathVariable Long hospitalId) {
+		return service.getSpecialistsByHospitalId(hospitalId);
 	}
 	
 }

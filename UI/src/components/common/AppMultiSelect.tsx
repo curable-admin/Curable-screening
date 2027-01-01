@@ -99,6 +99,7 @@ const MultiValueRemove = <OptionType extends AppMultiSelectOption>(
 function AppMultiSelect<OptionType extends AppMultiSelectOption>({
   className,
   closeMenuOnSelect = false,
+  blurInputOnSelect = false,
   hideSelectedOptions = false,
   placeholder = "Select options",
   components: customComponents,
@@ -112,6 +113,7 @@ function AppMultiSelect<OptionType extends AppMultiSelectOption>({
       className={`app-multiselect-container${className ? ` ${className}` : ""}`}
       classNamePrefix="app-multiselect"
       closeMenuOnSelect={closeMenuOnSelect}
+      blurInputOnSelect={blurInputOnSelect}
       hideSelectedOptions={hideSelectedOptions}
       placeholder={placeholder}
       components={{
